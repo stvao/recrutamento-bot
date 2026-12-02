@@ -40,7 +40,7 @@ import {
 import { OBRAS_RESERVA, processarUmaVez, entregar, timersLegenda } from './processar.js'
 import { remetenteDaResposta } from './atraso.js'
 import { tentarCorrecao } from './correcao.js'
-import { receberDoGrupoDeLeitura, esperaRespostaEm, conversaDoDestino } from './leitura.js'
+import { receberDoGrupoDeLeitura, esperaRespostaEm, conversaDoDestino, ehPrivadoDoDestino } from './leitura.js'
 import { atendimento } from './saida.js'
 import { PEDE_RELATORIO, montarRelatorio } from './relatorio.js'
 import { esperarFotosAnteriores, soltarArquivo } from './a-caminho.js'
@@ -152,11 +152,20 @@ export function respostaEnviada(idRecebida, idResposta) {
  * é assunto de comprovante quando há pergunta do robô esperando ali.
  */
 export function esperaRespostaDe(msg) {
-  // Só no privado, só de quem está na lista POR NÚMERO, e só enquanto há
-  // pergunta do robô ali. O coringa do grupo não vale no privado.
+  // Só no privado, e só de quem está na lista POR NÚMERO. O coringa do grupo
+  // não vale no privado.
   if (!msg?.chat || msg.ehGrupo) return false
-  return numeroNaLista(msg.de) && esperaRespostaEm(conversaDoDestino(msg.chat, false))
+  if (!numeroNaLista(msg.de)) return false
+  // O privado de quem recebe as dúvidas é dos comprovantes SEMPRE: ele
+  // responde depois que a pergunta já se resolveu, ou cita um "✅ Lançado"
+  // para corrigir, e nada disso é conversa de candidato.
+  if (ehPrivadoDoDestino(msg.chat, msg.de)) return true
+  // Nos outros privados da lista, só enquanto há pergunta do robô ali.
+  return esperaRespostaEm(conversaDoDestino(msg.chat, false))
 }
+
+/** O que dizer ao dono, no privado dele, quando o texto não serviu para nada. */
+const SEM_ASSUNTO = 'Não tenho comprovante esperando resposta agora. Para corrigir um já lançado, cita o *✅ Lançado* dele e escreve a correção (por exemplo: *obra haia*, *valor 300*, *apagar*). Para ver o que está esperando, escreve *pendentes*.' 
 
 async function atender(msg) {
   const { de, chat, chatNome, arquivo, nomeArquivo, tipo, texto, idMensagem } = msg
@@ -212,7 +221,14 @@ async function atender(msg) {
     return montarRelatorio(hoje) ?? 'Ainda não tenho o que contar destes últimos 7 dias.'
   }
   if (!arquivo && CANCELAR_TUDO.test(texto ?? '')) return descartarTudo(de)
-  if (!arquivo) return responderTexto(quem, texto, msg.respondendoA, msg.enviarResposta)
+  if (!arquivo) {
+    const dito = await responderTexto(quem, texto, msg.respondendoA, msg.enviarResposta)
+    // No privado de quem recebe as dúvidas, silêncio parece defeito: se o
+    // texto não era resposta a nada, diz o que dá para fazer ali.
+    if (dito == null && respostaNoPrivado && texto?.trim() && ehPrivadoDoDestino(chat, de)
+      && !pendentes.doRemetente(quem).length) return SEM_ASSUNTO
+    return dito
+  }
 
   // ── Chegou um comprovante ────────────────────────────────────────────────
   if (pendentes.doRemetente(de).length >= MAX_ESPERANDO) {

@@ -90,6 +90,23 @@ export function conversaDoDestino(chat, ehGrupo) {
   return formas.length && formas.some(f => formasDoTelefone(chat).includes(f)) ? destino : chat
 }
 
+/**
+ * Esta conversa PRIVADA é o destino das dúvidas (o privado do dono)?
+ *
+ * Aí ela é do módulo de comprovantes o tempo todo, e não só enquanto há
+ * pergunta no ar. Era só enquanto havia — e o dono, respondendo um minuto
+ * depois de a pergunta se resolver, ou citando um "✅ Lançado" para corrigir,
+ * caía no recrutamento: a Maria Vitória perguntava se ele procurava emprego
+ * (02/12/2026). Quem recebe as dúvidas dos comprovantes não é candidato.
+ */
+export function ehPrivadoDoDestino(chat, de) {
+  const destino = destinoDaLeitura()
+  if (!destino || destino.endsWith('@g.us')) return false
+  // Pela conversa ou por quem mandou: no privado são a mesma pessoa, e o
+  // WhatsApp às vezes entrega a conversa num endereço que não é o telefone.
+  return conversaDoDestino(chat, false) === destino || conversaDoDestino(de, false) === destino
+}
+
 /** Quem pagou, por padrão: a empresa. `perguntar` faz o robô perguntar, como no dia a dia. */
 const empresaPagaPorPadrao = () => String(process.env.GASTOS_LEITURA_PAGADOR ?? 'empresa').toLowerCase() !== 'perguntar'
 

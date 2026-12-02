@@ -240,7 +240,9 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   ok('mas só para quem está na lista por número', !esperaRespostaDe({ ...noPrivado, de: '5511977771111' }))
   await noDestino(DONO, 'haia', null, { chat: DONO, ehGrupo: false })
   ok('e a resposta no privado lança', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === HAIA)
-  ok('respondido, o privado volta a não ser assunto de comprovante', !esperaRespostaDe(noPrivado))
+  ok('respondido, o privado do dono CONTINUA sendo dos comprovantes (não cai no recrutamento)', esperaRespostaDe(noPrivado))
+  const solto = await noDestino(DONO, 'bom dia', null, { chat: DONO, ehGrupo: false })
+  ok('e texto solto ali recebe uma orientação, não silêncio', solto.length === 1 && /Não tenho comprovante esperando/.test(solto[0]) && lancs().length === 1)
   ok('quem não está na lista por número não responde pelo privado', !esperaRespostaDe({ chat: DONO, de: '5511900000000', ehGrupo: false }))
 }
 {
@@ -260,6 +262,21 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'cimento 80' })
   ok('a pergunta foi só para o dono', envios.length === 1 && envios[0].para === DONO)
   ok('outra conversa privada não é tratada como resposta', !esperaRespostaDe({ chat: '5511966662222', de: '5511966662222', ehGrupo: false }))
+}
+
+{
+  // O dono cita o "✅ Lançado" que recebeu no privado, sem pergunta nenhuma no ar.
+  zerar()
+  process.env.GASTOS_LEITURA_DESTINO = DONO
+  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'haia cimento 250' })
+  const confirmacao = envios[0]
+  ok('lançou direto, sem pergunta', lancs().length === 1 && confirmacao?.para === DONO)
+  ok('sem pergunta no ar, o privado do dono ainda é dos comprovantes', esperaRespostaDe({ chat: DONO, de: DONO, ehGrupo: false, texto: 'valor 300' }))
+  const ditos = await noDestino(DONO, 'valor 300', confirmacao.id, { chat: DONO, ehGrupo: false })
+  ok('e ele corrige citando a confirmação', chamadas.some(c => c.metodo === 'PATCH') && /R\$ 250,00 → R\$ 300,00/.test(ditos.join('\n')))
+  ok('o privado de outra pessoa da lista segue como antes (sem pergunta, não é assunto)', !esperaRespostaDe({ chat: '5511966662222', de: '5511966662222', ehGrupo: false }))
+  process.env.GASTOS_LEITURA_DESTINO = CONVERSA
+  ok('com o destino num grupo, o privado do dono não vira dos comprovantes', !esperaRespostaDe({ chat: DONO, de: DONO, ehGrupo: false }))
 }
 
 // ── 8. Sem destino, não lê — e diz por quê ────────────────────────────────
