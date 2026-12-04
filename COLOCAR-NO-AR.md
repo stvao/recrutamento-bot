@@ -143,7 +143,9 @@ CONNECTOR=baileys
 # ── Módulo de gastos ──
 OBRAS_API_URL=https://novagestaoobras.duckdns.org
 OBRAS_API_TOKEN=$OBRAS
-GASTOS_GRUPOS=Comprovantes
+# Com GASTOS_AUTORIZADOS=* o grupo vai pelo IDENTIFICADOR, nunca pelo nome:
+# pelo nome o robô recusa a configuração e o módulo de gastos não sobe.
+GASTOS_GRUPOS=120363413147794205@g.us
 GASTOS_AUTORIZADOS=*
 GASTOS_OBRAS=EE DR FRANCISCO PEREIRA DA ROCHA,EE OSWALDO LUIZ SANCHES TOSCHI,EE PROFA TSUYA OHNO KIMURA,EE VER EGILDO PASCHOALUCCI,EE/ETEC AGUIA DE HAIA,Escola Ambiental - Itapevi
 
