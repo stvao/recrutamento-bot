@@ -277,6 +277,11 @@ Limite conhecido: quando um documento vai para a caixa como "a pagar" e
 depois é lançado com *pago*, a cópia que ficou na caixa continua lá — o robô
 não tem como tirar.
 
+A ida à caixa como "a pagar" leva **outro** Idempotency-Key (`<id da
+mensagem>:a-pagar`). O Obras guarda a chave por usuário do token, não por
+rota: com a mesma chave, o `/lancar` do *pago* recebia de volta a resposta da
+caixa, nenhum gasto era criado e o robô respondia "✅" mesmo assim.
+
 ## Hábito do fornecedor
 
 De qual obra e categoria costuma ser cada fornecedor. O histórico vem de

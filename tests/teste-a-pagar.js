@@ -47,11 +47,29 @@ const daquiA = (dias) => emBrasilia(Date.now() + dias * DIA)
 const curta = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 
 const chamadas = []
+/*
+  O Idempotency-Key como o Obras de verdade o trata
+  (common/interceptors/idempotencia.interceptor.ts): a chave é do usuário do
+  token, NÃO da rota, e uma chave já usada devolve a resposta guardada com
+  201 — seja /receber ou /lancar. Sem isto o mock aceitava a mesma chave
+  nas duas rotas, e o "pago" depois do boleto parecia lançar quando, no
+  sistema, voltava a resposta da caixa.
+*/
+const respostasPorChave = new Map()
 const srv = createServer((req, res) => {
   let corpo = ''
   req.on('data', c => { corpo += c })
   req.on('end', () => {
-    const json = (status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)) }
+    const chave = req.headers['idempotency-key']
+    if (chave && req.method === 'POST' && respostasPorChave.has(chave)) {
+      chamadas.push({ url: req.url, metodo: req.method, corpo, chave, repetida: true })
+      res.writeHead(201, { 'Content-Type': 'application/json' })
+      return res.end(JSON.stringify(respostasPorChave.get(chave)))
+    }
+    const json = (status, obj) => {
+      if (chave && req.method === 'POST' && status < 300) respostasPorChave.set(chave, obj)
+      res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj))
+    }
     if (req.url.startsWith('/ia')) {
       // Pedido de TEXTO (a IA lendo a frase, ia-frase.js), e não de imagem:
       // responde "não entendi", para o teste seguir só com as regras.
@@ -69,7 +87,7 @@ const srv = createServer((req, res) => {
       }
       return json(200, { candidates: [{ content: { parts: [{ text: JSON.stringify(leitura) }] } }] })
     }
-    chamadas.push({ url: req.url, metodo: req.method, corpo })
+    chamadas.push({ url: req.url, metodo: req.method, corpo, chave })
     const campo = (n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(corpo)?.[1] ?? null
     if (req.url.endsWith('/comprovantes/obras')) return json(200, { obras: OBRAS })
     if (req.url.includes('/comprovantes/lancados')) return json(200, { lancados: [] })
@@ -148,6 +166,11 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   await p.diz('pago', idFoto); await espera(20)
   ok('"pago" citando o comprovante lança normalmente', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === HAIA && campoDe(lancs()[0].corpo, 'valor') === '400')
   ok('e não manda para a caixa de novo', caixa().length === 1)
+  // A caixa e o lançamento são duas operações: a mesma chave nas duas fazia o
+  // sistema devolver a resposta da caixa para o /lancar — nenhum gasto criado,
+  // e o robô respondendo "✅" e anotando como lançado.
+  ok('o lançamento depois do "pago" usa chave diferente da caixa', !!lancs()[0]?.chave && lancs()[0].chave !== caixa()[0]?.chave)
+  ok('e o sistema cria o gasto de verdade (não devolve a resposta da caixa)', !lancs()[0]?.repetida && /Lançado em/.test(p.ditos.at(-1) ?? ''))
 }
 {
   const p = pessoa('5511900000602')

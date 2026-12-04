@@ -297,7 +297,17 @@ export async function lancar(pendente, dados) {
  */
 export async function mandarParaContasAPagar(pendente, situacao) {
   pendente.marcaDaCaixa = situacao.marca
-  const cx = await paraCaixa(pendente)
+  /*
+    Chave PRÓPRIA para esta ida à caixa.
+
+    O documento "a pagar" fica esperando um *pago* — e aí é LANÇADO, com a
+    chave de sempre (o id da mensagem). O Obras guarda a chave por usuário do
+    token, não por rota, e devolve a resposta guardada para quem repete: com
+    a mesma chave aqui, o /lancar do "pago" recebia de volta a resposta desta
+    caixa. Nenhum gasto era criado, e o robô dizia "✅" e anotava como
+    lançado — o que ainda barrava o mesmo arquivo por 30 dias.
+  */
+  const cx = await paraCaixa(pendente, { chave: `${pendente.idMensagem ?? pendente.id}:a-pagar` })
   if (!cx.ok) return { ok: false, texto: cx.texto }
   console.log(`[gastos] ${pendente.de} → A PAGAR (${situacao.tipo ?? 'dito pela pessoa'}), não lançado`)
   return { ok: true, texto: avisoDeAPagar(situacao) }
@@ -309,15 +319,19 @@ export async function mandarParaContasAPagar(pendente, situacao) {
  * Devolve { ok, texto }. Quem chama só tira o comprovante da espera com
  * ok: antes ele era apagado mesmo quando a caixa recusava (Obras fora do ar,
  * token revogado, limite de envios) — e não ficava em lugar nenhum.
+ *
+ * `chave` troca o Idempotency-Key; sem ela vale o id da mensagem, o mesmo do
+ * /lancar — de propósito: se um /lancar passou no sistema e só a resposta se
+ * perdeu, a caixa com a mesma chave não cria uma segunda cópia.
  */
-export async function paraCaixa(pendente) {
-  const texto = await textoDaCaixa(pendente)
+export async function paraCaixa(pendente, { chave = null } = {}) {
+  const texto = await textoDaCaixa(pendente, chave)
   const ok = !pendente.caixaRecusouEm
   if (ok) memoria.contar('caixa')
   return { ok, texto }
 }
 
-async function textoDaCaixa(pendente) {
+async function textoDaCaixa(pendente, chave = null) {
   const dados = pendente.dados ?? {}
   const envio = await enviarComprovante({
     arquivo: pendentes.arquivoDe(pendente),
@@ -326,7 +340,7 @@ async function textoDaCaixa(pendente) {
     // A marca ("A PAGAR — boleto, vence 05/12") abre o texto: é a primeira
     // coisa que quem olha a caixa tem de ver.
     texto: [pendente.marcaDaCaixa, montarTexto(dados, pendente.lido?.observacao)].filter(Boolean).join('\n'),
-    idMensagem: pendente.idMensagem ?? pendente.id,
+    idMensagem: chave ?? pendente.idMensagem ?? pendente.id,
     extras: {
       obra: dados.obra,
       descricao: dados.descricao,
