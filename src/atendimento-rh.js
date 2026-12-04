@@ -70,15 +70,33 @@ async function esvaziar() {
 
 export const MAX_MIDIA_BYTES = Number(process.env.ATENDIMENTO_MAX_MIDIA_MB || 16) * 1024 * 1024
 const MAX_FILA_MIDIA = 30
+/*
+  Teto também em BYTES. Trinta arquivos de 16 MB, em base64, são ~640 MB —
+  mais que a memória livre do servidor, que divide 911 MB com o RH. A fila
+  enche justamente quando o RH está fora (deploy, build), que é quando a
+  máquina tem menos folga. Foto de celular tem centenas de KB: o teto só
+  pega rajada de vídeo e PDF grande.
+*/
+const MAX_FILA_MIDIA_BYTES = Number(process.env.ATENDIMENTO_FILA_MIDIA_MB || 128) * 1024 * 1024
 const filaMidia = []
 let enviandoMidia = false
+/** O item que está subindo agora (fica na fila até o RH responder). */
+let subindo = null
+
+const bytesDe = (item) => item?.midia?.base64?.length ?? 0
+const bytesDaFila = () => filaMidia.reduce((soma, item) => soma + bytesDe(item), 0)
 
 /** evento como em repassar(), mais midia: { base64, mime, nome, ptt } */
 export function repassarComMidia(evento, midia) {
   if (!ligado()) return
   filaMidia.push({ ...evento, em: evento.em ?? Date.now(), midia })
-  while (filaMidia.length > MAX_FILA_MIDIA) {
-    const velha = filaMidia.shift()
+  // Cheia: o mais antigo vai sem o arquivo. Nunca o que está SUBINDO — tirá-lo
+  // da frente fazia a subida, ao terminar, remover o seguinte, que sumia sem
+  // ter ido nem com nem sem arquivo.
+  while (filaMidia.length > MAX_FILA_MIDIA || bytesDaFila() > MAX_FILA_MIDIA_BYTES) {
+    const i = filaMidia.findIndex(item => item !== subindo)
+    if (i < 0) break
+    const [velha] = filaMidia.splice(i, 1)
     repassar({ ...velha, midia: undefined })
   }
   void esvaziarMidia()
@@ -90,6 +108,7 @@ async function esvaziarMidia() {
   try {
     while (filaMidia.length) {
       const item = filaMidia[0]
+      subindo = item
       let ok = false
       for (let tentativa = 0; tentativa < 3 && !ok; tentativa++) {
         try {
@@ -103,13 +122,18 @@ async function esvaziarMidia() {
         } catch { /* tenta de novo */ }
         if (!ok) await new Promise(res => setTimeout(res, 3000 * (tentativa + 1)))
       }
-      filaMidia.shift()
+      // Tira ESTE item, onde estiver — e não "o primeiro da fila", que
+      // pode já ser outro.
+      const onde = filaMidia.indexOf(item)
+      if (onde >= 0) filaMidia.splice(onde, 1)
+      subindo = null
       // Não subiu nem com 3 tentativas: vai sem o arquivo, para a conversa
       // não ficar com buraco.
       if (!ok) repassar({ ...item, midia: undefined })
     }
   } finally {
     enviandoMidia = false
+    subindo = null
   }
 }
 
@@ -140,5 +164,5 @@ export async function repassarLote(eventos) {
 }
 
 export function situacao() {
-  return { ligado: ligado(), naFila: fila.length, midiaNaFila: filaMidia.length, falhasSeguidas }
+  return { ligado: ligado(), naFila: fila.length, midiaNaFila: filaMidia.length, midiaNaFilaMB: Math.round(bytesDaFila() / 1024 / 1024), falhasSeguidas }
 }
