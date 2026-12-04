@@ -10,7 +10,7 @@
  * escrever a correção:
  *
  *   valor 1800 · era 1.800,00        → o valor
- *   obra haia · é da haia            → a obra
+ *   obra zeta · é da zeta            → a obra
  *   data 30/10                       → a data
  *   material · locação               → a categoria
  *   descrição areia lavada           → a descrição
@@ -131,12 +131,12 @@ export function lerCorrecao(texto, obras = []) {
     if (cat) return { campo: 'categoria', valor: cat }
   }
 
-  // Obra: só com algo que diga que é obra ("obra haia", "é da haia").
+  // Obra: só com algo que diga que é obra ("obra zeta", "é da zeta").
   if (ROTULO_OBRA.test(t)) {
     const escrito = t.replace(ROTULO_OBRA, '').trim()
     if (!escrito) return null
     const r = acharObra(escrito, obras)
-    // O nome tem de ser a frase toda: "é da haia, e o valor tá errado" não é
+    // O nome tem de ser a frase toda: "é da zeta, e o valor tá errado" não é
     // uma correção de obra limpa.
     if (r.achado && !r.resto.replace(/[\s,.;!]/g, '')) return { campo: 'obra', valor: r.achado }
     return { campo: 'obra', escrito, candidatos: r.candidatos ?? null }

@@ -25,23 +25,23 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-const EGILDO = 'EE VER EGILDO PASCHOALUCCI'
-const TOSCHI = 'EE OSWALDO LUIZ SANCHES TOSCHI'
-const FRANCISCO = 'EE DR FRANCISCO PEREIRA DA ROCHA'
+const ELIGIO = 'EE VER ELIGIO BRANCALEONI'
+const MOSCHI = 'EE ROBERTO LUIZ MENDES MOSCHI'
+const ANTONIO = 'EE DR ANTONIO PEREIRA DA COSTA'
 const ITAPEVI = 'Escola Ambiental - Itapevi'
 const BURITAMA = 'CEO Buritama – Reforma'
-const TSUYA = 'EE PROFA TSUYA OHNO KIMURA'
-const HAIA = 'EE/ETEC AGUIA DE HAIA'
+const KEIKO = 'EE PROFA KEIKO SATO TAKEDA'
+const ZETA = 'EE/ETEC AGUIA DE ZETA'
 const OBRAS = [
-  { nome: EGILDO, endereco: 'Rua Sete de Setembro, 45 - Pereiras - SP' },
-  { nome: TOSCHI, endereco: 'Rua Benedito Brito, 300 - Praia Grande - SP' },
-  { nome: FRANCISCO, endereco: 'Av. Padre Anchieta, 900 - Peruíbe - SP' },
-  { nome: ITAPEVI, endereco: 'Estrada do Tanque, 10 - Itapevi - SP' },
+  { nome: ELIGIO, endereco: 'Rua Sete de Setembro, 45 - Pereiras - SP' },
+  { nome: MOSCHI, endereco: 'Rua Exemplo Brito, 300 - Praia Grande - SP' },
+  { nome: ANTONIO, endereco: 'Av. Padre Navarro, 900 - Peruíbe - SP' },
+  { nome: ITAPEVI, endereco: 'Estrada do Lago, 10 - Itapevi - SP' },
   { nome: BURITAMA, endereco: 'Rua XV, 10', municipio: 'Buritama' },
-  { nome: TSUYA, endereco: 'Rua Tsuya Ohno, 100 - Bastos - SP' },
-  { nome: HAIA, endereco: 'Av. Brasil, 500 - Bastos/SP' },
+  { nome: KEIKO, endereco: 'Rua Keiko Sato, 100 - Bastos - SP' },
+  { nome: ZETA, endereco: 'Av. Brasil, 500 - Bastos/SP' },
 ]
-const SOCIOS = ['Claudio Fernandes', 'Estevão', 'Paulo Freire']
+const SOCIOS = ['Renato Fernandes', 'Simão', 'Paulo Freire']
 
 const chamadas = []
 /** O que a "IA" lê de cada foto: por padrão, nada. */
@@ -126,7 +126,7 @@ for (const resposta of ['Caixa da empresa', 'Caixa empresa', 'caixa empresa', 'p
   await p.diz('praia grande, caixa empresa'); await espera(20)
   const l = lancs()[0]?.corpo ?? ''
   ok('"praia grande, caixa empresa": obra E empresa, sem perguntar quem pagou',
-    campoDe(l, 'obra') === TOSCHI && campoDe(l, 'empresaPagou') === 'true' && !p.ditos.some(t => /quem pagou/i.test(t)))
+    campoDe(l, 'obra') === MOSCHI && campoDe(l, 'empresaPagou') === 'true' && !p.ditos.some(t => /quem pagou/i.test(t)))
   ok('e a descrição não leva "caixa empresa"', !/caixa/i.test(campoDe(l, 'descricao') ?? ''))
 }
 
@@ -137,7 +137,7 @@ for (const resposta of ['Caixa da empresa', 'Caixa empresa', 'caixa empresa', 'p
   await p.foto('Pedagio mês de outubro, ratear entre todas as obras 925,57'); await espera(20)
   await p.diz('Caixa empresa'); await espera(20)
   const l = lancs()[0]?.corpo ?? ''
-  ok('"ratear entre todas as obras": rateado entre as 7', campoDe(l, 'obra') === EGILDO && (campoDe(l, 'rateio') ?? '').split(',').length === 6)
+  ok('"ratear entre todas as obras": rateado entre as 7', campoDe(l, 'obra') === ELIGIO && (campoDe(l, 'rateio') ?? '').split(',').length === 6)
   ok('com a descrição limpa', campoDe(l, 'descricao') === 'Pedagio mês de outubro')
   ok('e não perguntou a obra', !p.ditos.some(t => /De qual \*obra\*/.test(t)))
 }
@@ -152,22 +152,22 @@ for (const resposta of ['Caixa da empresa', 'Caixa empresa', 'caixa empresa', 'p
   ok('"todas, menos Itapevi": rateado entre as 6, SEM Itapevi', todas.length === 6 && !todas.includes(ITAPEVI))
 }
 {
-  // Antes: "1 e 2, ratear quem pagou foi o Estevão" virou R$ 2,00, descrição "00, 1 e, ratear".
+  // Antes: "1 e 2, ratear quem pagou foi o Simão" virou R$ 2,00, descrição "00, 1 e, ratear".
   const p = pessoa()
   await p.foto('Rogerio Serralheiro Bastos 4000,00'); await espera(20)
   ok('cidade com duas obras: pergunta entre elas', p.ditos.some(t => /mais de uma obra/.test(t)))
-  await p.diz('1 e 2, ratear quem pagou foi o Estevão'); await espera(20)
+  await p.diz('1 e 2, ratear quem pagou foi o Simão'); await espera(20)
   const l = lancs()[0]?.corpo ?? ''
-  ok('"1 e 2": rateio entre as duas da lista', [campoDe(l, 'obra'), campoDe(l, 'rateio')].join(',') === `${TSUYA},${HAIA}`)
+  ok('"1 e 2": rateio entre as duas da lista', [campoDe(l, 'obra'), campoDe(l, 'rateio')].join(',') === `${KEIKO},${ZETA}`)
   ok('o valor continua R$ 4.000', campoDe(l, 'valor') === '4000')
-  ok('e quem pagou foi o Estevão', campoDe(l, 'pagoPor') === 'Estevão')
+  ok('e quem pagou foi o Simão', campoDe(l, 'pagoPor') === 'Simão')
 }
 {
   const p = pessoa()
   await p.foto('Thiago Encarregado Bastos 4000,00'); await espera(20)
   await p.diz('as duas'); await espera(20)
   await p.diz('2'); await espera(20)
-  ok('"as duas": rateio entre as duas', campoDe(lancs()[0]?.corpo ?? '', 'rateio') === HAIA)
+  ok('"as duas": rateio entre as duas', campoDe(lancs()[0]?.corpo ?? '', 'rateio') === ZETA)
   ok('e NÃO aprende "Thiago Encarregado Bastos" como apelido de obra', !p.ditos.some(t => /anotei que/i.test(t)) && !Object.keys(memoria.apelidosAprendidos()).length)
 }
 
@@ -181,7 +181,7 @@ for (const resposta of ['Caixa da empresa', 'Caixa empresa', 'caixa empresa', 'p
   ok('"todos são de praia grande": vale para os dois', p.ditos.filter(t => /quem pagou/i.test(t)).length === 2)
   await p.diz('todos caixa empresa'); await espera(30)
   ok('"todos caixa empresa": os dois lançados em Praia Grande, pagos pela empresa',
-    lancs().length === 2 && lancs().every(c => campoDe(c.corpo, 'obra') === TOSCHI && campoDe(c.corpo, 'empresaPagou') === 'true'))
+    lancs().length === 2 && lancs().every(c => campoDe(c.corpo, 'obra') === MOSCHI && campoDe(c.corpo, 'empresaPagou') === 'true'))
 }
 {
   const p = pessoa()
@@ -229,7 +229,7 @@ for (const resposta of ['Caixa da empresa', 'Caixa empresa', 'caixa empresa', 'p
 {
   const p = pessoa()
   // Com "caixa empresa" na legenda, não há pergunta de quem pagou no meio.
-  await p.foto('cimento haia 250 caixa empresa'); await p.foto('cimento haia 250 caixa empresa'); await espera(20)
+  await p.foto('cimento zeta 250 caixa empresa'); await p.foto('cimento zeta 250 caixa empresa'); await espera(20)
   ok('o segundo igual vira pergunta de repetido', p.ditos.some(t => /outro pagamento, ou é o mesmo/.test(t)))
   await p.diz('sim é outro pagamento'); await espera(20)
   ok('"sim é outro pagamento" responde à pergunta de repetido', lancs().length === 2 && campoDe(lancs()[1].corpo, 'confirmadoOutro') === 'true')
@@ -247,7 +247,7 @@ for (const resposta of ['Caixa da empresa', 'Caixa empresa', 'caixa empresa', 'p
   ok('o texto ESPERA a foto que está baixando', lancs().length === 0)
   tratar({ ...p.base, arquivo: Buffer.from('pdf'), nomeArquivo: 'c.pdf', tipo: 'application/pdf', texto: null, idMensagem: idFoto, enviadoEm: enviadoFoto })
   await texto; await espera(30); soltar()
-  ok('chegada a foto, o texto vira a legenda dela', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === EGILDO && campoDe(lancs()[0].corpo, 'valor') === '148.08')
+  ok('chegada a foto, o texto vira a legenda dela', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ELIGIO && campoDe(lancs()[0].corpo, 'valor') === '148.08')
 }
 {
   // Antes: "125,42 pedágios…", legenda da foto NOVA, foi parar no comprovante ANTERIOR.

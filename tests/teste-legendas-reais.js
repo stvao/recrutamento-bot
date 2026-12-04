@@ -5,8 +5,8 @@
  * interpretador, e ele errava de dois jeitos:
  *
  *  - lançava na obra ERRADA sem perguntar: "Vale Luiz" ia para a escola
- *    Oswaldo LUIZ Sanches Toschi; "Guia FGTS" ia para a ÁGUIA de Haia;
- *    "brita" achava a rua "Benedito Brito" do endereço de outra obra;
+ *    Roberto LUIZ Mendes Moschi; "Guia FGTS" ia para a ÁGUIA de Zeta;
+ *    "brita" achava a rua "Exemplo Brito" do endereço de outra obra;
  *  - deixava 94 delas sem tipo: "vale", "pgto", "condução", "FGTS",
  *    "concreto", "gesso"… — e "nota" virava EPI (a uma letra de "bota").
  *
@@ -33,18 +33,18 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-const TSUYA = 'EE PROFA TSUYA OHNO KIMURA'
-const HAIA = 'EE/ETEC AGUIA DE HAIA'
-const EGILDO = 'EE VER EGILDO PASCHOALUCCI'
-const TOSCHI = 'EE OSWALDO LUIZ SANCHES TOSCHI'
-const FRANCISCO = 'EE DR FRANCISCO PEREIRA DA ROCHA'
+const KEIKO = 'EE PROFA KEIKO SATO TAKEDA'
+const ZETA = 'EE/ETEC AGUIA DE ZETA'
+const ELIGIO = 'EE VER ELIGIO BRANCALEONI'
+const MOSCHI = 'EE ROBERTO LUIZ MENDES MOSCHI'
+const ANTONIO = 'EE DR ANTONIO PEREIRA DA COSTA'
 const BURITAMA = 'CEO Buritama – Reforma'
 const OBRAS = [
-  { nome: TSUYA, endereco: 'Rua Tsuya Ohno, 100 - Centro, Bastos - SP' },
-  { nome: HAIA, endereco: 'Av. Brasil, 500 - Bastos/SP' },
-  { nome: EGILDO, endereco: 'Rua Sete de Setembro, 45 - Pereiras - SP, 18580-000' },
-  { nome: TOSCHI, endereco: 'Rua Benedito Brito, 300 - Vila Tupi, Praia Grande - SP' },
-  { nome: FRANCISCO, endereco: 'Av. Padre Anchieta, 900, Peruíbe - SP' },
+  { nome: KEIKO, endereco: 'Rua Keiko Sato, 100 - Centro, Bastos - SP' },
+  { nome: ZETA, endereco: 'Av. Brasil, 500 - Bastos/SP' },
+  { nome: ELIGIO, endereco: 'Rua Sete de Setembro, 45 - Pereiras - SP, 18580-000' },
+  { nome: MOSCHI, endereco: 'Rua Exemplo Brito, 300 - Vila Tamoio, Praia Grande - SP' },
+  { nome: ANTONIO, endereco: 'Av. Padre Navarro, 900, Peruíbe - SP' },
   { nome: BURITAMA, endereco: 'Rua XV de Novembro, 10', municipio: 'Buritama' },
 ]
 
@@ -53,33 +53,33 @@ const ler = (legenda) => interpretar(legenda, OBRAS)
 
 // ── 1. A obra pela CIDADE, que é como a equipe escreve ────────────────────
 {
-  ok('"Marmitas Pereiras" → a obra de Pereiras', ler('Marmitas Pereiras').obra === EGILDO)
-  ok('"Madeira Peruibe" (sem acento) → a obra de Peruíbe', ler('Madeira Peruibe 12500').obra === FRANCISCO)
-  ok('"Material Praia Grande" → a obra de Praia Grande', ler('Material Praia Grande').obra === TOSCHI)
+  ok('"Marmitas Pereiras" → a obra de Pereiras', ler('Marmitas Pereiras').obra === ELIGIO)
+  ok('"Madeira Peruibe" (sem acento) → a obra de Peruíbe', ler('Madeira Peruibe 12500').obra === ANTONIO)
+  ok('"Material Praia Grande" → a obra de Praia Grande', ler('Material Praia Grande').obra === MOSCHI)
   ok('"Ferramentas Buritama" → a obra de Buritama (pelo município)', ler('Ferramentas Buritama').obra === BURITAMA)
   const bastos = ler('Madeira Bastos')
   ok('"Madeira Bastos": duas obras em Bastos → PERGUNTA entre as duas', !bastos.obra && bastos.candidatos?.length === 2
-    && bastos.candidatos.includes(TSUYA) && bastos.candidatos.includes(HAIA))
-  ok('"Material Bastos Tsuya" → a Tsuya', ler('Material Bastos Tsuya').obra === TSUYA)
-  ok('"pereras" (erro de escrita) ainda acha Pereiras', ler('marmita pereras').obra === EGILDO)
+    && bastos.candidatos.includes(KEIKO) && bastos.candidatos.includes(ZETA))
+  ok('"Material Bastos Keiko" → a Keiko', ler('Material Bastos Keiko').obra === KEIKO)
+  ok('"pereras" (erro de escrita) ainda acha Pereiras', ler('marmita pereras').obra === ELIGIO)
   ok('a cidade sai da descrição', ler('Marmitas Pereiras').descricao === 'Marmitas')
 }
 
 // ── 2. O que NÃO pode virar obra ──────────────────────────────────────────
 {
-  ok('"Vale Luiz" não vai para a escola Oswaldo LUIZ', !ler('Vale Luiz').obra)
+  ok('"Vale Luiz" não vai para a escola Roberto LUIZ', !ler('Vale Luiz').obra)
   ok('"Pgto Luiz" também não', !ler('Pgto Luiz 1500').obra)
-  ok('"Guia FGTS" não vai para a ÁGUIA de Haia', !ler('Guia FGTS').obra)
-  ok('"brita" não acha a rua "Benedito Brito"', !ler('brita 300').obra)
-  ok('"Francisco" (o funcionário) não acha a escola Francisco Pereira', !ler('Vale Francisco').obra)
-  ok('"Rocha" também não', !ler('Pgto Rocha').obra)
-  ok('rua do endereço não é apelido: "anchieta"', !ler('compra anchieta').obra)
-  ok('bairro do endereço também não: "tupi"', !ler('lanche tupi').obra)
+  ok('"Guia FGTS" não vai para a ÁGUIA de Zeta', !ler('Guia FGTS').obra)
+  ok('"brita" não acha a rua "Exemplo Brito"', !ler('brita 300').obra)
+  ok('"Antonio" (o funcionário) não acha a escola Antonio Pereira', !ler('Vale Antonio').obra)
+  ok('"Costa" também não', !ler('Pgto Costa').obra)
+  ok('rua do endereço não é apelido: "navarro"', !ler('compra navarro').obra)
+  ok('bairro do endereço também não: "tamoio"', !ler('lanche tamoio').obra)
   // E as obras continuam acháveis pelo que é delas.
-  ok('"Toschi" ainda acha a Toschi', ler('material toschi').obra === TOSCHI)
-  ok('"Egildo" ainda acha a Egildo', ler('marmita egildo').obra === EGILDO)
-  ok('"tsuia" (erro de escrita) ainda acha a Tsuya', ler('cimento tsuia').obra === TSUYA)
-  ok('"aguia de haia" escrito inteiro acha a Haia', ler('cimento aguia de haia').obra === HAIA)
+  ok('"Moschi" ainda acha a Moschi', ler('material moschi').obra === MOSCHI)
+  ok('"Eligio" ainda acha a Eligio', ler('marmita eligio').obra === ELIGIO)
+  ok('"keico" (erro de escrita) ainda acha a Keiko', ler('cimento keico').obra === KEIKO)
+  ok('"aguia de zeta" escrito inteiro acha a Zeta', ler('cimento aguia de zeta').obra === ZETA)
 }
 
 // ── 3. O tipo ─────────────────────────────────────────────────────────────
@@ -129,7 +129,7 @@ const ler = (legenda) => interpretar(legenda, OBRAS)
   ok('o município, quando vem, manda', cidadeDe({ endereco: 'Rua X, 10 - Bastos - SP', municipio: 'Buritama' }) === 'Buritama')
   ok('sem como achar a cidade, fica o endereço inteiro', cidadeDe({ endereco: 'Rua XV, 10' }) === 'Rua XV, 10')
   ok('obra só com nome não tem cidade', cidadeDe('EE Fulano') === '' && cidadeDe(null) === '')
-  ok('acharObra com a lista só de nomes continua funcionando', acharObra('cimento toschi', [TOSCHI, TSUYA]).achado === TOSCHI)
+  ok('acharObra com a lista só de nomes continua funcionando', acharObra('cimento moschi', [MOSCHI, KEIKO]).achado === MOSCHI)
 }
 
 // ── 5. A pergunta, e a resposta "2 150" ───────────────────────────────────
@@ -182,32 +182,32 @@ function pessoa(de) {
   const pergunta = p.ditos.at(-1) ?? ''
   ok('"Vale Luiz": não lança, pergunta', lancs().length === 0 && /faltou a \*obra\* e o \*valor\*/.test(pergunta))
   ok('a lista é numerada, com a cidade de cada obra',
-    pergunta.includes(`1) ${TSUYA} — Bastos`) && pergunta.includes(`4) ${TOSCHI} — Praia Grande`) && pergunta.includes(`6) ${BURITAMA} — Buritama`))
+    pergunta.includes(`1) ${KEIKO} — Bastos`) && pergunta.includes(`4) ${MOSCHI} — Praia Grande`) && pergunta.includes(`6) ${BURITAMA} — Buritama`))
   ok('e diz como responder', /responde o número e o valor, tipo "2 150"/.test(pergunta))
   ok('o tipo já foi entendido', /Anotei: .*mao de obra/i.test(pergunta))
 
   await p.diz('4 1500'); await espera(20)
-  ok('"4 1500" escolhe a obra 4 E dá o valor', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === TOSCHI && campoDe(lancs()[0].corpo, 'valor') === '1500')
+  ok('"4 1500" escolhe a obra 4 E dá o valor', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === MOSCHI && campoDe(lancs()[0].corpo, 'valor') === '1500')
 }
 {
   const p = pessoa('5511900000702')
   await p.foto('Material Bastos 250'); await espera(20)
   const pergunta = p.ditos.at(-1) ?? ''
   ok('cidade com duas obras: pergunta só entre elas, com a cidade', /mais de uma obra/.test(pergunta)
-    && pergunta.includes(`1) ${TSUYA} — Bastos`) && pergunta.includes(`2) ${HAIA} — Bastos`) && !pergunta.includes(TOSCHI))
+    && pergunta.includes(`1) ${KEIKO} — Bastos`) && pergunta.includes(`2) ${ZETA} — Bastos`) && !pergunta.includes(MOSCHI))
   await p.diz('2'); await espera(20)
-  ok('"2" escolhe a Haia', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === HAIA)
+  ok('"2" escolhe a Zeta', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ZETA)
 }
 {
   const p = pessoa('5511900000703')
   await p.foto('Cimento 80'); await espera(20)
   await p.diz('praia grande'); await espera(20)
-  ok('responder a cidade também resolve', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === TOSCHI)
+  ok('responder a cidade também resolve', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === MOSCHI)
 }
 {
   const p = pessoa('5511900000704')
   await p.foto('Marmitas Pereiras 520')
-  ok('legenda completa no jeito da equipe: lança direto', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === EGILDO
+  ok('legenda completa no jeito da equipe: lança direto', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ELIGIO
     && campoDe(lancs()[0].corpo, 'categoria') === 'ALIMENTACAO')
 }
 

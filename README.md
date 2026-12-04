@@ -97,7 +97,7 @@ Comprovante (foto, PDF ou arquivo), e a linha do que é:
 
 ```
 [foto do comprovante]
-bastos tsuya, tijolos e areia, material, 2500,00
+bastos keiko, tijolos e areia, material, 2500,00
  └─ obra ──┘  └─ descrição ─┘  └tipo┘   └valor┘
 ```
 
@@ -124,7 +124,7 @@ A resposta repete o que ele **entendeu**, não o que recebeu:
 
 ```
 ✅ Comprovante recebido. Você tem 3 esperando lançamento.
-Bastos Tsuya · tijolos e areia · material · R$ 2.500,00
+Bastos Keiko · tijolos e areia · material · R$ 2.500,00
 ```
 
 É a sua chance de ver que a obra saiu errada enquanto ainda lembra do gasto.
@@ -158,7 +158,7 @@ aceitarem esses campos, o formulário passa a abrir preenchido **sem mexer uma
 linha aqui**.
 
 Falta também um jeito de resolver a obra pelo título. O robô manda `obra`
-como texto (`"bastos tsuya"`); casar isso com a obra certa é do lado de lá,
+como texto (`"bastos keiko"`); casar isso com a obra certa é do lado de lá,
 que é quem tem a lista — o token daqui só cria comprovante, não lê nada.
 
 ### Por qual canal

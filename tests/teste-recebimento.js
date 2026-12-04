@@ -17,8 +17,8 @@ const agora = Date.parse('2026-09-11T12:00:00Z')
 const seg = (ms) => Math.floor(ms / 1000)
 let n = 0
 const mensagem = (extra = {}) => ({
-  key: { id: `id-${++n}`, remoteJid: '120363413147794205@g.us', fromMe: false },
-  message: { conversation: 'haia cimento 250' },
+  key: { id: `id-${++n}`, remoteJid: '120363000000000099@g.us', fromMe: false },
+  message: { conversation: 'zeta cimento 250' },
   messageTimestamp: seg(agora - 60_000),
   ...extra,
 })

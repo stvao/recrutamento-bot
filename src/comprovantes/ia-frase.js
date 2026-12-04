@@ -6,8 +6,8 @@
  *
  * As regras de `lancamento.js` entendem a legenda do jeito que a equipe
  * costuma escrever ("Material Bastos 250"). Não entendem a conversa:
- * "corrigindo, não é haia, é para ratear tsuya e haia, e pagamento feito por
- * estevão" — uma negação, uma troca, um rateio e um pagador na mesma frase.
+ * "corrigindo, não é zeta, é para ratear keiko e zeta, e pagamento feito por
+ * simão" — uma negação, uma troca, um rateio e um pagador na mesma frase.
  *
  * Aqui a IA lê o texto todo (legenda e respostas, em ordem) e devolve o que
  * entendeu. Mas ela PROPÕE; quem decide é o código, com as regras da casa:
@@ -63,7 +63,7 @@ const ESQUEMA = {
 const INSTRUCOES = `Você ajuda a lançar gastos de uma construtora a partir do que a equipe
 escreve no WhatsApp junto com um comprovante. O texto vem em ordem: a legenda
 e depois as respostas da pessoa às perguntas do robô. A ÚLTIMA palavra da
-pessoa vale mais: se ela corrigiu ("não é haia, é tsuya"), vale a correção.
+pessoa vale mais: se ela corrigiu ("não é zeta, é keiko"), vale a correção.
 
 Regras:
 - Obras: use SÓ nomes da lista, exatamente como estão. A equipe chama as obras
@@ -143,7 +143,7 @@ export function conferirFrase(bruto, { texto, obras, nomes, socios }) {
 
   const citadas = new Set()
   // Procura em cada pedaço, para achar todas as obras citadas (acharObras
-  // para na sexta, e "não é haia, é tsuya" tem a mesma obra duas vezes).
+  // para na sexta, e "não é zeta, é keiko" tem a mesma obra duas vezes).
   for (const pedaco of String(texto).split(/[\n,;.]+|\s+e\s+|\s+ou\s+/)) {
     const achou = acharObras(pedaco, obras)
     for (const o of achou.obras) citadas.add(o)

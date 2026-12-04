@@ -13,7 +13,7 @@
  * Os dois formatos, em português:
  *
  *   Android   22/09/2026 14:03 - João: IMG-20260922-WA0001.jpg (arquivo anexado)
- *             cimento haia 250
+ *             cimento zeta 250
  *   iPhone    [22/09/2026, 14:03:11] João: <anexado: 00000012-PHOTO-2026-09-22.jpg>
  *
  * A legenda vem na mesma mensagem. E, como no dia a dia, a mensagem de texto

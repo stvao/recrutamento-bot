@@ -16,7 +16,7 @@ function ok(nome, condicao) {
 
 const privado = (remoteJid, extra = {}) => ({ key: { remoteJid, fromMe: false, ...extra } })
 const deGrupo = (participant, extra = {}) => ({
-  key: { remoteJid: '120363413147794205@g.us', participant, fromMe: false, ...extra },
+  key: { remoteJid: '120363000000000099@g.us', participant, fromMe: false, ...extra },
 })
 
 // Um mapa como o da sessão: sabe um @lid, não sabe outro.
@@ -31,7 +31,7 @@ ok('@lid é conversa com pessoa', ehConversaPessoal(privado('238412339847203@lid
 ok('telefone continua sendo', ehConversaPessoal(privado('5511912345678@s.whatsapp.net')))
 
 // ── E o que não é, continua não sendo ──────────────────────────────────
-ok('grupo não é conversa pessoal', !ehConversaPessoal(privado('120363413147794205@g.us')))
+ok('grupo não é conversa pessoal', !ehConversaPessoal(privado('120363000000000099@g.us')))
 ok('status não é', !ehConversaPessoal(privado('status@broadcast')))
 ok('canal não é', !ehConversaPessoal(privado('123@newsletter')))
 ok('eco da própria resposta não é',

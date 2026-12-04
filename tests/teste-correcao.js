@@ -41,12 +41,12 @@ function ok(desc, cond) {
 }
 
 const OBRAS = [
-  { nome: 'EE PROFA TSUYA OHNO KIMURA', endereco: 'Rua das Flores 100, Bastos - SP' },
-  { nome: 'EE OSWALDO LUIZ SANCHES TOSCHI', endereco: 'Rua Sete 45, Bastos - SP' },
-  { nome: 'EE/ETEC AGUIA DE HAIA', endereco: 'Av Aguia de Haia 500, Sao Paulo - SP' },
+  { nome: 'EE PROFA KEIKO SATO TAKEDA', endereco: 'Rua das Flores 100, Bastos - SP' },
+  { nome: 'EE ROBERTO LUIZ MENDES MOSCHI', endereco: 'Rua Sete 45, Bastos - SP' },
+  { nome: 'EE/ETEC AGUIA DE ZETA', endereco: 'Av Aguia de Zeta 500, Sao Paulo - SP' },
 ]
-const HAIA = OBRAS[2].nome
-const TSUYA = OBRAS[0].nome
+const ZETA = OBRAS[2].nome
+const KEIKO = OBRAS[0].nome
 
 // ── O sistema de obras, de mentira — mas com memória ──────────────────────
 const chamadas = []
@@ -185,7 +185,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
 {
   zerar()
   const p = pessoa('5511900000401')
-  const idFoto = await p.foto('haia cimento 1500')
+  const idFoto = await p.foto('zeta cimento 1500')
   const idConf = p.idDe(/aguardando sua aprovação/)
   ok('lançou, e a confirmação tem id', Boolean(idConf) && ultimoGasto().valor === 1500)
   ok('a memória guarda o id do gasto e o da confirmação',
@@ -202,12 +202,12 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   ok('"era 1.950,50" também', ultimoGasto().valor === 1950.5 && r === '✏️ Corrigido: R$ 1.800,00 → R$ 1.950,50')
 
   // obra
-  r = await p.diz('obra tsuya', idConf)
-  ok('"obra tsuya" troca a obra, pelo nome oficial', ultimoGasto().obra === TSUYA)
-  ok('e diz de qual para qual', r === `✏️ Corrigido: ${HAIA} → ${TSUYA}`)
-  ok('a memória acompanha a obra', memoria.resultadoDe(idFoto)?.obra === TSUYA)
-  r = await p.diz('é da haia', idConf)
-  ok('"é da haia" também', ultimoGasto().obra === HAIA && r === `✏️ Corrigido: ${TSUYA} → ${HAIA}`)
+  r = await p.diz('obra keiko', idConf)
+  ok('"obra keiko" troca a obra, pelo nome oficial', ultimoGasto().obra === KEIKO)
+  ok('e diz de qual para qual', r === `✏️ Corrigido: ${ZETA} → ${KEIKO}`)
+  ok('a memória acompanha a obra', memoria.resultadoDe(idFoto)?.obra === KEIKO)
+  r = await p.diz('é da zeta', idConf)
+  ok('"é da zeta" também', ultimoGasto().obra === ZETA && r === `✏️ Corrigido: ${KEIKO} → ${ZETA}`)
 
   // data
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
@@ -236,13 +236,13 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
 {
   zerar()
   const p = pessoa('5511900000402')
-  const idFoto = await p.foto('haia areia 320')
+  const idFoto = await p.foto('zeta areia 320')
   const idConf = p.idDe(/aguardando sua aprovação/)
 
   let r = await p.diz('apagar', idConf)
   ok('"apagar" NÃO cancela na hora', pedidos('DELETE').length === 0 && ultimoGasto().status === 'PENDENTE')
   const pergunta = p.ditos.at(-1) ?? ''
-  ok('pergunta antes, dizendo valor e obra', pergunta === `Cancelo o lançamento de R$ 320,00 em ${HAIA}? Responde *sim*.`)
+  ok('pergunta antes, dizendo valor e obra', pergunta === `Cancelo o lançamento de R$ 320,00 em ${ZETA}? Responde *sim*.`)
   ok('a pergunta saiu uma vez só', r === null && p.ditos.filter(t => /^Cancelo/.test(t)).length === 1)
 
   r = await p.diz('não', p.idDe(/^Cancelo/))
@@ -253,7 +253,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   await p.diz('lancei errado', idFoto)
   r = await p.diz('sim', p.idDe(/^Cancelo/))
   ok('"sim" citando a pergunta cancela', ultimoGasto().status === 'REJEITADO' && pedidos('DELETE').length === 1)
-  ok('e a resposta diz o que foi cancelado', r === `🗑️ Cancelado: R$ 320,00 em ${HAIA}.`)
+  ok('e a resposta diz o que foi cancelado', r === `🗑️ Cancelado: R$ 320,00 em ${ZETA}.`)
   ok('sai da memória: o fechamento do dia não soma mais', memoria.resultadoDe(idFoto) === null && memoria.lancadosRecentes().length === 0)
 
   r = await p.diz('valor 10', idConf)
@@ -263,7 +263,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // "sim" SEM citar: vale quando a pessoa não tem comprovante próprio esperando.
   zerar()
   const p = pessoa('5511900000403')
-  await p.foto('haia brita 90')
+  await p.foto('zeta brita 90')
   await p.diz('cancelar', p.idDe(/aguardando sua aprovação/))
   await p.diz('sim')
   ok('"sim" sem citar cancela, se não há outra pergunta no ar', ultimoGasto().status === 'REJEITADO')
@@ -272,7 +272,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // ...mas se ela tem um comprovante esperando resposta, o "sim" solto é dele.
   zerar()
   const p = pessoa('5511900000404')
-  await p.foto('haia brita 90')
+  await p.foto('zeta brita 90')
   const idConf = p.idDe(/aguardando sua aprovação/)
   const alvo = ultimoGasto()
   await p.foto('nota sem obra nem valor'); await espera(20)
@@ -287,18 +287,18 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
 {
   zerar()
   const p = pessoa('5511900000405')
-  await p.foto('haia cimento 250')
-  for (const texto of ['valor 1800', 'obra tsuya', 'data 01/01', 'locação', 'apagar', 'cancelar', 'lancei errado']) {
+  await p.foto('zeta cimento 250')
+  for (const texto of ['valor 1800', 'obra keiko', 'data 01/01', 'locação', 'apagar', 'cancelar', 'lancei errado']) {
     const r = await p.diz(texto)
     ok(`"${texto}" solto não corrige nada`, r === null && pedidos('PATCH').length === 0 && pedidos('DELETE').length === 0)
   }
-  ok('e o gasto continua como estava', ultimoGasto().valor === 250 && ultimoGasto().obra === HAIA && ultimoGasto().status === 'PENDENTE')
+  ok('e o gasto continua como estava', ultimoGasto().valor === 250 && ultimoGasto().obra === ZETA && ultimoGasto().status === 'PENDENTE')
 }
 {
   // Citando o lançado e escrevendo outra coisa: calado, e não mexe em nada.
   zerar()
   const p = pessoa('5511900000406')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   const idConf = p.idDe(/aguardando sua aprovação/)
   for (const texto of ['obrigado', 'acho que o valor tá meio alto, uns 1800', '2', '1800', 'cimento']) {
     const r = await p.diz(texto, idConf)
@@ -309,7 +309,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // Texto solto continua seguindo as regras de sempre (resposta a uma pergunta).
   zerar()
   const p = pessoa('5511900000407')
-  await p.foto('haia cimento'); await espera(20)
+  await p.foto('zeta cimento'); await espera(20)
   ok('pergunta o valor, como sempre', p.ditos.some(t => /Qual foi o \*valor\*/.test(t)))
   await p.diz('valor 300'); await espera(20)
   ok('"valor 300" solto responde à pergunta e lança', ultimoGasto().valor === 300 && pedidos('PATCH').length === 0)
@@ -319,7 +319,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
 {
   zerar()
   const dono = pessoa('5511900000408')
-  await dono.foto('haia cimento 250')
+  await dono.foto('zeta cimento 250')
   const idConf = dono.idDe(/aguardando sua aprovação/)
 
   // Está no grupo (o coringa deixa lançar), mas não mandou este e não está na lista.
@@ -346,7 +346,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // 409: já aprovado.
   zerar()
   const p = pessoa('5511900000410')
-  const idFoto = await p.foto('haia cimento 250')
+  const idFoto = await p.foto('zeta cimento 250')
   const idConf = p.idDe(/aguardando sua aprovação/)
   ultimoGasto().status = 'APROVADO'
   let r = await p.diz('valor 1800', idConf)
@@ -364,23 +364,23 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // Obra que o robô não reconhece: pergunta com a lista, e o número escolhe.
   zerar()
   const p = pessoa('5511900000411')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   const idConf = p.idDe(/aguardando sua aprovação/)
   let r = await p.diz('obra xyz', idConf)
   const lista = p.ditos.at(-1) ?? ''
-  ok('obra desconhecida: pergunta com a lista, sem chutar', pedidos('PATCH').length === 0 && /Não achei a obra "xyz"/.test(lista) && lista.includes(`1) ${TSUYA}`))
+  ok('obra desconhecida: pergunta com a lista, sem chutar', pedidos('PATCH').length === 0 && /Não achei a obra "xyz"/.test(lista) && lista.includes(`1) ${KEIKO}`))
   r = await p.diz('1', p.idDe(/Não achei a obra/))
-  ok('o número escolhe, e aí corrige', ultimoGasto().obra === TSUYA && r === `✏️ Corrigido: ${HAIA} → ${TSUYA}`)
+  ok('o número escolhe, e aí corrige', ultimoGasto().obra === KEIKO && r === `✏️ Corrigido: ${ZETA} → ${KEIKO}`)
 }
 {
   // Cidade com duas obras: pergunta só entre as duas.
   zerar()
   const p = pessoa('5511900000412')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   const idConf = p.idDe(/aguardando sua aprovação/)
   await p.diz('obra bastos', idConf)
   const lista = p.ditos.at(-1) ?? ''
-  ok('obra ambígua: pergunta entre as candidatas', /Qual é a obra certa\?/.test(lista) && lista.includes(TSUYA) && lista.includes(OBRAS[1].nome) && !lista.includes(HAIA))
+  ok('obra ambígua: pergunta entre as candidatas', /Qual é a obra certa\?/.test(lista) && lista.includes(KEIKO) && lista.includes(OBRAS[1].nome) && !lista.includes(ZETA))
   await p.diz('2', idConf)
   ok('responder citando o próprio gasto também escolhe', ultimoGasto().obra === OBRAS[1].nome)
 }
@@ -388,22 +388,22 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // 422: o robô achou que conhecia a obra, o sistema diz que não.
   zerar()
   const p = pessoa('5511900000413')
-  const idFoto = await p.foto('haia cimento 250')
+  const idFoto = await p.foto('zeta cimento 250')
   const idConf = p.idDe(/aguardando sua aprovação/)
   recusaObra = true
-  await p.diz('obra tsuya', idConf)
+  await p.diz('obra keiko', idConf)
   const lista = p.ditos.at(-1) ?? ''
-  ok('422 do sistema: pergunta com a lista DELE', pedidos('PATCH').length === 1 && /É qual destas\?/.test(lista) && lista.includes(`3) ${HAIA}`))
-  ok('e nada muda até a pessoa escolher', ultimoGasto().obra === HAIA && memoria.resultadoDe(idFoto)?.obra === HAIA)
+  ok('422 do sistema: pergunta com a lista DELE', pedidos('PATCH').length === 1 && /É qual destas\?/.test(lista) && lista.includes(`3) ${ZETA}`))
+  ok('e nada muda até a pessoa escolher', ultimoGasto().obra === ZETA && memoria.resultadoDe(idFoto)?.obra === ZETA)
 }
 {
   // Rateio: trocar a obra não dá — e nem chega a pedir ao sistema.
   zerar()
   const p = pessoa('5511900000414')
-  await p.foto('haia e tsuya, areia, 400')
+  await p.foto('zeta e keiko, areia, 400')
   const idConf = p.idDe(/aguardando sua aprovação/)
   ok('lançou rateado', ultimoGasto().rateio.length === 2)
-  let r = await p.diz('obra toschi', idConf)
+  let r = await p.diz('obra moschi', idConf)
   ok('gasto dividido: a obra só se troca pelo sistema', /dividido entre obras/.test(r ?? '') && pedidos('PATCH').length === 0)
   r = await p.diz('valor 500', idConf)
   ok('mas o valor de um rateado corrige', ultimoGasto().valor === 500 && /R\$ 400,00 → R\$ 500,00/.test(r ?? ''))
@@ -412,7 +412,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // Servidor de versão anterior: 404 nas rotas novas.
   zerar()
   const p = pessoa('5511900000415')
-  const idFoto = await p.foto('haia cimento 250')
+  const idFoto = await p.foto('zeta cimento 250')
   const idConf = p.idDe(/aguardando sua aprovação/)
   semRotasDeCorrecao = true
   let r = await p.diz('valor 1800', idConf)
@@ -425,7 +425,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
 {
   // Lançamento de antes desta versão: a memória não tem o id do gasto.
   zerar()
-  memoria.anotarLancamento({ obra: HAIA, valor: 80, descricao: 'prego', de: '5511900000416', resultado: 'lancado', idMensagem: 'foto-antiga' })
+  memoria.anotarLancamento({ obra: ZETA, valor: 80, descricao: 'prego', de: '5511900000416', resultado: 'lancado', idMensagem: 'foto-antiga' })
   const p = pessoa('5511900000416')
   const r = await p.diz('valor 90', 'foto-antiga')
   ok('lançamento antigo, sem id do gasto: diz que é pelo sistema, sem chamar nada', r === 'Esse lançamento só dá para corrigir pelo sistema.' && pedidos('PATCH').length === 0)
@@ -436,7 +436,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // O cancelamento leva o telefone na consulta.
   zerar()
   const p = pessoa('5511900000420')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   const idConf = p.idDe(/aguardando sua aprovação/)
   await p.diz('apagar', idConf)
   await p.diz('sim', p.idDe(/^Cancelo/))
@@ -447,7 +447,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // barreira do robô continua valendo, porque aí o sistema não sabe quem pediu.
   zerar()
   const dono = pessoa('5511900000421', { telefoneConhecido: false })
-  await dono.foto('haia cimento 250')
+  await dono.foto('zeta cimento 250')
   const idConf = dono.idDe(/aguardando sua aprovação/)
   await dono.diz('valor 300', idConf)
   ok('sem telefone conhecido, o PATCH vai SEM enviadoPor', pedidos('PATCH').length === 1 && pedidos('PATCH')[0].corpo === '{"valor":300}' && ultimoGasto().valor === 300)
@@ -460,7 +460,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // é de outra pessoa, e o sistema responde 404.
   zerar()
   const dono = pessoa('5511900000423')
-  const idFoto = await dono.foto('haia cimento 250')
+  const idFoto = await dono.foto('zeta cimento 250')
   const idConf = dono.idDe(/aguardando sua aprovação/)
   const chefe = pessoa(CHEFE)
   let r = await chefe.diz('valor 260', idConf)
@@ -475,7 +475,7 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   // Os outros 409.
   zerar()
   const p = pessoa('5511900000424')
-  const idFoto = await p.foto('haia cimento 250')
+  const idFoto = await p.foto('zeta cimento 250')
   const idConf = p.idDe(/aguardando sua aprovação/)
   proximo409 = 'MUITAS_CORRECOES'
   let r = await p.diz('valor 300', idConf)
@@ -484,15 +484,15 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
   r = await p.diz('valor 300', idConf)
   ok('RATEADO num ajuste de valor: resposta própria', /dividido entre obras e uma das partes mudou/.test(r ?? ''))
   proximo409 = 'RATEADO'
-  r = await p.diz('obra tsuya', idConf)
+  r = await p.diz('obra keiko', idConf)
   ok('RATEADO trocando a obra: diz que a obra só se troca pelo sistema', /a obra só se troca pelo sistema/.test(r ?? ''))
-  ok('nenhuma dessas mexeu na memória', memoria.resultadoDe(idFoto)?.valor === 250 && memoria.resultadoDe(idFoto)?.obra === HAIA)
+  ok('nenhuma dessas mexeu na memória', memoria.resultadoDe(idFoto)?.valor === 250 && memoria.resultadoDe(idFoto)?.obra === ZETA)
 }
 {
   // Servidor anterior e estrito: 400 no campo novo → vai de novo sem ele.
   zerar()
   const p = pessoa('5511900000425')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   recusaQuemPediu = true
   const r = await p.diz('valor 300', p.idDe(/aguardando sua aprovação/))
   ok('servidor que recusa enviadoPor no PATCH: tenta sem ele e corrige', ultimoGasto().valor === 300 && pedidos('PATCH').length === 2 && /→ R\$ 300,00/.test(r ?? ''))
@@ -502,11 +502,11 @@ const ultimoGasto = () => gastos.get(`g${nGasto}`)
 {
   zerar()
   const p = pessoa('5511900000417')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   await p.diz('valor 333', p.idDe(/aguardando sua aprovação/))
-  await p.foto('haia cimento 250'); await espera(20)
+  await p.foto('zeta cimento 250'); await espera(20)
   ok('depois da correção, o valor ANTIGO não levanta suspeita de repetido', !p.ditos.some(t => /outro pagamento, ou é o mesmo/.test(t)) && gastos.size >= 2 && ultimoGasto().valor === 250)
-  await p.foto('haia cimento 333'); await espera(20)
+  await p.foto('zeta cimento 333'); await espera(20)
   ok('e o valor NOVO levanta', p.ditos.some(t => /outro pagamento, ou é o mesmo/.test(t)))
 }
 

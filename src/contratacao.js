@@ -46,7 +46,7 @@ export function chavePixNoTexto(texto) {
  * A mensagem é a CHAVE, e não uma frase que por acaso tem número?
  *
  * chavePixNoTexto pega o primeiro telefone, CPF ou e-mail que encontra. Sem
- * esta pergunta, "se não me achar liga no 14 99812-3456 que é da minha
+ * esta pergunta, "se não me achar liga no 14 99900-1234 que é da minha
  * esposa" virava chave PIX, e "meu cpf é ..." (quando o RH pediu o CPF como
  * documento) virava chave também — por cima de uma chave que o RH já tinha
  * conferido.

@@ -30,7 +30,7 @@ process.env.GASTOS_ESPERA_DESCRICAO_MS = '50'
 // impressão digital. O que está em produção tem de continuar sendo lido.
 writeFileSync(process.env.GASTOS_MEMORIA, JSON.stringify({
   lancamentos: [{
-    obra: 'EE/ETEC AGUIA DE HAIA', valor: 777, descricao: 'brita', categoria: 'MATERIAL',
+    obra: 'EE/ETEC AGUIA DE ZETA', valor: 777, descricao: 'brita', categoria: 'MATERIAL',
     de: '5511900000000', resultado: 'lancado', idMensagem: 'antiga-1', quando: Date.now() - 60000,
   }],
   apelidos: {}, grupo: null,
@@ -42,7 +42,7 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-const OBRAS = ['EE PROFA TSUYA OHNO KIMURA', 'EE/ETEC AGUIA DE HAIA']
+const OBRAS = ['EE PROFA KEIKO SATO TAKEDA', 'EE/ETEC AGUIA DE ZETA']
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
 const diasAtras = (n) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' })
@@ -158,7 +158,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000100', { manterMemoria: true })
   ok('arquivo de memória antigo é lido', memoria.lancadosRecentes().length === 1)
-  await p.foto('haia brita 777', cupom('555666'))
+  await p.foto('zeta brita 777', cupom('555666'))
   await espera(20)
   ok('lançamento antigo (sem documento) ainda gera a pergunta', perguntou(p))
   ok('e nada é lançado sozinho', lancs().length === 0)
@@ -168,7 +168,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000101')
   const arq = cupom('NSU-000123')
-  await p.foto('haia cimento 250', arq)
+  await p.foto('zeta cimento 250', arq)
   ok('lança', lancs().length === 1)
   ok('manda o nº do documento numa forma só (sem pontuação nem zero à esquerda)', campoDe(lancs()[0].corpo, 'documento') === 'NSU000123')
   ok('manda a impressão digital do arquivo', campoDe(lancs()[0].corpo, 'arquivoHash') === sha(arq))
@@ -180,8 +180,8 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 // por letra, e "000123" e "123" seriam dois documentos.
 {
   const p = pessoa('5511900000130')
-  await p.foto('haia cimento 250', cupom('000.123-4'))
-  await p.foto('tsuya areia 90', cupom(' 1234 '))
+  await p.foto('zeta cimento 250', cupom('000.123-4'))
+  await p.foto('keiko areia 90', cupom(' 1234 '))
   ok('"000.123-4" e "1234" vão como o mesmo documento',
     campoDe(lancs()[0].corpo, 'documento') === '1234' && campoDe(lancs()[1].corpo, 'documento') === '1234')
 }
@@ -189,22 +189,22 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 // tomar dois cupons "02" de mesmo valor por um só.
 {
   const p = pessoa('5511900000131')
-  await p.foto('haia cimento 250', cupom('02'))
+  await p.foto('zeta cimento 250', cupom('02'))
   ok('documento curto demais não é mandado', lancs().length === 1 && campoDe(lancs()[0].corpo, 'documento') === null)
 }
 // A chave de idempotência é a da mensagem — inclusive na segunda tentativa.
 {
   const p = pessoa('5511900000132')
   recusaCamposNovos = true
-  await p.foto('haia cimento 250', cupom('606060'))
+  await p.foto('zeta cimento 250', cupom('606060'))
   ok('duas tentativas com a MESMA Idempotency-Key',
     lancs().length === 2 && lancs()[0].chave && lancs()[0].chave === lancs()[1].chave)
   ok('e é o id da mensagem', /^foto-5511900000132-/.test(lancs()[0].chave))
 }
 {
   const p = pessoa('5511900000133')
-  await p.foto('haia cimento 250', cupom('707070'))
-  await p.foto('haia cimento 250', cupom('707070'))
+  await p.foto('zeta cimento 250', cupom('707070'))
+  await p.foto('zeta cimento 250', cupom('707070'))
   await espera(20)
   await p.diz('outro')
   await espera(20)
@@ -230,8 +230,8 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000103')
   const arq = cupom('111222')
-  await p.foto('haia cimento 250', arq)
-  const r = await p.foto('haia cimento 250', arq)
+  await p.foto('zeta cimento 250', arq)
+  const r = await p.foto('zeta cimento 250', arq)
   ok('o mesmo arquivo de novo é reconhecido', /mesmo arquivo/i.test(r ?? ''))
   ok('diz que não lançou', /não lancei de novo/i.test(r ?? ''))
   ok('sem perguntar nada', !perguntou(p))
@@ -243,8 +243,8 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000104')
   const arq = cupom('333444')
-  await p.foto('haia cimento 250', arq)
-  const r = await p.foto('tsuya areia 90', arq)
+  await p.foto('zeta cimento 250', arq)
+  const r = await p.foto('keiko areia 90', arq)
   ok('mesmo arquivo com outra legenda também não entra', /mesmo arquivo/i.test(r ?? '') && lancs().length === 1)
 }
 
@@ -252,7 +252,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000105')
   const arq = cupom('999000')
-  await p.foto('haia cimento 250', arq)
+  await p.foto('zeta cimento 250', arq)
   p.foto('', arq)            // sem legenda: espera a descrição e depois processa
   await espera(120)
   ok('sem legenda, não pergunta obra nem valor — avisa que já entrou',
@@ -267,16 +267,16 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   await espera(20)
   await p.diz('cancelar')
   await espera(20)
-  await p.foto('haia cimento 80', arq)
+  await p.foto('zeta cimento 80', arq)
   ok('arquivo que só foi para a caixa pode ser lançado depois', lancs().length === 1)
 }
 
 // ── 3. MESMO DOCUMENTO + MESMO VALOR: pergunta ────────────────────────────
 {
   const p = pessoa('5511900000107')
-  await p.foto('haia cimento 250', cupom('000.123-4'))
+  await p.foto('zeta cimento 250', cupom('000.123-4'))
   // Outra foto do mesmo cupom (arquivo diferente), e lançada em OUTRA obra.
-  await p.foto('tsuya cimento 250', cupom('1234'))
+  await p.foto('keiko cimento 250', cupom('1234'))
   await espera(20)
   ok('mesmo documento e valor vira pergunta, mesmo em outra obra', perguntou(p))
   ok('a pergunta cita o documento', p.ditos.some(t => /mesmo nº de documento/i.test(t)))
@@ -287,8 +287,8 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 
 {
   const p = pessoa('5511900000108')
-  await p.foto('haia cimento 250', cupom('445566'))
-  await p.foto('haia cimento 250', cupom('445566'))
+  await p.foto('zeta cimento 250', cupom('445566'))
+  await p.foto('zeta cimento 250', cupom('445566'))
   await espera(20)
   await p.diz('outro')
   await espera(20)
@@ -299,8 +299,8 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 // Mesmo documento com VALOR diferente não é o mesmo pagamento.
 {
   const p = pessoa('5511900000109')
-  await p.foto('haia cimento 250', cupom('778899'))
-  await p.foto('tsuya cimento 300', cupom('778899'))
+  await p.foto('zeta cimento 250', cupom('778899'))
+  await p.foto('keiko cimento 300', cupom('778899'))
   await espera(20)
   ok('mesmo documento com outro valor não pergunta', !perguntou(p) && lancs().length === 2)
 }
@@ -308,8 +308,8 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 // ── 4. MESMA OBRA + MESMO VALOR, documentos DIFERENTES: não pergunta mais ──
 {
   const p = pessoa('5511900000110')
-  await p.foto('haia almoço 50', cupom('100001'))
-  await p.foto('haia almoço 50', cupom('100002'))
+  await p.foto('zeta almoço 50', cupom('100001'))
+  await p.foto('zeta almoço 50', cupom('100002'))
   await espera(20)
   ok('dois cupons diferentes de mesmo valor entram sem pergunta', !perguntou(p))
   ok('os dois lançados', lancs().length === 2)
@@ -318,23 +318,23 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 // ── 5. Sem documento em algum dos lados: a pergunta de sempre ─────────────
 {
   const p = pessoa('5511900000111')
-  await p.foto('haia almoço 50', cupom('200001'))
-  await p.foto('haia almoço 50', cupom(''))        // a IA não achou número
+  await p.foto('zeta almoço 50', cupom('200001'))
+  await p.foto('zeta almoço 50', cupom(''))        // a IA não achou número
   await espera(20)
   ok('sem documento no segundo, pergunta', perguntou(p) && lancs().length === 1)
 }
 {
   const p = pessoa('5511900000112')
-  await p.foto('haia almoço 50', cupom(''))
-  await p.foto('haia almoço 50', cupom('200002'))
+  await p.foto('zeta almoço 50', cupom(''))
+  await p.foto('zeta almoço 50', cupom('200002'))
   await espera(20)
   ok('sem documento no primeiro, pergunta', perguntou(p) && lancs().length === 1)
 }
 // Número curto demais não vale como documento (nº do caixa, da via).
 {
   const p = pessoa('5511900000113')
-  await p.foto('haia almoço 50', cupom('01'))
-  await p.foto('haia almoço 50', cupom('02'))
+  await p.foto('zeta almoço 50', cupom('01'))
+  await p.foto('zeta almoço 50', cupom('02'))
   await espera(20)
   ok('"01" e "02" não desempatam: pergunta', perguntou(p) && lancs().length === 1)
 }
@@ -344,8 +344,8 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 // data perto.
 {
   const p = pessoa('5511900000114')
-  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE/ETEC AGUIA DE HAIA', valor: 320, data: diasAtras(2), descricao: 'areia', fornecedor: null, documento: null, arquivoHash: null, status: 'APROVADO' }]
-  await p.foto('haia areia 320', cupom('300001'))
+  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE/ETEC AGUIA DE ZETA', valor: 320, data: diasAtras(2), descricao: 'areia', fornecedor: null, documento: null, arquivoHash: null, status: 'APROVADO' }]
+  await p.foto('zeta areia 320', cupom('300001'))
   await espera(20)
   ok('gasto digitado à mão há 2 dias gera pergunta', perguntou(p) && lancs().length === 0)
   ok('e a pergunta diz que está NO SISTEMA, não que o robô lançou',
@@ -354,16 +354,16 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 }
 {
   const p = pessoa('5511900000115')
-  lancadosNoSistema = [{ origem: 'conta', obra: 'EE/ETEC AGUIA DE HAIA', valor: 320, data: diasAtras(10), descricao: 'areia', documento: null, arquivoHash: null, status: 'PENDENTE' }]
-  await p.foto('haia areia 320', cupom('300002'))
+  lancadosNoSistema = [{ origem: 'conta', obra: 'EE/ETEC AGUIA DE ZETA', valor: 320, data: diasAtras(10), descricao: 'areia', documento: null, arquivoHash: null, status: 'PENDENTE' }]
+  await p.foto('zeta areia 320', cupom('300002'))
   await espera(20)
   ok('digitado à mão há 10 dias não gera pergunta', !perguntou(p) && lancs().length === 1)
 }
 // ...mas a data lida no papel também vale: quem digita usa a data do cupom.
 {
   const p = pessoa('5511900000116')
-  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE/ETEC AGUIA DE HAIA', valor: 320, data: diasAtras(10), descricao: 'areia', documento: null, arquivoHash: null, status: 'APROVADO' }]
-  await p.foto('haia areia 320', cupom('300003', diasAtras(11)))
+  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE/ETEC AGUIA DE ZETA', valor: 320, data: diasAtras(10), descricao: 'areia', documento: null, arquivoHash: null, status: 'APROVADO' }]
+  await p.foto('zeta areia 320', cupom('300003', diasAtras(11)))
   await espera(20)
   ok('comprovante antigo mandado hoje casa pela data do papel', perguntou(p) && lancs().length === 0)
 }
@@ -371,15 +371,15 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000117')
   const arq = cupom('300004')
-  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE/ETEC AGUIA DE HAIA', valor: 60, data: hoje, descricao: 'prego', documento: '300004', arquivoHash: sha(arq), status: 'PENDENTE' }]
-  const r = await p.foto('haia prego 60', arq)
+  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE/ETEC AGUIA DE ZETA', valor: 60, data: hoje, descricao: 'prego', documento: '300004', arquivoHash: sha(arq), status: 'PENDENTE' }]
+  const r = await p.foto('zeta prego 60', arq)
   ok('arquivo que já está no sistema não é lançado de novo', /mesmo arquivo/i.test(r ?? '') && lancs().length === 0)
 }
 // Mesmo documento no sistema.
 {
   const p = pessoa('5511900000118')
-  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE PROFA TSUYA OHNO KIMURA', valor: 60, data: diasAtras(20), descricao: 'prego', documento: 'ABC-9000', arquivoHash: 'outro', status: 'APROVADO' }]
-  await p.foto('haia prego 60', cupom('abc9000'))
+  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE PROFA KEIKO SATO TAKEDA', valor: 60, data: diasAtras(20), descricao: 'prego', documento: 'ABC-9000', arquivoHash: 'outro', status: 'APROVADO' }]
+  await p.foto('zeta prego 60', cupom('abc9000'))
   await espera(20)
   ok('mesmo documento de um gasto do sistema gera pergunta', perguntou(p) && lancs().length === 0)
 }
@@ -387,8 +387,8 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000119')
   const arq = cupom('300005')
-  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE/ETEC AGUIA DE HAIA', valor: 60, data: hoje, descricao: 'prego', documento: '300005', arquivoHash: sha(arq), status: 'REJEITADO' }]
-  await p.foto('haia prego 60', arq)
+  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE/ETEC AGUIA DE ZETA', valor: 60, data: hoje, descricao: 'prego', documento: '300005', arquivoHash: sha(arq), status: 'REJEITADO' }]
+  await p.foto('zeta prego 60', arq)
   await espera(20)
   ok('gasto REJEITADO não barra nem pergunta', !perguntou(p) && lancs().length === 1)
 }
@@ -397,9 +397,9 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000120')
   lancadosNoSistema = null                 // 404 na rota nova
-  await p.foto('haia cimento 250', cupom('400001'))
+  await p.foto('zeta cimento 250', cupom('400001'))
   ok('sem a rota de lançados, lança como sempre', lancs().length === 1)
-  await p.foto('haia cimento 250', cupom(''))
+  await p.foto('zeta cimento 250', cupom(''))
   await espera(20)
   ok('e a memória do robô continua valendo', perguntou(p) && lancs().length === 1)
   const consultas = chamadas.filter(c => c.url.includes('/lancados')).length
@@ -408,11 +408,11 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000121')
   recusaCamposNovos = true                 // 400 nos campos que ele não conhece
-  const r = await p.foto('haia cimento 250', cupom('400002'))
+  const r = await p.foto('zeta cimento 250', cupom('400002'))
   ok('recusados os campos novos, tenta sem eles e LANÇA', /aguardando sua aprovação/i.test(r ?? ''))
   ok('foram duas tentativas', lancs().length === 2 && campoDe(lancs()[1].corpo, 'arquivoHash') === null)
   ok('e nada foi para a caixa', caixa().length === 0)
-  await p.foto('tsuya areia 90', cupom('400003'))
+  await p.foto('keiko areia 90', cupom('400003'))
   ok('descoberto isso, o seguinte já vai sem os campos', lancs().length === 3 && campoDe(lancs()[2].corpo, 'documento') === null)
 }
 // Lista CORTADA pelo sistema: no dia a dia continua servindo (o que importa
@@ -421,14 +421,14 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   const p = pessoa('5511900000140')
   sistemaCortou = true
   lancadosNoSistema = [
-    { origem: 'gasto', obra: 'EE/ETEC AGUIA DE HAIA', valor: 320, data: diasAtras(1), descricao: 'areia', documento: null, arquivoHash: null, status: 'APROVADO' },
-    { origem: 'gasto', obra: 'EE/ETEC AGUIA DE HAIA', valor: 5, data: diasAtras(20), status: 'APROVADO' },
-    { origem: 'conta', obra: 'EE/ETEC AGUIA DE HAIA', valor: 6, data: diasAtras(8), status: 'PENDENTE' },
+    { origem: 'gasto', obra: 'EE/ETEC AGUIA DE ZETA', valor: 320, data: diasAtras(1), descricao: 'areia', documento: null, arquivoHash: null, status: 'APROVADO' },
+    { origem: 'gasto', obra: 'EE/ETEC AGUIA DE ZETA', valor: 5, data: diasAtras(20), status: 'APROVADO' },
+    { origem: 'conta', obra: 'EE/ETEC AGUIA DE ZETA', valor: 6, data: diasAtras(8), status: 'PENDENTE' },
   ]
   const lista = await lancadosDoSistema(diasAtras(30))
   ok('lista cortada vem marcada', lista?.truncado === true)
   ok('e diz de quando para cá está completa (a origem que alcança menos longe, mais um dia)', lista?.cobreDesde === diasAtras(7))
-  await p.foto('haia areia 320', cupom('900001'))
+  await p.foto('zeta areia 320', cupom('900001'))
   await espera(20)
   ok('no dia a dia a lista cortada continua valendo para o que é recente', perguntou(p) && lancs().length === 0)
   sistemaCortou = false
@@ -447,7 +447,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000123')
   respondeReenvio = true
-  const r = await p.foto('haia cimento 250', cupom('500001'))
+  const r = await p.foto('zeta cimento 250', cupom('500001'))
   ok('reenvio sem id nem obra não quebra: responde que já estava lançado', /já estava lançado/i.test(r ?? '') && !/✅/.test(r ?? ''))
   ok('e não anota na memória', memoria.lancadosRecentes().length === 0)
 }

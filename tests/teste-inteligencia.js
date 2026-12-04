@@ -3,7 +3,7 @@
  *
  *  1. o hábito do fornecedor vem do HISTÓRICO DO SISTEMA — inclusive o que
  *     foi digitado à mão —, e não só do que o robô lançou;
- *  2. pessoa → obra pelo RH ("Vale Rogério": o Rogério está na Haia);
+ *  2. pessoa → obra pelo RH ("Vale Rogério": o Rogério está na Zeta);
  *  3. a IA lendo a frase inteira, com o código conferindo tudo;
  *  4. hábito MUITO forte lança direto, e diz que foi pelo hábito;
  *  5. o relatório da semana: quanto ele acertou sozinho.
@@ -34,19 +34,19 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-const TSUYA = 'EE PROFA TSUYA OHNO KIMURA'
-const HAIA = 'EE/ETEC AGUIA DE HAIA'
-const FRANCISCO = 'EE DR FRANCISCO PEREIRA DA ROCHA'
-const TOSCHI = 'EE OSWALDO LUIZ SANCHES TOSCHI'
+const KEIKO = 'EE PROFA KEIKO SATO TAKEDA'
+const ZETA = 'EE/ETEC AGUIA DE ZETA'
+const ANTONIO = 'EE DR ANTONIO PEREIRA DA COSTA'
+const MOSCHI = 'EE ROBERTO LUIZ MENDES MOSCHI'
 const BURITAMA = 'CEO Buritama – Reforma'
 const OBRAS = [
-  { nome: TSUYA, endereco: 'Rua Tsuya Ohno, 100 - Bastos - SP' },
-  { nome: HAIA, endereco: 'Av. Brasil, 500 - Bastos/SP' },
-  { nome: FRANCISCO, endereco: 'Av. Padre Anchieta, 900 - Peruíbe - SP' },
-  { nome: TOSCHI, endereco: 'Rua Benedito Brito, 300 - Praia Grande - SP' },
+  { nome: KEIKO, endereco: 'Rua Keiko Sato, 100 - Bastos - SP' },
+  { nome: ZETA, endereco: 'Av. Brasil, 500 - Bastos/SP' },
+  { nome: ANTONIO, endereco: 'Av. Padre Navarro, 900 - Peruíbe - SP' },
+  { nome: MOSCHI, endereco: 'Rua Exemplo Brito, 300 - Praia Grande - SP' },
   { nome: BURITAMA, municipio: 'Buritama' },
 ]
-const SOCIOS = ['Claudio Fernandes', 'Estevão', 'Paulo Freire']
+const SOCIOS = ['Renato Fernandes', 'Simão', 'Paulo Freire']
 const DIA = 24 * 60 * 60 * 1000
 const diasAtras = (n) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(Date.now() - n * DIA))
 
@@ -146,19 +146,19 @@ const MADEIREIRA = { estabelecimento: 'APP MADEIREIRA EIRELI', valor: 965, confi
 // ══ 1. O hábito vem do sistema, desde o primeiro dia ══════════════════════
 {
   const p = pessoa()
-  lancadosNoSistema = historico('App Madeireira Ltda', FRANCISCO, 3)
+  lancadosNoSistema = historico('App Madeireira Ltda', ANTONIO, 3)
   await p.foto('madeira', cupom(MADEIREIRA)); await espera(30)
   ok('com 3 lançamentos à mão no sistema, o robô já sugere a obra — sem nunca ter lançado esse fornecedor',
-    p.ditos.some(t => t.includes(`É da *${FRANCISCO}*, como das outras vezes?`)))
+    p.ditos.some(t => t.includes(`É da *${ANTONIO}*, como das outras vezes?`)))
   ok('e não lança sozinho (3 vezes não é hábito forte)', lancs().length === 0)
   await p.diz('sim'); await espera(30)
-  ok('"sim" lança na obra do hábito', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === FRANCISCO)
+  ok('"sim" lança na obra do hábito', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ANTONIO)
 }
 {
   const p = pessoa()
   lancadosNoSistema = [
-    ...historico('App Madeireira Ltda', FRANCISCO, 2),
-    ...historico('App Madeireira Ltda', FRANCISCO, 3, { status: 'REJEITADO' }),
+    ...historico('App Madeireira Ltda', ANTONIO, 2),
+    ...historico('App Madeireira Ltda', ANTONIO, 3, { status: 'REJEITADO' }),
   ]
   await p.foto('madeira', cupom(MADEIREIRA)); await espera(30)
   ok('gasto REJEITADO no sistema não conta para o hábito', !p.ditos.some(t => /como das outras vezes/.test(t)))
@@ -167,36 +167,36 @@ const MADEIREIRA = { estabelecimento: 'APP MADEIREIRA EIRELI', valor: 965, confi
   const p = pessoa()
   // Um gasto rateado entre duas obras aparece como duas partes com o mesmo arquivo.
   lancadosNoSistema = [
-    ...historico('App Madeireira Ltda', FRANCISCO, 2),
-    { origem: 'gasto', obra: FRANCISCO, valor: 50, data: diasAtras(1), fornecedor: 'App Madeireira', arquivoHash: 'h-rateio', status: 'PENDENTE' },
-    { origem: 'gasto', obra: TOSCHI, valor: 50, data: diasAtras(1), fornecedor: 'App Madeireira', arquivoHash: 'h-rateio', status: 'PENDENTE' },
+    ...historico('App Madeireira Ltda', ANTONIO, 2),
+    { origem: 'gasto', obra: ANTONIO, valor: 50, data: diasAtras(1), fornecedor: 'App Madeireira', arquivoHash: 'h-rateio', status: 'PENDENTE' },
+    { origem: 'gasto', obra: MOSCHI, valor: 50, data: diasAtras(1), fornecedor: 'App Madeireira', arquivoHash: 'h-rateio', status: 'PENDENTE' },
   ]
   await p.foto('madeira', cupom(MADEIREIRA)); await espera(30)
   ok('gasto rateado não conta (não diz de qual obra o fornecedor é)', !p.ditos.some(t => /como das outras vezes/.test(t)))
 }
 {
   const p = pessoa()
-  lancadosNoSistema = historico('App Madeireira Ltda', FRANCISCO, 3, { categoria: 'MATERIAL' })
+  lancadosNoSistema = historico('App Madeireira Ltda', ANTONIO, 3, { categoria: 'MATERIAL' })
   await p.foto('pagamento madeira peruibe 965', cupom(MADEIREIRA))
   ok('categoria que o sistema manda entra quando a legenda não diz', lancs().length === 1 || p.ditos.some(t => /material/i.test(t)))
 }
 {
   // O que o robô acabou de lançar conta, sem contar duas vezes o que já está no sistema.
   const p = pessoa()
-  lancadosNoSistema = historico('App Madeireira Ltda', FRANCISCO, 2)
-  memoria.anotarHabito({ fornecedor: { nome: 'app madeireira', cnpj: null }, obra: FRANCISCO, idMensagem: 'x1', arquivoHash: 'h-novo' })
+  lancadosNoSistema = historico('App Madeireira Ltda', ANTONIO, 2)
+  memoria.anotarHabito({ fornecedor: { nome: 'app madeireira', cnpj: null }, obra: ANTONIO, idMensagem: 'x1', arquivoHash: 'h-novo' })
   await p.foto('madeira', cupom(MADEIREIRA)); await espera(30)
   ok('o lançado agora pelo robô, que a lista ainda não mostra, soma ao do sistema (2 + 1)', p.ditos.some(t => /como das outras vezes/.test(t)))
 }
 {
   const p = pessoa()
-  lancadosNoSistema = [...historico('App Madeireira Ltda', FRANCISCO, 2), { ...historico('App Madeireira Ltda', FRANCISCO, 1)[0], arquivoHash: 'h-dup' }]
-  memoria.anotarHabito({ fornecedor: { nome: 'app madeireira', cnpj: null }, obra: FRANCISCO, idMensagem: 'x2', arquivoHash: 'h-dup' })
+  lancadosNoSistema = [...historico('App Madeireira Ltda', ANTONIO, 2), { ...historico('App Madeireira Ltda', ANTONIO, 1)[0], arquivoHash: 'h-dup' }]
+  memoria.anotarHabito({ fornecedor: { nome: 'app madeireira', cnpj: null }, obra: ANTONIO, idMensagem: 'x2', arquivoHash: 'h-dup' })
   await p.foto('madeira', cupom(MADEIREIRA)); await espera(30)
   ok('…mas o que já está na lista não conta duas vezes', p.ditos.some(t => /como das outras vezes/.test(t)))
   const p2 = pessoa()
-  lancadosNoSistema = historico('App Madeireira Ltda', FRANCISCO, 1)
-  memoria.anotarHabito({ fornecedor: { nome: 'app madeireira', cnpj: null }, obra: FRANCISCO, idMensagem: 'x3', arquivoHash: 'h-dup2' })
+  lancadosNoSistema = historico('App Madeireira Ltda', ANTONIO, 1)
+  memoria.anotarHabito({ fornecedor: { nome: 'app madeireira', cnpj: null }, obra: ANTONIO, idMensagem: 'x3', arquivoHash: 'h-dup2' })
   lancadosNoSistema.push({ ...lancadosNoSistema[0], arquivoHash: 'h-dup2' })
   await p2.foto('madeira', cupom(MADEIREIRA)); await espera(30)
   ok('(2 no sistema, um deles o mesmo do robô: não chega a 3)', !p2.ditos.some(t => /como das outras vezes/.test(t)))
@@ -205,7 +205,7 @@ const MADEIREIRA = { estabelecimento: 'APP MADEIREIRA EIRELI', valor: 965, confi
 {
   // As contas do financeiro trazem categorias que o /lancar recusaria.
   const { eventosDoFornecedor } = await import('../src/comprovantes/habito.js')
-  const conta = (categoria, i) => ({ origem: 'conta', obra: FRANCISCO, valor: 10, data: diasAtras(i + 2), fornecedor: 'App Madeireira', fornecedorCnpj: '12345678000190', categoria, status: 'PAGO' })
+  const conta = (categoria, i) => ({ origem: 'conta', obra: ANTONIO, valor: 10, data: diasAtras(i + 2), fornecedor: 'App Madeireira', fornecedorCnpj: '12345678000190', categoria, status: 'PAGO' })
   const r = eventosDoFornecedor({ nome: 'app madeireira', cnpj: null }, [conta('EMPREITEIRO', 0), conta('IMPOSTO', 1), conta('MATERIAL', 2)], [])
   ok('categoria fora da lista do lançamento (EMPREITEIRO, IMPOSTO) não entra no hábito', r.eventos.map(e => e.categoria).join(',') === ',,MATERIAL')
   const porCnpj = eventosDoFornecedor({ nome: 'outro nome', cnpj: '12345678000190' }, [conta('MATERIAL', 0)], [])
@@ -215,38 +215,38 @@ const MADEIREIRA = { estabelecimento: 'APP MADEIREIRA EIRELI', valor: 965, confi
 // ══ 4. Hábito muito forte: lança direto ═══════════════════════════════════
 {
   const p = pessoa()
-  lancadosNoSistema = historico('App Madeireira Ltda', FRANCISCO, 6)
+  lancadosNoSistema = historico('App Madeireira Ltda', ANTONIO, 6)
   await p.foto('madeira 965', cupom(MADEIREIRA)); await espera(30)
   const l = lancs()[0]?.corpo ?? ''
-  ok('6 de 6 na mesma obra: lança direto, sem perguntar', lancs().length === 1 && campoDe(l, 'obra') === FRANCISCO && !p.ditos.some(t => /como das outras vezes/.test(t)))
+  ok('6 de 6 na mesma obra: lança direto, sem perguntar', lancs().length === 1 && campoDe(l, 'obra') === ANTONIO && !p.ditos.some(t => /como das outras vezes/.test(t)))
   ok('e a confirmação diz que foi pelo hábito, e como corrigir', p.ditos.some(t => /📌 Obra pelo hábito: das últimas 6 vezes deste fornecedor, 6 foram nessa obra/.test(t) && /cita esta mensagem e escreve \*obra\*/.test(t)))
   ok('quem aprova também fica sabendo', /hábito do fornecedor \(6 de 6/.test(campoDe(l, 'observacao') ?? ''))
 }
 {
   const p = pessoa()
-  lancadosNoSistema = historico('App Madeireira Ltda', FRANCISCO, 6)
+  lancadosNoSistema = historico('App Madeireira Ltda', ANTONIO, 6)
   process.env.GASTOS_HABITO_AUTO = 'off'
   await p.foto('madeira 965', cupom(MADEIREIRA)); await espera(30)
   ok('com GASTOS_HABITO_AUTO=off, pergunta em vez de lançar', lancs().length === 0 && p.ditos.some(t => /como das outras vezes/.test(t)))
 }
 {
   const p = pessoa()
-  lancadosNoSistema = [...historico('App Madeireira Ltda', FRANCISCO, 6), ...historico('App Madeireira Ltda', TOSCHI, 1)]
+  lancadosNoSistema = [...historico('App Madeireira Ltda', ANTONIO, 6), ...historico('App Madeireira Ltda', MOSCHI, 1)]
   await p.foto('madeira 965', cupom(MADEIREIRA)); await espera(30)
   ok('6 de 7 (86%) não é forte o bastante: pergunta', lancs().length === 0 && p.ditos.some(t => /como das outras vezes/.test(t)))
 }
 {
   // A cidade tem duas obras, e o hábito aponta uma delas.
   const p = pessoa()
-  lancadosNoSistema = historico('Deposito Central', TSUYA, 6)
+  lancadosNoSistema = historico('Deposito Central', KEIKO, 6)
   await p.foto('Material Bastos 300', cupom({ estabelecimento: 'Deposito Central', confianca: 'alta' })); await espera(30)
-  ok('"Material Bastos" (duas obras) + hábito forte na Tsuya: lança na Tsuya', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === TSUYA)
+  ok('"Material Bastos" (duas obras) + hábito forte na Keiko: lança na Keiko', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === KEIKO)
   const p2 = pessoa()
-  lancadosNoSistema = historico('Deposito Central', TSUYA, 3)
+  lancadosNoSistema = historico('Deposito Central', KEIKO, 3)
   await p2.foto('Material Bastos 300', cupom({ estabelecimento: 'Deposito Central', confianca: 'alta' })); await espera(30)
-  ok('…e com hábito fraco, pergunta pela Tsuya em vez de "qual delas?"', p2.ditos.some(t => t.includes(`É da *${TSUYA}*`)) && !p2.ditos.some(t => /mais de uma obra/.test(t)))
+  ok('…e com hábito fraco, pergunta pela Keiko em vez de "qual delas?"', p2.ditos.some(t => t.includes(`É da *${KEIKO}*`)) && !p2.ditos.some(t => /mais de uma obra/.test(t)))
   const p3 = pessoa()
-  lancadosNoSistema = historico('Deposito Central', TOSCHI, 6)
+  lancadosNoSistema = historico('Deposito Central', MOSCHI, 6)
   await p3.foto('Material Bastos 300', cupom({ estabelecimento: 'Deposito Central', confianca: 'alta' })); await espera(30)
   ok('…mas se o hábito é de OUTRA cidade, vale o que a pessoa escreveu (pergunta entre as de Bastos)', lancs().length === 0 && p3.ditos.some(t => /mais de uma obra/.test(t)))
 }
@@ -254,18 +254,18 @@ const MADEIREIRA = { estabelecimento: 'APP MADEIREIRA EIRELI', valor: 965, confi
 // ══ 2. Pessoa → obra pelo RH ══════════════════════════════════════════════
 {
   const p = pessoa()
-  funcionarios = { 'rogério': { tipo: 'funcionario', primeiroNome: 'Rogério', obra: HAIA } }
+  funcionarios = { 'rogério': { tipo: 'funcionario', primeiroNome: 'Rogério', obra: ZETA } }
   await p.foto('Vale Rogério 150'); await espera(30)
-  ok('"Vale Rogério": pergunta pela obra do Rogério no RH', p.ditos.some(t => t.includes(`É da *${HAIA}*? No RH, Rogério está nessa obra.`)))
+  ok('"Vale Rogério": pergunta pela obra do Rogério no RH', p.ditos.some(t => t.includes(`É da *${ZETA}*? No RH, Rogério está nessa obra.`)))
   ok('sem lançar sozinho', lancs().length === 0)
   await p.diz('sim'); await espera(30)
-  ok('"sim" lança na Haia', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === HAIA)
+  ok('"sim" lança na Zeta', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ZETA)
 }
 {
   const p = pessoa()
-  funcionarios = { 'julio cesar galindo rodrigues': { tipo: 'funcionario', primeiroNome: 'Julio', obra: 'EE PROFA TSUYA OHNO KIMURA' } }
-  await p.foto('Condução 43', cupom({ estabelecimento: 'Julio Cesar Galindo Rodrigues', valor: 43, confianca: 'alta' })); await espera(30)
-  ok('Pix para um funcionário (lido no comprovante): sugere a obra dele', p.ditos.some(t => t.includes(`É da *${TSUYA}*? No RH, Julio`)))
+  funcionarios = { 'julio cesar mendes ribeiro': { tipo: 'funcionario', primeiroNome: 'Julio', obra: 'EE PROFA KEIKO SATO TAKEDA' } }
+  await p.foto('Condução 43', cupom({ estabelecimento: 'Julio Cesar Mendes Ribeiro', valor: 43, confianca: 'alta' })); await espera(30)
+  ok('Pix para um funcionário (lido no comprovante): sugere a obra dele', p.ditos.some(t => t.includes(`É da *${KEIKO}*? No RH, Julio`)))
 }
 {
   const p = pessoa()
@@ -276,14 +276,14 @@ const MADEIREIRA = { estabelecimento: 'APP MADEIREIRA EIRELI', valor: 965, confi
   await p2.foto('Vale Rogério 150'); await espera(30)
   ok('obra do RH que não está aberta no sistema: não sugere', !p2.ditos.some(t => /No RH/.test(t)))
   const p3 = pessoa()
-  funcionarios = { 'rogério': { tipo: 'candidato', primeiroNome: 'Rogério', obra: HAIA } }
+  funcionarios = { 'rogério': { tipo: 'candidato', primeiroNome: 'Rogério', obra: ZETA } }
   await p3.foto('Vale Rogério 150'); await espera(30)
   ok('candidato (não funcionário): não sugere', !p3.ditos.some(t => /No RH/.test(t)))
   const p4 = pessoa()
-  funcionarios = { 'rogério': { tipo: 'funcionario', primeiroNome: 'Rogério', obra: HAIA } }
+  funcionarios = { 'rogério': { tipo: 'funcionario', primeiroNome: 'Rogério', obra: ZETA } }
   await p4.foto('Vale Rogério 150'); await espera(30)
-  await p4.diz('não, é da tsuya'); await espera(30)
-  ok('recusada a sugestão, vale a obra que a pessoa disse', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === TSUYA)
+  await p4.diz('não, é da keiko'); await espera(30)
+  ok('recusada a sugestão, vale a obra que a pessoa disse', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === KEIKO)
 }
 
 // ══ 3. A IA lendo a frase ═════════════════════════════════════════════════
@@ -293,47 +293,47 @@ const MADEIREIRA = { estabelecimento: 'APP MADEIREIRA EIRELI', valor: 965, confi
   await p.foto('Thiago Encarregado Bastos 4000,00'); await espera(30)
   ok('cidade com duas obras: pergunta entre elas', p.ditos.some(t => /mais de uma obra/.test(t)))
   respostaDaIa = (t) => /corrigindo/.test(t)
-    ? { obras: [TSUYA, HAIA], valor: 0, pagoPor: 'Estevão', empresaPagou: false, categoria: 'MAO_DE_OBRA', descricao: 'encarregado', confianca: 'alta' }
+    ? { obras: [KEIKO, ZETA], valor: 0, pagoPor: 'Simão', empresaPagou: false, categoria: 'MAO_DE_OBRA', descricao: 'encarregado', confianca: 'alta' }
     : null
-  await p.diz('corrigindo, não é haia, é para ratear tsuya e haia, e pagamento feito por estevão'); await espera(30)
+  await p.diz('corrigindo, não é zeta, é para ratear keiko e zeta, e pagamento feito por simão'); await espera(30)
   const l = lancs()[0]?.corpo ?? ''
-  ok('a IA entende a correção: rateio entre Tsuya e Haia', [campoDe(l, 'obra'), campoDe(l, 'rateio')].join(',') === `${TSUYA},${HAIA}`)
-  ok('e quem pagou foi o Estevão', campoDe(l, 'pagoPor') === 'Estevão')
+  ok('a IA entende a correção: rateio entre Keiko e Zeta', [campoDe(l, 'obra'), campoDe(l, 'rateio')].join(',') === `${KEIKO},${ZETA}`)
+  ok('e quem pagou foi o Simão', campoDe(l, 'pagoPor') === 'Simão')
   ok('o valor continua o escrito', campoDe(l, 'valor') === '4000')
   ok('quem aprova fica sabendo que a obra veio da IA', /IA/.test(campoDe(l, 'observacao') ?? ''))
   ok('a IA recebeu a lista de obras com as cidades, e o texto em ordem', /cidade: Bastos/.test(iaFrase.at(-1) ?? '') && /Legenda: Thiago/.test(iaFrase.at(-1) ?? '') && /Resposta 1: corrigindo/.test(iaFrase.at(-1) ?? ''))
 }
 {
   const p = pessoa()
-  respostaDaIa = () => ({ obras: [FRANCISCO], valor: 0, pagoPor: '', empresaPagou: false, categoria: '', descricao: '', confianca: 'alta' })
+  respostaDaIa = () => ({ obras: [ANTONIO], valor: 0, pagoPor: '', empresaPagou: false, categoria: '', descricao: '', confianca: 'alta' })
   await p.foto('comprei umas coisas para a obra'); await espera(30)
   ok('obra que a pessoa NÃO citou: a IA não pode inventar — pergunta', lancs().length === 0 && p.ditos.some(t => /obra/.test(t)))
 }
 {
   const p = pessoa()
-  respostaDaIa = () => ({ obras: [TOSCHI], valor: 777, pagoPor: '', empresaPagou: false, categoria: '', descricao: '', confianca: 'alta' })
+  respostaDaIa = () => ({ obras: [MOSCHI], valor: 777, pagoPor: '', empresaPagou: false, categoria: '', descricao: '', confianca: 'alta' })
   await p.foto('material para a obra de praia grande que ficou faltando'); await espera(30)
   ok('valor que a pessoa NÃO escreveu: a IA não pode inventar — pergunta o valor', lancs().length === 0 && p.ditos.some(t => /valor/i.test(t)))
 }
 {
   const p = pessoa()
-  respostaDaIa = () => ({ obras: [TOSCHI], valor: 0, pagoPor: '', empresaPagou: false, categoria: '', descricao: '', confianca: 'baixa' })
+  respostaDaIa = () => ({ obras: [MOSCHI], valor: 0, pagoPor: '', empresaPagou: false, categoria: '', descricao: '', confianca: 'baixa' })
   await p.foto('compra de material da obra que eu falei ontem 300'); await espera(30)
   ok('IA com confiança baixa: não muda nada', lancs().length === 0)
 }
 {
   // Texto que as regras já entendem: a IA nem é chamada.
   const p = pessoa()
-  await p.foto('haia cimento 250'); await espera(30)
+  await p.foto('zeta cimento 250'); await espera(30)
   ok('legenda completa: não chama a IA', iaFrase.length === 0 && lancs().length === 1)
 }
 {
-  const ia = (b) => conferirFrase(b, { texto: 'ratear tsuya e haia, 1.250,00, pago pelo estevão', obras: OBRAS, nomes: OBRAS.map(o => o.nome), socios: SOCIOS })
-  ok('conferir: obras citadas passam', ia({ obras: [TSUYA, HAIA], valor: 0, confianca: 'alta' })?.obras?.length === 2)
-  ok('conferir: uma obra não citada derruba as obras', ia({ obras: [TSUYA, BURITAMA], valor: 0, confianca: 'alta' }) === null)
+  const ia = (b) => conferirFrase(b, { texto: 'ratear keiko e zeta, 1.250,00, pago pelo simão', obras: OBRAS, nomes: OBRAS.map(o => o.nome), socios: SOCIOS })
+  ok('conferir: obras citadas passam', ia({ obras: [KEIKO, ZETA], valor: 0, confianca: 'alta' })?.obras?.length === 2)
+  ok('conferir: uma obra não citada derruba as obras', ia({ obras: [KEIKO, BURITAMA], valor: 0, confianca: 'alta' }) === null)
   ok('conferir: valor escrito passa ("1.250,00")', ia({ obras: [], valor: 1250, confianca: 'alta' })?.valor === 1250)
   ok('conferir: pagador fora da lista de sócios não passa', ia({ obras: [], valor: 0, pagoPor: 'Fulano', confianca: 'alta' }) === null)
-  ok('conferir: nome exato da lista, sem ligar para maiúscula', ia({ obras: ['ee profa tsuya ohno kimura'], valor: 0, confianca: 'media' })?.obras?.[0] === TSUYA)
+  ok('conferir: nome exato da lista, sem ligar para maiúscula', ia({ obras: ['ee profa keiko sato takeda'], valor: 0, confianca: 'media' })?.obras?.[0] === KEIKO)
 }
 
 // ══ 5. O relatório da semana ══════════════════════════════════════════════
@@ -375,7 +375,7 @@ const MADEIREIRA = { estabelecimento: 'APP MADEIREIRA EIRELI', valor: 965, confi
 // ══ 6. A cidade impressa no comprovante ═══════════════════════════════════
 {
   const { obrasDaCidade } = await import('../src/comprovantes/lancamento.js')
-  ok('cidade com uma obra, sem acento e com UF', obrasDaCidade('PERUIBE - SP', OBRAS).join() === FRANCISCO)
+  ok('cidade com uma obra, sem acento e com UF', obrasDaCidade('PERUIBE - SP', OBRAS).join() === ANTONIO)
   ok('cidade com duas obras devolve as duas', obrasDaCidade('Bastos', OBRAS).length === 2)
   ok('pedaço da cidade não casa ("Praia" não é Praia Grande)', obrasDaCidade('Praia', OBRAS).length === 0)
   ok('cidade sem obra, ou vazia: nada', obrasDaCidade('Tupã', OBRAS).length === 0 && obrasDaCidade('', OBRAS).length === 0 && obrasDaCidade(null, OBRAS).length === 0)
@@ -384,34 +384,34 @@ const MADEIREIRA = { estabelecimento: 'APP MADEIREIRA EIRELI', valor: 965, confi
   const POSTO = { estabelecimento: 'Auto Posto Litoral', valor: 200, confianca: 'alta', cidade: 'PERUIBE' }
   const p = pessoa()
   await p.foto('', cupom(POSTO)); await espera(30)
-  ok('sem legenda, comprovante de Peruíbe: sugere a obra de Peruíbe', p.ditos.some(t => t.includes(`É da *${FRANCISCO}*? O comprovante é de PERUIBE.`)))
+  ok('sem legenda, comprovante de Peruíbe: sugere a obra de Peruíbe', p.ditos.some(t => t.includes(`É da *${ANTONIO}*? O comprovante é de PERUIBE.`)))
   ok('sem lançar sozinho', lancs().length === 0)
   await p.diz('sim'); await espera(30)
-  ok('"sim" lança na obra da cidade', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === FRANCISCO)
+  ok('"sim" lança na obra da cidade', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ANTONIO)
 
   const p2 = pessoa()
   await p2.foto('', cupom(POSTO)); await espera(30)
-  await p2.diz('não, é da toschi'); await espera(30)
-  ok('recusada a sugestão da cidade, vale a obra que a pessoa disse', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === TOSCHI)
+  await p2.diz('não, é da moschi'); await espera(30)
+  ok('recusada a sugestão da cidade, vale a obra que a pessoa disse', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === MOSCHI)
 
   const p3 = pessoa()
-  await p3.foto('gasolina toschi', cupom(POSTO)); await espera(30)
-  ok('a pessoa escreveu a obra: a cidade do comprovante não se mete', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === TOSCHI && !p3.ditos.some(t => /O comprovante é de/.test(t)))
+  await p3.foto('gasolina moschi', cupom(POSTO)); await espera(30)
+  ok('a pessoa escreveu a obra: a cidade do comprovante não se mete', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === MOSCHI && !p3.ditos.some(t => /O comprovante é de/.test(t)))
 
   const p4 = pessoa()
   await p4.foto('', cupom({ ...POSTO, cidade: 'Bastos' })); await espera(30)
-  ok('cidade com duas obras: pergunta só entre elas', p4.ditos.some(t => /O comprovante é de Bastos, que tem mais de uma obra/.test(t) && t.includes(TSUYA) && t.includes(HAIA) && !t.includes(FRANCISCO)))
+  ok('cidade com duas obras: pergunta só entre elas', p4.ditos.some(t => /O comprovante é de Bastos, que tem mais de uma obra/.test(t) && t.includes(KEIKO) && t.includes(ZETA) && !t.includes(ANTONIO)))
   await p4.diz('2'); await espera(30)
-  ok('e o número escolhe', lancs().length === 1 && [TSUYA, HAIA].includes(campoDe(lancs()[0].corpo, 'obra')))
+  ok('e o número escolhe', lancs().length === 1 && [KEIKO, ZETA].includes(campoDe(lancs()[0].corpo, 'obra')))
 
   const p5 = pessoa()
   await p5.foto('', cupom({ ...POSTO, cidade: 'Tupã' })); await espera(30)
   ok('cidade sem obra: a pergunta de sempre', p5.ditos.some(t => /De qual \*obra\*/.test(t)) && !p5.ditos.some(t => /O comprovante é de/.test(t)))
 
   const p6 = pessoa()
-  lancadosNoSistema = historico('Auto Posto Litoral', TOSCHI, 3)
+  lancadosNoSistema = historico('Auto Posto Litoral', MOSCHI, 3)
   await p6.foto('', cupom(POSTO)); await espera(30)
-  ok('o hábito do fornecedor vale mais que a cidade', p6.ditos.some(t => t.includes(`É da *${TOSCHI}*, como das outras vezes?`)) && !p6.ditos.some(t => /O comprovante é de/.test(t)))
+  ok('o hábito do fornecedor vale mais que a cidade', p6.ditos.some(t => t.includes(`É da *${MOSCHI}*, como das outras vezes?`)) && !p6.ditos.some(t => /O comprovante é de/.test(t)))
 
   const p7 = pessoa()
   process.env.GASTOS_CIDADE_COMPROVANTE = 'off'

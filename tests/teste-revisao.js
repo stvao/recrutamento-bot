@@ -46,10 +46,10 @@ function ok(nome, condicao) {
 }
 
 // ── Chave PIX só quando é chave ────────────────────────────────────────
-ok('telefone da esposa não é chave PIX', !mensagemEhChavePix('se nao me achar liga no 14 99812-3456 que é da minha esposa'))
-ok('"meu cpf é ..." não é chave PIX', !mensagemEhChavePix('meu cpf é 529.982.247-25'))
-ok('"meu pix é ..." é chave', mensagemEhChavePix('meu pix é 529.982.247-25'))
-ok('a chave sozinha é chave', mensagemEhChavePix('529.982.247-25') && mensagemEhChavePix('joao@gmail.com'))
+ok('telefone da esposa não é chave PIX', !mensagemEhChavePix('se nao me achar liga no 14 99900-1234 que é da minha esposa'))
+ok('"meu cpf é ..." não é chave PIX', !mensagemEhChavePix('meu cpf é 111.444.777-35'))
+ok('"meu pix é ..." é chave', mensagemEhChavePix('meu pix é 111.444.777-35'))
+ok('a chave sozinha é chave', mensagemEhChavePix('111.444.777-35') && mensagemEhChavePix('joao@gmail.com'))
 ok('frase sem chave não é', !mensagemEhChavePix('ja mandei os documentos'))
 
 // ── Lembrete não vai para conversa fechada ─────────────────────────────

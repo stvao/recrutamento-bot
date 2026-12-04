@@ -30,7 +30,7 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-const OBRAS = ['EE PROFA TSUYA OHNO KIMURA', 'EE/ETEC AGUIA DE HAIA']
+const OBRAS = ['EE PROFA KEIKO SATO TAKEDA', 'EE/ETEC AGUIA DE ZETA']
 /** Os usuários do sistema que têm WhatsApp cadastrado. */
 const CADASTRO = { 5511999990001: 'Carlos Mestre' }
 
@@ -106,7 +106,7 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 // ── 1. Telefone conhecido e cadastrado: o reembolso vai no nome da pessoa ──
 {
   const p = pessoa('5511999990001')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   ok('manda o telefone de quem enviou', campoDe(lancs()[0]?.corpo ?? '', 'enviadoPor') === '5511999990001')
   ok('a confirmação diz de quem é o reembolso', /reembolso para Carlos Mestre/.test(lancado(p)))
 }
@@ -114,7 +114,7 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 // ── 2. Telefone conhecido, mas não cadastrado no sistema ──────────────────
 {
   const p = pessoa('5511999990002')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   ok('manda o telefone mesmo assim', campoDe(lancs()[0]?.corpo ?? '', 'enviadoPor') === '5511999990002')
   ok('e avisa que o número não está cadastrado', /não está cadastrado no sistema/.test(lancado(p)) && /quem aprova/.test(lancado(p)))
   ok('sem prometer reembolso a ninguém', !/reembolso para/.test(lancado(p)))
@@ -124,34 +124,34 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 {
   // Os dígitos de um lid: têm cara de número e não são telefone de ninguém.
   const p = pessoa('5511999990001', { telefoneConhecido: false })
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   ok('lança normalmente', lancs().length === 1)
   ok('sem telefone conhecido, não manda `enviadoPor` — nem que os dígitos pareçam um', campoDe(lancs()[0].corpo, 'enviadoPor') === null)
   ok('e a confirmação não fala de reembolso nem de cadastro', !/reembolso|cadastrado/.test(lancado(p)))
 }
 {
   const p = pessoa('123456789012345')            // lid traduzido errado, ou número estrangeiro
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   ok('o que não tem forma de telefone brasileiro não é mandado', campoDe(lancs()[0]?.corpo ?? '', 'enviadoPor') === null)
 }
 {
   // Telegram e afins não dizem `telefoneConhecido`: o `de` é um id, não um telefone.
   chamadas.length = 0
   _limparPendentes(); _limparCacheObras(); memoria._limpar(); pagadores = []
-  await tratar({ chat: '123@g.us', ehGrupo: true, de: '5511999990001', arquivo: foto(), nomeArquivo: 'c.jpg', tipo: 'image/jpeg', texto: 'haia cimento 250', idMensagem: 'sem-canal-1' })
+  await tratar({ chat: '123@g.us', ehGrupo: true, de: '5511999990001', arquivo: foto(), nomeArquivo: 'c.jpg', tipo: 'image/jpeg', texto: 'zeta cimento 250', idMensagem: 'sem-canal-1' })
   ok('quem entrega a mensagem sem afirmar que é telefone: não manda', lancs().length === 1 && campoDe(lancs()[0].corpo, 'enviadoPor') === null)
 }
 
 // ── 4. Só quando o gasto ficou reembolsável ───────────────────────────────
 {
   const p = pessoa('5511999990001', { socios: ['Ana', 'Beto'] })
-  await p.foto('haia cimento 250 pago por Ana')
+  await p.foto('zeta cimento 250 pago por Ana')
   ok('sócio pagou: vai o telefone, mas não se fala em reembolso',
     campoDe(lancs()[0]?.corpo ?? '', 'enviadoPor') === '5511999990001' && /pago por Ana/.test(lancado(p)) && !/reembolso/.test(lancado(p)))
 }
 {
   const p = pessoa('5511999990002', { socios: ['Ana', 'Beto'] })
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   await espera(20)
   await p.diz('empresa')
   await espera(20)
@@ -160,7 +160,7 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 }
 {
   const p = pessoa('5511999990001', { socios: ['Ana', 'Beto'] })
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   await espera(20)
   await p.diz('pular')
   await espera(20)
@@ -171,14 +171,14 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 {
   const p = pessoa('5511999990001')
   servidorAntigo = true
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   ok('servidor que não devolve o campo: lança, e nada se diz sobre reembolso', lancs().length === 1 && !/reembolso|cadastrado/.test(lancado(p)))
 }
 {
   const p = pessoa('5511999990001')
   recusaCampoNovo = true
   servidorAntigo = true
-  const r = await p.foto('haia cimento 250')
+  const r = await p.foto('zeta cimento 250')
   ok('servidor que recusa o campo: tenta sem ele e LANÇA', /aguardando sua aprovação/.test(r ?? '') && lancs().length === 2)
   ok('na segunda tentativa o campo não vai', campoDe(lancs()[1].corpo, 'enviadoPor') === null)
   ok('e nada foi para a caixa', caixa().length === 0)
@@ -208,7 +208,7 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
   writeFileSync(join(PASTA, 'ficha-antiga-2.bin'), Buffer.from('foto de antes'))
   writeFileSync(join(PASTA, 'ficha-antiga-2.json'), JSON.stringify({
     id: 'ficha-antiga-2', chat: base.chat, de: '5511999990098', nomeArquivo: 'c.jpg', tipo: 'image/jpeg',
-    descricao: 'haia cimento', respostas: [], idMensagem: 'ficha-antiga-2',
+    descricao: 'zeta cimento', respostas: [], idMensagem: 'ficha-antiga-2',
     enviadoEm: Date.now(), criadoEm: Date.now(), emDisco: true,
     jaPerguntou: true, perguntadoEm: Date.now(), ultimaPergunta: 'Qual foi o *valor*?',
     dados: { obra: OBRAS[1], valor: null },

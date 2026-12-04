@@ -3,7 +3,7 @@
  *
  * O WhatsApp tem dois jeitos de endereçar alguém:
  *
- *   5511958267769@s.whatsapp.net   o telefone, como sempre foi
+ *   5511987654320@s.whatsapp.net   o telefone, como sempre foi
  *   238412339847203@lid            um identificador que ESCONDE o telefone
  *
  * O segundo passou a ser o padrão em boa parte das conversas. O robô só
@@ -31,7 +31,7 @@ const LID = '@lid'
 const ehTelefone = (jid) => typeof jid === 'string' && jid.endsWith(PESSOA)
 const ehLid = (jid) => typeof jid === 'string' && jid.endsWith(LID)
 
-/** "5511958267769:12@s.whatsapp.net" → "5511958267769". */
+/** "5511987654320:12@s.whatsapp.net" → "5511987654320". */
 export function numeroDoJid(jid) {
   return (jid ?? '').split('@')[0].split(':')[0]
 }

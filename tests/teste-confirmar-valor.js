@@ -33,7 +33,7 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-const OBRAS = ['EE PROFA TSUYA OHNO KIMURA', 'EE/ETEC AGUIA DE HAIA']
+const OBRAS = ['EE PROFA KEIKO SATO TAKEDA', 'EE/ETEC AGUIA DE ZETA']
 
 const chamadas = []
 /** Os sócios que o sistema devolve — com eles, existe a pergunta "quem pagou?". */
@@ -120,7 +120,7 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 // ── 1. Confiança ALTA: lança como antes, com o aviso ──────────────────────
 {
   const p = pessoa('5511900000301')
-  await p.foto('haia cimento', cupom({ valor: 187.5, confianca: 'alta' }))
+  await p.foto('zeta cimento', cupom({ valor: 187.5, confianca: 'alta' }))
   ok('leitura de confiança alta lança direto', lancs().length === 1 && confirmacoes(p).length === 0)
   ok('com o valor lido', campoDe(lancs()[0].corpo, 'valor') === '187.5')
   ok('e o aviso de conferir continua', /li da imagem/i.test(lancado(p)))
@@ -129,11 +129,11 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 // ── 2. Confiança MÉDIA ou BAIXA: pergunta antes ───────────────────────────
 for (const confianca of ['media', 'baixa']) {
   const p = pessoa(`55119000003${confianca === 'media' ? '02' : '03'}`)
-  await p.foto('haia cimento', cupom({ valor: 187.5, confianca }))
+  await p.foto('zeta cimento', cupom({ valor: 187.5, confianca }))
   await espera(20)
   ok(`confiança ${confianca}: pergunta antes de lançar`, confirmacoes(p).length === 1 && lancs().length === 0)
   ok(`confiança ${confianca}: a pergunta mostra o valor lido`, confirmacoes(p)[0].includes('R$ 187,50'))
-  ok(`confiança ${confianca}: e o que já entendeu`, /Anotei: .*AGUIA DE HAIA/i.test(confirmacoes(p)[0]))
+  ok(`confiança ${confianca}: e o que já entendeu`, /Anotei: .*AGUIA DE ZETA/i.test(confirmacoes(p)[0]))
   ok(`confiança ${confianca}: nada foi para a caixa`, caixa().length === 0)
 
   await p.diz('sim')
@@ -147,7 +147,7 @@ for (const confianca of ['media', 'baixa']) {
 // ── 3. Um número na resposta substitui o valor lido ───────────────────────
 {
   const p = pessoa('5511900000304')
-  await p.foto('haia cimento', cupom({ valor: 1500, confianca: 'baixa' }))
+  await p.foto('zeta cimento', cupom({ valor: 1500, confianca: 'baixa' }))
   await espera(20)
   await p.diz('1800')
   await espera(20)
@@ -156,7 +156,7 @@ for (const confianca of ['media', 'baixa']) {
 }
 {
   const p = pessoa('5511900000305')
-  await p.foto('haia cimento', cupom({ valor: 1500, confianca: 'baixa' }))
+  await p.foto('zeta cimento', cupom({ valor: 1500, confianca: 'baixa' }))
   await espera(20)
   await p.diz('1.800,00')
   await espera(20)
@@ -166,7 +166,7 @@ for (const confianca of ['media', 'baixa']) {
 // ── 4. "não" não é informação: pergunta de novo, e não suja a descrição ───
 {
   const p = pessoa('5511900000306')
-  await p.foto('haia cimento', cupom({ valor: 1500, confianca: 'baixa' }))
+  await p.foto('zeta cimento', cupom({ valor: 1500, confianca: 'baixa' }))
   await espera(20)
   await p.diz('não')
   await espera(20)
@@ -181,7 +181,7 @@ for (const confianca of ['media', 'baixa']) {
 // ── 5. Valor digitado ganha da imagem — e não há o que confirmar ──────────
 {
   const p = pessoa('5511900000307')
-  await p.foto('haia cimento 250', cupom({ valor: 999, confianca: 'baixa' }))
+  await p.foto('zeta cimento 250', cupom({ valor: 999, confianca: 'baixa' }))
   ok('com valor na legenda, não pergunta', confirmacoes(p).length === 0 && lancs().length === 1)
   ok('e vale o digitado', campoDe(lancs()[0].corpo, 'valor') === '250')
 }
@@ -189,7 +189,7 @@ for (const confianca of ['media', 'baixa']) {
 // ── 6. Falta o valor INTEIRO: uma pergunta só ─────────────────────────────
 {
   const p = pessoa('5511900000308')
-  await p.foto('haia cimento', cupom())                 // a IA não leu valor
+  await p.foto('zeta cimento', cupom())                 // a IA não leu valor
   await espera(20)
   ok('pergunta o valor, do jeito de sempre', p.ditos.some(t => /Qual foi o \*valor\*/i.test(t)))
   ok('e não a confirmação', confirmacoes(p).length === 0)
@@ -219,7 +219,7 @@ for (const confianca of ['media', 'baixa']) {
 // ── 8. A ordem: valor, depois "quem pagou", depois repetido ───────────────
 {
   const p = pessoa('5511900000310', { socios: ['Ana', 'Beto'] })
-  await p.foto('haia cimento', cupom({ valor: 75, confianca: 'baixa' }))
+  await p.foto('zeta cimento', cupom({ valor: 75, confianca: 'baixa' }))
   await espera(20)
   ok('com sócios cadastrados, a confirmação do valor vem primeiro',
     confirmacoes(p).length === 1 && !p.ditos.some(t => /quem pagou/i.test(t)))
@@ -233,9 +233,9 @@ for (const confianca of ['media', 'baixa']) {
 }
 {
   const p = pessoa('5511900000311')
-  await p.foto('haia cimento 75', cupom())
+  await p.foto('zeta cimento 75', cupom())
   ok('um gasto de 75 já lançado', lancs().length === 1)
-  await p.foto('haia cimento', cupom({ valor: 75, confianca: 'media' }))
+  await p.foto('zeta cimento', cupom({ valor: 75, confianca: 'media' }))
   await espera(20)
   ok('o segundo confirma o valor antes de desconfiar de repetido',
     confirmacoes(p).length === 1 && !p.ditos.some(t => /outro pagamento, ou é o mesmo/i.test(t)))
@@ -250,7 +250,7 @@ for (const confianca of ['media', 'baixa']) {
   for (const t of ['sim', 'Sim!', 'isso', 'isso mesmo', 'é isso', 'confirma', 'confirmo', 'ok', 'certo', 'tá certo', 'está certo', 'exato', '👍']) {
     ok(`"${t}" confirma`, CONFIRMA_VALOR.test(t))
   }
-  for (const t of ['1800', 'sim, 1800', 'não', 'haia', 'sim mas é de outra obra']) {
+  for (const t of ['1800', 'sim, 1800', 'não', 'zeta', 'sim mas é de outra obra']) {
     ok(`"${t}" NÃO confirma`, !CONFIRMA_VALOR.test(t))
   }
   for (const t of ['não', 'nao', 'errado', 'tá errado', 'não é isso']) ok(`"${t}" nega`, NEGA_VALOR.test(t))
@@ -268,7 +268,7 @@ for (const confianca of ['media', 'baixa']) {
   writeFileSync(join(PASTA, `${idAntigo}.bin`), Buffer.from('foto de antes'))
   writeFileSync(join(PASTA, `${idAntigo}.json`), JSON.stringify({
     id: idAntigo, chat: base.chat, de: '5511900000399', nomeArquivo: 'c.jpg', tipo: 'image/jpeg',
-    descricao: 'haia cimento', respostas: [], idMensagem: idAntigo,
+    descricao: 'zeta cimento', respostas: [], idMensagem: idAntigo,
     enviadoEm: Date.now(), criadoEm: Date.now(), emDisco: true,
     jaPerguntou: true, perguntadoEm: Date.now(), ultimaPergunta: 'Qual foi o *valor*?',
     dados: { obra: OBRAS[1], valor: null },
@@ -282,7 +282,7 @@ for (const confianca of ['media', 'baixa']) {
   ok('ficha antiga do disco é relida e responde', lancs().length === 1 && campoDe(lancs()[0].corpo, 'valor') === '410')
   ok('e ganha a impressão digital na hora de lançar', /^[0-9a-f]{64}$/.test(campoDe(lancs()[0].corpo, 'arquivoHash') ?? ''))
 
-  await p.foto('haia cimento', cupom({ valor: 640, confianca: 'baixa' }))
+  await p.foto('zeta cimento', cupom({ valor: 640, confianca: 'baixa' }))
   await espera(20)
   ok('perguntou o valor', confirmacoes(p).length === 1)
 

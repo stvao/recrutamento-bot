@@ -39,8 +39,8 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-const OBRAS = ['EE PROFA TSUYA OHNO KIMURA', 'EE/ETEC AGUIA DE HAIA']
-const HAIA = OBRAS[1]
+const OBRAS = ['EE PROFA KEIKO SATO TAKEDA', 'EE/ETEC AGUIA DE ZETA']
+const ZETA = OBRAS[1]
 const DIA = 24 * 60 * 60 * 1000
 const emBrasilia = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(ms))
 const daquiA = (dias) => emBrasilia(Date.now() + dias * DIA)
@@ -149,12 +149,12 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   const p = pessoa('5511900000601')
   const vence = daquiA(10)
-  const idFoto = await p.foto('haia boleto energia 400', doc({ ...BOLETO, vencimento: vence }))
+  const idFoto = await p.foto('zeta boleto energia 400', doc({ ...BOLETO, vencimento: vence }))
   await espera(20)
   ok('boleto não pago NÃO é lançado', lancs().length === 0)
   ok('vai para a caixa', caixa().length === 1)
   ok('com a marca no COMEÇO do texto', textoDaCaixa(caixa()[0]).startsWith(`A PAGAR — boleto, vence ${curta(vence)}`))
-  ok('e o resto do resumo depois', /AGUIA DE HAIA/.test(textoDaCaixa(caixa()[0])) && /R\$ 400,00/.test(textoDaCaixa(caixa()[0])))
+  ok('e o resto do resumo depois', /AGUIA DE ZETA/.test(textoDaCaixa(caixa()[0])) && /R\$ 400,00/.test(textoDaCaixa(caixa()[0])))
   ok('responde no grupo, com o texto fixo',
     p.ditos.at(-1) === `Isso parece boleto ainda não pago (vence ${curta(vence)}). Não lancei como gasto; deixei na caixa. Se já foi pago, responde *pago*.`)
   ok('não perguntou obra, valor nem nada', p.ditos.length === 1)
@@ -164,7 +164,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   ok('resposta que não é "pago" não faz nada', r === null && lancs().length === 0 && caixa().length === 1)
 
   await p.diz('pago', idFoto); await espera(20)
-  ok('"pago" citando o comprovante lança normalmente', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === HAIA && campoDe(lancs()[0].corpo, 'valor') === '400')
+  ok('"pago" citando o comprovante lança normalmente', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ZETA && campoDe(lancs()[0].corpo, 'valor') === '400')
   ok('e não manda para a caixa de novo', caixa().length === 1)
   // A caixa e o lançamento são duas operações: a mesma chave nas duas fazia o
   // sistema devolver a resposta da caixa para o /lancar — nenhum gasto criado,
@@ -174,7 +174,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 }
 {
   const p = pessoa('5511900000602')
-  await p.foto('haia boleto energia 400', doc(BOLETO)); await espera(20)
+  await p.foto('zeta boleto energia 400', doc(BOLETO)); await espera(20)
   ok('sem vencimento lido: a marca e o aviso saem sem a data',
     /^A PAGAR — boleto\r?\n/.test(textoDaCaixa(caixa()[0])) && p.ditos.at(-1).startsWith('Isso parece boleto ainda não pago. Não lancei'))
   await p.diz('já paguei', p.idDe(/boleto ainda não pago/)); await espera(20)
@@ -182,7 +182,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 }
 {
   const p = pessoa('5511900000603')
-  await p.foto('haia boleto energia 400', doc(BOLETO)); await espera(20)
+  await p.foto('zeta boleto energia 400', doc(BOLETO)); await espera(20)
   await p.diz('foi pago'); await espera(20)
   ok('"foi pago" sem citar, com um só esperando, lança', lancs().length === 1)
 }
@@ -192,14 +192,14 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   await p.foto('boleto energia 400', doc(BOLETO)); await espera(20)
   await p.diz('pago'); await espera(20)
   ok('pago, mas sem obra: aí sim pergunta a obra', lancs().length === 0 && p.ditos.some(t => /De qual \*obra\*/.test(t)))
-  await p.diz('haia'); await espera(20)
+  await p.diz('zeta'); await espera(20)
   ok('e lança quando a obra vem', lancs().length === 1)
 }
 
 // ── 2. Orçamento ou pedido ────────────────────────────────────────────────
 {
   const p = pessoa('5511900000605')
-  await p.foto('haia orçamento telhas 2500', doc({ tipoDocumento: 'orcamento_pedido', pagamentoComprovado: false, valor: 2500 })); await espera(20)
+  await p.foto('zeta orçamento telhas 2500', doc({ tipoDocumento: 'orcamento_pedido', pagamentoComprovado: false, valor: 2500 })); await espera(20)
   ok('orçamento não é lançado', lancs().length === 0 && caixa().length === 1)
   ok('marca própria na caixa', textoDaCaixa(caixa()[0]).startsWith('ORÇAMENTO/PEDIDO — não é pagamento'))
   ok('e aviso próprio no grupo', p.ditos.at(-1) === 'Isso parece orçamento ou pedido, não pagamento. Não lancei como gasto; deixei na caixa. Se já foi pago, responde *pago*.')
@@ -208,12 +208,12 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 // ── 3. Com prova de pagamento, boleto é gasto ─────────────────────────────
 {
   const p = pessoa('5511900000606')
-  await p.foto('haia boleto energia 400', doc({ ...BOLETO, pagamentoComprovado: true }))
+  await p.foto('zeta boleto energia 400', doc({ ...BOLETO, pagamentoComprovado: true }))
   ok('boleto com autenticação de pagamento é lançado', lancs().length === 1 && caixa().length === 0)
 }
 
 // ── 4. O que a pessoa escreveu ganha da imagem ────────────────────────────
-for (const legenda of ['haia energia 400 pago', 'haia energia 400 pix feito', 'haia energia 400 paguei hoje', 'haia energia 400 já foi pago']) {
+for (const legenda of ['zeta energia 400 pago', 'zeta energia 400 pix feito', 'zeta energia 400 paguei hoje', 'zeta energia 400 já foi pago']) {
   const p = pessoa('5511900000607')
   await p.foto(legenda, doc(BOLETO)); await espera(20)
   ok(`legenda "${legenda.slice(17)}": lança sem pergunta`, lancs().length === 1 && caixa().length === 0 && !p.ditos.some(t => /pago\*/.test(t)))
@@ -221,13 +221,13 @@ for (const legenda of ['haia energia 400 pago', 'haia energia 400 pix feito', 'h
 {
   // E ao contrário: a pessoa diz que é A PAGAR, mesmo com cara de comprovante.
   const p = pessoa('5511900000608')
-  await p.foto('haia energia 400 a pagar', doc({ tipoDocumento: 'comprovante_pagamento', pagamentoComprovado: true })); await espera(20)
+  await p.foto('zeta energia 400 a pagar', doc({ tipoDocumento: 'comprovante_pagamento', pagamentoComprovado: true })); await espera(20)
   ok('legenda "a pagar" manda para a caixa, não lança', lancs().length === 0 && caixa().length === 1 && textoDaCaixa(caixa()[0]).startsWith('A PAGAR'))
   ok('e confirma o que entendeu', /^Certo — a pagar\. Não lancei como gasto/.test(p.ditos.at(-1) ?? ''))
 }
 {
   const p = pessoa('5511900000609')
-  await p.foto('haia energia 400 ainda não foi pago', doc({ tipoDocumento: 'cupom_fiscal', pagamentoComprovado: true })); await espera(20)
+  await p.foto('zeta energia 400 ainda não foi pago', doc({ tipoDocumento: 'cupom_fiscal', pagamentoComprovado: true })); await espera(20)
   ok('"ainda não foi pago" não é lido como "pago"', lancs().length === 0 && caixa().length === 1)
 }
 
@@ -236,7 +236,7 @@ for (const legenda of ['haia energia 400 pago', 'haia energia 400 pix feito', 'h
   const p = pessoa('5511900000610')
   const vence = daquiA(20)
   const NF = { tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, vencimento: vence, valor: 1800 }
-  await p.foto('haia cimento 1800', doc(NF)); await espera(20)
+  await p.foto('zeta cimento 1800', doc(NF)); await espera(20)
   ok('NF com vencimento futuro e sem prova: pergunta', p.ditos.at(-1) === `Essa nota vence ${curta(vence)}. Já foi pago? Responde *pago* ou *a pagar*.`)
   ok('sem lançar e sem mandar para a caixa ainda', lancs().length === 0 && caixa().length === 0)
   await p.diz('talvez'); await espera(20)
@@ -247,7 +247,7 @@ for (const legenda of ['haia energia 400 pago', 'haia energia 400 pix feito', 'h
 {
   const p = pessoa('5511900000611')
   const vence = daquiA(20)
-  await p.foto('haia cimento 1800', doc({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, vencimento: vence, valor: 1800 })); await espera(20)
+  await p.foto('zeta cimento 1800', doc({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, vencimento: vence, valor: 1800 })); await espera(20)
   await p.diz('a pagar'); await espera(20)
   ok('"a pagar" manda para a caixa, com a marca da nota', lancs().length === 0 && caixa().length === 1
     && textoDaCaixa(caixa()[0]).startsWith(`A PAGAR — nota fiscal, vence ${curta(vence)}`))
@@ -255,23 +255,23 @@ for (const legenda of ['haia energia 400 pago', 'haia energia 400 pix feito', 'h
 }
 {
   const p = pessoa('5511900000612')
-  await p.foto('haia cimento 1800', doc({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, vencimento: daquiA(20), valor: 1800 })); await espera(20)
+  await p.foto('zeta cimento 1800', doc({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, vencimento: daquiA(20), valor: 1800 })); await espera(20)
   await p.diz('não'); await espera(20)
   ok('aqui "não" quer dizer "não foi pago": caixa, sem lançar', lancs().length === 0 && caixa().length === 1)
 }
 {
   const p = pessoa('5511900000613')
-  await p.foto('haia cimento 1800', doc({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, vencimento: daquiA(-5), valor: 1800 }))
+  await p.foto('zeta cimento 1800', doc({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, vencimento: daquiA(-5), valor: 1800 }))
   ok('NF com vencimento no passado segue como sempre', lancs().length === 1)
 }
 {
   const p = pessoa('5511900000614')
-  await p.foto('haia cimento 1800', doc({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, valor: 1800 }))
+  await p.foto('zeta cimento 1800', doc({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, valor: 1800 }))
   ok('NF sem vencimento também', lancs().length === 1)
 }
 {
   const p = pessoa('5511900000615')
-  await p.foto('haia cimento 1800', doc({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: true, vencimento: daquiA(20), valor: 1800 }))
+  await p.foto('zeta cimento 1800', doc({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: true, vencimento: daquiA(20), valor: 1800 }))
   ok('NF com prova de pagamento não é perguntada', lancs().length === 1)
 }
 
@@ -282,23 +282,23 @@ for (const [nome, leitura] of [
   ['tipo "outro"', { tipoDocumento: 'outro', pagamentoComprovado: false }],
 ]) {
   const p = pessoa('5511900000616')
-  await p.foto('haia compra 90', doc(leitura))
+  await p.foto('zeta compra 90', doc(leitura))
   ok(`${nome}: lança como sempre`, lancs().length === 1 && caixa().length === 0)
 }
 {
   const p = pessoa('5511900000617')
-  await p.foto('haia compra 90', Buffer.from(JSON.stringify({ falha: true, n: ++nArq })))
+  await p.foto('zeta compra 90', Buffer.from(JSON.stringify({ falha: true, n: ++nArq })))
   ok('a leitura da imagem falhou: lança como sempre', lancs().length === 1 && caixa().length === 0)
 }
 {
   // O modelo disse "boleto" mas não disse se há prova de pagamento.
   const p = pessoa('5511900000618')
-  await p.foto('haia compra 90', Buffer.from(JSON.stringify({ cru: { valor: 90, tipoDocumento: 'boleto', confianca: 'alta' }, n: ++nArq })))
+  await p.foto('zeta compra 90', Buffer.from(JSON.stringify({ cru: { valor: 90, tipoDocumento: 'boleto', confianca: 'alta' }, n: ++nArq })))
   ok('boleto SEM o modelo afirmar que não foi pago: lança como sempre', lancs().length === 1 && caixa().length === 0)
 }
 {
   const p = pessoa('5511900000619')
-  await p.foto('haia compra 90', Buffer.from(JSON.stringify({ cru: { valor: 90, tipoDocumento: 'duplicata_mercantil', pagamentoComprovado: false, confianca: 'alta' }, n: ++nArq })))
+  await p.foto('zeta compra 90', Buffer.from(JSON.stringify({ cru: { valor: 90, tipoDocumento: 'duplicata_mercantil', pagamentoComprovado: false, confianca: 'alta' }, n: ++nArq })))
   ok('tipo que não está na lista: lança como sempre', lancs().length === 1)
 }
 
@@ -306,7 +306,7 @@ for (const [nome, leitura] of [
 {
   pessoa('5511900000620')
   const ficha = (arquivo) => ({
-    chat: '123@g.us', de: 'atraso:123@g.us', arquivo, nomeArquivo: 'c.jpg', tipo: 'image/jpeg', descricao: 'haia boleto energia 400', respostas: [],
+    chat: '123@g.us', de: 'atraso:123@g.us', arquivo, nomeArquivo: 'c.jpg', tipo: 'image/jpeg', descricao: 'zeta boleto energia 400', respostas: [],
     idMensagem: `atraso-${++nArq}`, enviadoEm: Date.now(), criadoEm: Date.now(), atraso: { remetente: 'João', desde: daquiA(-60) },
     empresaPagou: true, pagadorPerguntado: true,
   })
@@ -328,7 +328,7 @@ for (const [nome, leitura] of [
   ok('boleto com "não sei" → segue', d({ tipoDocumento: 'boleto', pagamentoComprovado: null }) === null)
   ok('NF que vence hoje não é "futuro"', d({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, vencimento: hoje }) === null)
   ok('NF que vence amanhã → pergunta', d({ tipoDocumento: 'nota_fiscal', pagamentoComprovado: false, vencimento: '2026-11-24' })?.decisao === 'perguntar')
-  ok('"pago por Ana" na legenda conta como pago', d({ tipoDocumento: 'boleto', pagamentoComprovado: false, escrito: 'haia energia 400 pago por Ana' }) === null)
+  ok('"pago por Ana" na legenda conta como pago', d({ tipoDocumento: 'boleto', pagamentoComprovado: false, escrito: 'zeta energia 400 pago por Ana' }) === null)
   ok('"pagamento" e "pagar depois" não são "pago"',
     d({ tipoDocumento: 'boleto', pagamentoComprovado: false, escrito: 'pagamento energia' })?.decisao === 'a-pagar'
     && d({ tipoDocumento: 'boleto', pagamentoComprovado: false, escrito: 'vou pagar depois' })?.decisao === 'a-pagar')
@@ -353,7 +353,7 @@ for (const [nome, leitura] of [
 {
   const p = pessoa('5511900000621')
   iniciarRonda()
-  await p.foto('haia boleto energia 400', doc(BOLETO)); await espera(20)
+  await p.foto('zeta boleto energia 400', doc(BOLETO)); await espera(20)
   ok('está esperando um "pago"', pendentes.quantos() === 1 && caixa().length === 1)
   await espera(200)
   ok('não há lembrete', !p.ditos.some(t => /Lembrete/.test(t)))

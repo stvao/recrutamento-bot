@@ -1,7 +1,7 @@
 /**
  * "Quem pagou?" — a pergunta que faltava.
  *
- * O sócio já era lido da legenda ("pago por Estevão"). O que não havia era
+ * O sócio já era lido da legenda ("pago por Simão"). O que não havia era
  * perguntar quando ninguém escreveu — e ninguém escreve, porque quem está na
  * obra manda a foto com três palavras e o polegar sujo de cimento.
  *
@@ -41,11 +41,11 @@ function ok(desc, cond) {
 }
 
 const OBRAS = [
-  { nome: 'EE/ETEC AGUIA DE HAIA', endereco: 'Av Aguia de Haia 500, Sao Paulo - SP' },
+  { nome: 'EE/ETEC AGUIA DE ZETA', endereco: 'Av Aguia de Zeta 500, Sao Paulo - SP' },
 ]
 
 // Dois "João" de propósito: é o caso em que escolher seria pior que perguntar.
-const SOCIOS = ['Estevao Bandeira', 'Joao Carlos Silva', 'Joao Pedro Lima']
+const SOCIOS = ['Simao Valadares', 'Joao Carlos Silva', 'Joao Pedro Lima']
 
 const chamadas = []
 const srv = createServer((req, res) => {
@@ -137,31 +137,31 @@ const pagadorEnviado = () => {
 // ── 1. Não escreveu quem pagou: PERGUNTA ──────────────────────────────────
 {
   const p = pessoa('5511900000101')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   await espera(20)
   ok('pergunta quem pagou', /quem pagou/i.test(fala(p)))
-  ok('mostra o que já entendeu', fala(p).includes('AGUIA DE HAIA') && fala(p).includes('R$ 250,00'))
-  ok('lista os sócios numerados', fala(p).includes('1) Estevao Bandeira'))
+  ok('mostra o que já entendeu', fala(p).includes('AGUIA DE ZETA') && fala(p).includes('R$ 250,00'))
+  ok('lista os sócios numerados', fala(p).includes('1) Simao Valadares'))
   ok('oferece a saída', /pular/i.test(fala(p)))
   ok('e ainda NÃO lançou', lancados().length === 0)
 
   await p.diz('1')
   await espera(30)
   ok('responder o número lança', p.ditos.some(t => /aguardando sua aprova/i.test(t)))
-  ok('com o sócio escolhido', pagadorEnviado() === 'Estevao Bandeira')
-  ok('e confirma na resposta', p.ditos.some(t => t.includes('pago por Estevao Bandeira')))
+  ok('com o sócio escolhido', pagadorEnviado() === 'Simao Valadares')
+  ok('e confirma na resposta', p.ditos.some(t => t.includes('pago por Simao Valadares')))
 }
 
 // ── 2. Responde o NOME, sem olhar a lista ─────────────────────────────────
 //
-// É o que faz quem está na obra: responde "estevao", não "1".
+// É o que faz quem está na obra: responde "simao", não "1".
 {
   const p = pessoa('5511900000102')
-  await p.foto('haia areia 300')
+  await p.foto('zeta areia 300')
   await espera(20)
-  await p.diz('estevao')
+  await p.diz('simao')
   await espera(30)
-  ok('responder o nome também funciona', pagadorEnviado() === 'Estevao Bandeira')
+  ok('responder o nome também funciona', pagadorEnviado() === 'Simao Valadares')
 }
 
 // ── 3. Dois João: pergunta de novo, não chuta ─────────────────────────────
@@ -170,7 +170,7 @@ const pagadorEnviado = () => {
 // ninguém percebe olhando o relatório.
 {
   const p = pessoa('5511900000103')
-  await p.foto('haia tijolos 400')
+  await p.foto('zeta tijolos 400')
   await espera(20)
   await p.diz('joao')
   await espera(20)
@@ -189,7 +189,7 @@ const pagadorEnviado = () => {
 // sem resposta possível.
 {
   const p = pessoa('5511900000104')
-  await p.foto('haia bomba de concreto 1400')
+  await p.foto('zeta bomba de concreto 1400')
   await espera(20)
   await p.diz('pular')
   await espera(30)
@@ -204,7 +204,7 @@ const pagadorEnviado = () => {
 // como reembolso devido ao dono do token: uma dívida com quem não gastou.
 {
   const p = pessoa('5511900000114')
-  await p.foto('haia bomba de concreto 1400')
+  await p.foto('zeta bomba de concreto 1400')
   await espera(20)
   ok('a pergunta oferece "caixa da empresa"', p.ditos.some(t => /\*caixa da empresa\*/i.test(t)))
   await p.diz('a empresa')
@@ -220,17 +220,17 @@ const pagadorEnviado = () => {
 // parar de escrever.
 {
   const p = pessoa('5511900000105')
-  await p.foto('haia cimento 250 pago por estevao')
+  await p.foto('zeta cimento 250 pago por simao')
   await espera(20)
   ok('não pergunta o que já foi dito', !/quem pagou/i.test(fala(p)))
   ok('lança direto', /aguardando sua aprova/i.test(fala(p)))
-  ok('com o sócio da legenda', pagadorEnviado() === 'Estevao Bandeira')
+  ok('com o sócio da legenda', pagadorEnviado() === 'Simao Valadares')
 }
 
 // ── 6. Nome que não existe: lança sem segurar ─────────────────────────────
 {
   const p = pessoa('5511900000106')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   await espera(20)
   await p.diz('fulano de tal')
   await espera(30)
@@ -248,13 +248,13 @@ const pagadorEnviado = () => {
   await espera(20)
   ok('pergunta a obra antes do sócio', /obra/i.test(fala(p)) && !/quem pagou/i.test(fala(p)))
 
-  await p.diz('haia 250')
+  await p.diz('zeta 250')
   await espera(30)
   ok('resolvida a obra, aí sim pergunta o sócio', p.ditos.some(t => /quem pagou/i.test(t)))
 
-  await p.diz('estevao')
+  await p.diz('simao')
   await espera(30)
-  ok('e então lança', pagadorEnviado() === 'Estevao Bandeira')
+  ok('e então lança', pagadorEnviado() === 'Simao Valadares')
 }
 
 // ── 8. Ninguém responde: o gasto NÃO se perde ─────────────────────────────
@@ -265,7 +265,7 @@ const pagadorEnviado = () => {
   const { _rodarRonda } = await import('../src/comprovantes/index.js')
 
   const p = pessoa('5511900000108')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   await espera(20)
   ok('está esperando o sócio', lancados().length === 0)
   ok('e perguntou', /quem pagou/i.test(fala(p)))

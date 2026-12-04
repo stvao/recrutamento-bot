@@ -39,7 +39,7 @@ test('depois de avisar a queda, avisa que voltou', async () => {
   _zerar(); enviados.length = 0
   whatsappCaiu({ motivo: 401, precisaQr: true })
   await esperar(10)
-  whatsappConectou('5511958267769')
+  whatsappConectou('5511987654320')
   await esperar(20)
   assert.equal(enviados.length, 2)
   assert.match(enviados[1], /voltou/)

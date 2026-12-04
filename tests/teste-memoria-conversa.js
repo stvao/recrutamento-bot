@@ -45,7 +45,7 @@ const DIA = 24 * HORA
 {
   const estado = {
     vaga: 'Pedreiro', cidadeMora: 'Jacareí', cidade: 'Pereiras',
-    nome: 'Emanuel Isaque Fidelis do Carmo', temExperiencia: true, tempoExperiencia: '5 anos',
+    nome: 'Fulano Ciclano De tal', temExperiencia: true, tempoExperiencia: '5 anos',
     temRegistro: true,
   }
   const r = oQueJaSabe(estado)

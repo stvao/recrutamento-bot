@@ -54,14 +54,14 @@ que a equipe escreve: a **cidade** ("Material Bastos", "Marmitas Pereiras"),
 a **pessoa** ("Vale Rogério") e o **tipo** em poucas palavras.
 
 - **Obra pela cidade.** De cada obra contam o que é só dela no nome
-  ("toschi", "tsuya") e a **cidade** — o campo `municipio` do sistema, quando
+  ("moschi", "keiko") e a **cidade** — o campo `municipio` do sistema, quando
   vier, ou o fim do endereço ("…, Bastos - SP"). A rua e o bairro não contam:
-  "brita" achava a rua "Benedito Brito".
-- **Nome de gente não é obra.** Escola tem nome de gente ("Oswaldo Luiz",
-  "Francisco Pereira"), e "Vale Luiz" ia para a escola. Nomes e sobrenomes
+  "brita" achava a rua "Exemplo Brito".
+- **Nome de gente não é obra.** Escola tem nome de gente ("Roberto Luiz",
+  "Antonio Pereira"), e "Vale Luiz" ia para a escola. Nomes e sobrenomes
   comuns não valem como apelido; se a legenda só traz a pessoa, ele pergunta.
 - **Erro de digitação**, só com a mesma primeira letra, e nunca quando a
-  palavra escrita já é outra conhecida: "tsuia" é a Tsuya, mas "guia" (do
+  palavra escrita já é outra conhecida: "keico" é a Keiko, mas "guia" (do
   FGTS) não é "Águia".
 - **Cidade com duas obras** (Bastos): pergunta só entre as duas.
 - **Tipo** pela palavra exata, com o vocabulário da obra: "vale", "pgto",
@@ -82,7 +82,7 @@ Revisto em 24/11/2026 com a conversa real do grupo "Comprovantes"
   na resposta a "quem pagou?" ou em qualquer lugar da legenda — é **pago pela
   empresa**. Antes virava descrição e o gasto entrava como reembolsável.
 - **Ratear:** "ratear entre todas as obras", "todas, menos Itapevi", "ratear
-  tsuya e haia"; na lista "É qual delas?", "1 e 2", "as duas", "ambos".
+  keiko e zeta"; na lista "É qual delas?", "1 e 2", "as duas", "ambos".
 - **A legenda em mensagem separada** espera a foto terminar de baixar (antes,
   chegava primeiro e se perdia, ou ia para o comprovante anterior). Foto nova
   sem legenda passa na frente de comprovante antigo esperando resposta.
@@ -359,9 +359,9 @@ papel não entra. `GASTOS_CIDADE_COMPROVANTE=off` desliga.
 
 ## A IA lendo a frase
 
-As regras leem bem "haia cimento 250", mas não entendem negação nem frases
-longas: "corrigindo, não é haia, é para ratear tsuya e haia, e pagamento
-feito por estevão". Quando a pessoa **está corrigindo** ("corrigindo", "na
+As regras leem bem "zeta cimento 250", mas não entendem negação nem frases
+longas: "corrigindo, não é zeta, é para ratear keiko e zeta, e pagamento
+feito por simão". Quando a pessoa **está corrigindo** ("corrigindo", "na
 verdade", "não é…") ou quando, depois das regras, ainda falta obra ou valor
 num texto de 3 palavras ou mais, a IA lê tudo o que a pessoa escreveu (a
 legenda e as respostas, em ordem), com a lista de obras e cidades e a de
@@ -418,7 +418,7 @@ correção.
 | Escrevendo (citando) | O que muda |
 |---|---|
 | `valor 1800` · `era 1.800,00` · `R$ 1800` | o valor |
-| `obra haia` · `é da haia` | a obra (ambígua ou desconhecida → pergunta com a lista) |
+| `obra zeta` · `é da zeta` | a obra (ambígua ou desconhecida → pergunta com a lista) |
 | `data 30/10` | a data |
 | `material` · `locação` · `mão de obra` | a categoria |
 | `descrição areia lavada` | a descrição |

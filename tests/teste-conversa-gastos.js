@@ -44,9 +44,9 @@ function ok(desc, cond) {
  * no endereço. Duas em Bastos, de propósito — é o caso ambíguo.
  */
 const OBRAS = [
-  { nome: 'EE PROFA TSUYA OHNO KIMURA', endereco: 'Rua das Flores 100, Bastos - SP' },
-  { nome: 'EE OSWALDO LUIZ SANCHES TOSCHI', endereco: 'Rua Sete 45, Bastos - SP' },
-  { nome: 'EE/ETEC AGUIA DE HAIA', endereco: 'Av Aguia de Haia 500, Sao Paulo - SP' },
+  { nome: 'EE PROFA KEIKO SATO TAKEDA', endereco: 'Rua das Flores 100, Bastos - SP' },
+  { nome: 'EE ROBERTO LUIZ MENDES MOSCHI', endereco: 'Rua Sete 45, Bastos - SP' },
+  { nome: 'EE/ETEC AGUIA DE ZETA', endereco: 'Av Aguia de Zeta 500, Sao Paulo - SP' },
 ]
 
 const chamadas = []
@@ -172,9 +172,9 @@ const enviados = () => lancados() + naCaixa()
 // ── 1. Legenda completa: lança direto ─────────────────────────────────────
 {
   const p = pessoa('5511900000001')
-  const r = await p.foto('haia, tijolos e areia, material, 2500,00')
+  const r = await p.foto('zeta, tijolos e areia, material, 2500,00')
   ok('lança direto quando não falta nada', r.includes('aguardando sua aprovação'))
-  ok('e diz em qual obra', r.includes('AGUIA DE HAIA'))
+  ok('e diz em qual obra', r.includes('AGUIA DE ZETA'))
   ok('e repete o valor entendido', r.includes('R$ 2.500,00'))
   ok('foi para /lancar, não para a caixa', lancados() === 1 && naCaixa() === 0)
 }
@@ -182,10 +182,10 @@ const enviados = () => lancados() + naCaixa()
 // ── 2. Falta o valor: pergunta ────────────────────────────────────────────
 {
   const p = pessoa('5511900000002')
-  await p.foto('haia tijolos e areia')
+  await p.foto('zeta tijolos e areia')
   await espera(20)
   ok('pergunta o valor quando falta', p.ditos.some(t => /valor/i.test(t)))
-  ok('mostra o que já entendeu antes de perguntar', p.ditos.some(t => t.includes('AGUIA DE HAIA')))
+  ok('mostra o que já entendeu antes de perguntar', p.ditos.some(t => t.includes('AGUIA DE ZETA')))
   ok('e ainda NÃO enviou nada', enviados() === 0)
 
   await p.diz('2500,00')
@@ -210,15 +210,15 @@ const enviados = () => lancados() + naCaixa()
   ok('nenhum foi enviado ainda', enviados() === 0)
 
   // Responde o do MEIO primeiro, citando a pergunta dele.
-  await p.diz('haia cimento 100', idB); await espera(20)
+  await p.diz('zeta cimento 100', idB); await espera(20)
   ok('responder o do meio lança só ele', lancados() === 1)
 
   // Depois o ÚLTIMO, citando a FOTO em vez da pergunta.
-  await p.diz('tsuya areia 200', 'foto-C'); await espera(20)
+  await p.diz('keiko areia 200', 'foto-C'); await espera(20)
   ok('citar a FOTO também funciona', lancados() === 2)
 
   // E o primeiro por último.
-  await p.diz('toschi tinta 300', idA); await espera(20)
+  await p.diz('moschi tinta 300', idA); await espera(20)
   ok('os três foram lançados, em qualquer ordem', lancados() === 3)
   ok('e nenhum foi para a caixa', naCaixa() === 0)
 }
@@ -230,7 +230,7 @@ const enviados = () => lancados() + naCaixa()
   await p.foto('nota X', 'fx'); await espera(15)
   await p.foto('nota Y', 'fy'); await espera(15)
 
-  const r = await p.diz('haia cimento 50')
+  const r = await p.diz('zeta cimento 50')
   ok('sem citação, pergunta de qual é', /qual|esperando resposta/i.test(r ?? ''))
   ok('e não lança no palpite', lancados() === 0)
 }
@@ -240,7 +240,7 @@ const enviados = () => lancados() + naCaixa()
 {
   const p = pessoa('5511900000005')
   await p.foto('nota única'); await espera(15)
-  await p.diz('haia cimento 70'); await espera(20)
+  await p.diz('zeta cimento 70'); await espera(20)
   ok('com um só esperando, responder direto basta', lancados() === 1)
 }
 
@@ -294,23 +294,23 @@ const enviados = () => lancados() + naCaixa()
   await p.foto('bastos cimento 500'); await espera(20)
   const pergunta = p.ditos.find(t => /qual delas/i.test(t)) ?? ''
   ok('cidade ambígua vira pergunta', pergunta.length > 0)
-  ok('lista as duas candidatas', pergunta.includes('TSUYA') && pergunta.includes('TOSCHI'))
+  ok('lista as duas candidatas', pergunta.includes('KEIKO') && pergunta.includes('MOSCHI'))
   ok('e NÃO as de outra cidade', !pergunta.includes('AGUIA'))
 
   await p.diz('2'); await espera(20)
-  ok('responder o número escolhe a obra', p.ditos.some(t => t.includes('TOSCHI')))
+  ok('responder o número escolhe a obra', p.ditos.some(t => t.includes('MOSCHI')))
   ok('e o valor não virou o número', p.ditos.some(t => t.includes('R$ 500,00')))
 }
 
 // ── 10. Rateio: uma compra, mais de uma obra ──────────────────────────────
 {
   const p = pessoa('5511900000010')
-  const r = await p.foto('haia e tsuya areia, material, 600')
+  const r = await p.foto('zeta e keiko areia, material, 600')
   ok('rateia citando as duas obras', /rateado entre 2/i.test(r))
   ok('mostra quanto foi para cada uma', r.includes('R$ 300,00'))
 
   const p2 = pessoa('5511900000011')
-  const r2 = await p2.foto('haia tsuya toschi tinta, material, 100')
+  const r2 = await p2.foto('zeta keiko moschi tinta, material, 100')
   ok('divide entre três', /rateado entre 3/i.test(r2))
   ok('a sobra do centavo vai para a primeira', r2.includes('R$ 33,34'))
   ok('e as outras ficam com o resto', (r2.match(/R\$ 33,33/g) ?? []).length === 2)
@@ -328,10 +328,10 @@ const enviados = () => lancados() + naCaixa()
   const p = pessoa('5511900000013')
   const enorme = Array.from({ length: 3000 }, (_, i) => `palavra${i}`).join(' ')
   const t0 = Date.now()
-  const r = await p.foto(`haia ${enorme} 250,00`)
+  const r = await p.foto(`zeta ${enorme} 250,00`)
   const levou = Date.now() - t0
   ok(`legenda de 3000 palavras responde rápido (${levou}ms)`, levou < 5000)
-  ok('e ainda acha a obra e o valor', r.includes('AGUIA DE HAIA') && r.includes('R$ 250,00'))
+  ok('e ainda acha a obra e o valor', r.includes('AGUIA DE ZETA') && r.includes('R$ 250,00'))
 }
 
 // ── 13. Reinício não perde comprovante ────────────────────────────────────
@@ -356,10 +356,10 @@ const enviados = () => lancados() + naCaixa()
 // pagamento é quem pagou.
 {
   const p = pessoa('5511900000040')
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   ok('o primeiro entra normal', lancados() === 1)
 
-  await p.foto('haia cimento 250')
+  await p.foto('zeta cimento 250')
   await espera(20)
   const aviso = p.ditos.find(t => /já lancei um igual/i.test(t)) ?? ''
   ok('o segundo igual vira PERGUNTA', aviso.length > 0)
@@ -383,9 +383,9 @@ const enviados = () => lancados() + naCaixa()
 // isso exige a pessoa dizendo com todas as letras.
 {
   const p = pessoa('5511900000041')
-  await p.foto('tsuya areia 400')
+  await p.foto('keiko areia 400')
   await espera(20)
-  await p.foto('tsuya areia 400')
+  await p.foto('keiko areia 400')
   await espera(20)
   const r = await p.diz('mesmo')
   ok('"mesmo" descarta', /não lancei/i.test(r ?? ''))
@@ -396,16 +396,16 @@ const enviados = () => lancados() + naCaixa()
 // Valor diferente na mesma obra não é duplicata.
 {
   const p = pessoa('5511900000042')
-  await p.foto('haia cimento 100'); await espera(20)
-  await p.foto('haia cimento 200'); await espera(20)
+  await p.foto('zeta cimento 100'); await espera(20)
+  await p.foto('zeta cimento 200'); await espera(20)
   ok('valores diferentes não viram suspeita', lancados() === 2)
 }
 
 // Mesmo valor em obra diferente também não.
 {
   const p = pessoa('5511900000043')
-  await p.foto('haia cimento 300'); await espera(20)
-  await p.foto('tsuya cimento 300'); await espera(20)
+  await p.foto('zeta cimento 300'); await espera(20)
+  await p.foto('keiko cimento 300'); await espera(20)
   ok('obras diferentes não viram suspeita', lancados() === 2)
 }
 
@@ -466,7 +466,7 @@ const enviados = () => lancados() + naCaixa()
 {
   memoria._limpar()
   const p = pessoa('5511900000045')
-  await p.foto('haia areia 90'); await espera(20)
+  await p.foto('zeta areia 90'); await espera(20)
   ok('nome já reconhecido lança direto', lancados() === 1)
   ok('e não vira apelido novo', Object.keys(memoria.apelidosAprendidos()).length === 0)
 }
@@ -485,16 +485,16 @@ const enviados = () => lancados() + naCaixa()
   memoria._limpar()
   ok('dia sem nada não vira mensagem', resumo.montar({ esperando: 0 }) === null)
 
-  memoria.anotarLancamento({ obra: 'EE/ETEC AGUIA DE HAIA', valor: 300, descricao: 'cimento', resultado: 'lancado' })
-  memoria.anotarLancamento({ obra: 'EE/ETEC AGUIA DE HAIA', valor: 200, descricao: 'areia', resultado: 'lancado' })
-  memoria.anotarLancamento({ obra: 'EE PROFA TSUYA OHNO KIMURA', valor: 150, descricao: 'tinta', resultado: 'lancado' })
+  memoria.anotarLancamento({ obra: 'EE/ETEC AGUIA DE ZETA', valor: 300, descricao: 'cimento', resultado: 'lancado' })
+  memoria.anotarLancamento({ obra: 'EE/ETEC AGUIA DE ZETA', valor: 200, descricao: 'areia', resultado: 'lancado' })
+  memoria.anotarLancamento({ obra: 'EE PROFA KEIKO SATO TAKEDA', valor: 150, descricao: 'tinta', resultado: 'lancado' })
   memoria.anotarLancamento({ obra: null, valor: null, resultado: 'caixa' })
 
   const texto = resumo.montar({ esperando: 2 })
   ok('conta os lançados', texto.includes('3 comprovante'))
   ok('soma o total do dia', texto.includes('R$ 650,00'))
   ok('separa por obra', texto.includes('R$ 500,00') && texto.includes('R$ 150,00'))
-  ok('a obra maior vem primeiro', texto.indexOf('AGUIA') < texto.indexOf('TSUYA'))
+  ok('a obra maior vem primeiro', texto.indexOf('AGUIA') < texto.indexOf('KEIKO'))
   ok('diz o que espera resposta no grupo', /2 esperando você responder/i.test(texto))
   ok('e o que foi para a caixa', /1 foram para a caixa|1 foi para a caixa/i.test(texto))
   ok('lembra onde aprovar', /Aprovar gastos/i.test(texto))
@@ -519,11 +519,11 @@ const enviados = () => lancados() + naCaixa()
   const p = pessoa('5511900000088')
   await p.foto('nota P', 'fp'); await espera(15)
   await p.foto('nota Q', 'fq'); await espera(15)
-  const lista = await p.diz('haia cimento 50')
+  const lista = await p.diz('zeta cimento 50')
   ok('sem citação, lista os comprovantes', /qual/i.test(lista ?? ''))
   const r = await p.diz('2')
   ok('o número escolhe o comprovante', /Certo, é o/i.test(r ?? ''))
-  await p.diz('haia cimento 50'); await espera(20)
+  await p.diz('zeta cimento 50'); await espera(20)
   ok('e a resposta seguinte vai para ele, sem voltar a lista', lancados() === 1)
 }
 
@@ -535,11 +535,11 @@ const enviados = () => lancados() + naCaixa()
   const p = pessoa('5511900000090')
   await p.foto('nota P', 'fp2'); await espera(15)
   await p.foto('nota Q', 'fq2'); await espera(15)
-  const lista = await p.diz('haia cimento 50')
+  const lista = await p.diz('zeta cimento 50')
   ok('sem citação, lista os comprovantes (de novo)', /qual/i.test(lista ?? ''))
   const r = await p.diz('2', p.ultimoId())
   ok('o número citando escolhe o comprovante', /Certo, é o/i.test(r ?? ''))
-  await p.diz('haia cimento 50'); await espera(20)
+  await p.diz('zeta cimento 50'); await espera(20)
   ok('e a resposta seguinte vai para ele, sem voltar a lista (citando)', lancados() === 1)
 }
 
@@ -548,14 +548,14 @@ const enviados = () => lancados() + naCaixa()
 // virava "a obra 3" e trocava a obra que já estava certa.
 {
   const p = pessoa('5511900000089')
-  await p.foto('haia cafe')
+  await p.foto('zeta cafe')
   await espera(20)
   ok('pergunta só o valor', p.ditos.some(t => /valor/i.test(t)))
   await p.diz('3')
   await espera(20)
   const lanc = chamadas.filter(c => c.url.includes('lancar')).at(-1)?.corpo ?? ''
   ok('"3" é o valor', /name="valor"\r?\n\r?\n3\b/.test(lanc))
-  ok('e a obra continua a que foi escrita', /AGUIA DE HAIA/.test(lanc))
+  ok('e a obra continua a que foi escrita', /AGUIA DE ZETA/.test(lanc))
 }
 
 // ── Dois valores na legenda: a resposta resolve ──────────────────────────
@@ -563,7 +563,7 @@ const enviados = () => lancados() + naCaixa()
 // continuavam lá, e a pergunta voltava para sempre.
 {
   const p = pessoa('5511900000090')
-  await p.foto('haia material 2500,00 e frete 300,00')
+  await p.foto('zeta material 2500,00 e frete 300,00')
   await espera(20)
   ok('dois valores: pergunta qual', p.ditos.some(t => /dois valores/i.test(t)))
   ok('e não lança no palpite', lancados() === 0)
@@ -589,7 +589,7 @@ const enviados = () => lancados() + naCaixa()
   await espera(90)                     // passa do prazo da legenda (50 ms)
   ok('o timer não manda para a caixa o que está perguntado', naCaixa() === 0)
   await Promise.race([aFoto, espera(10)])
-  await p.diz('haia')
+  await p.diz('zeta')
   await espera(20)
   ok('e a resposta ainda lança', lancados() === 1)
 }
@@ -618,7 +618,7 @@ const enviados = () => lancados() + naCaixa()
   const pendentes = await import('../src/comprovantes/pendentes.js')
   pendentes.guardar({
     chat: base.chat, de: '5511900000093', arquivo: foto, nomeArquivo: 'c.jpg', tipo: 'image/jpeg',
-    descricao: 'haia cimento 90,00', respostas: [], idMensagem: 'orfao-1',
+    descricao: 'zeta cimento 90,00', respostas: [], idMensagem: 'orfao-1',
     enviadoEm: Date.now() - 60_000, criadoEm: Date.now() - 60_000,
     esperandoLegendaAte: Date.now() - 1_000,
   })

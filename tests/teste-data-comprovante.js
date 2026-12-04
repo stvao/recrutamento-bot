@@ -28,7 +28,7 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-const OBRAS = ['EE PROFA TSUYA OHNO KIMURA', 'EE/ETEC AGUIA DE HAIA']
+const OBRAS = ['EE PROFA KEIKO SATO TAKEDA', 'EE/ETEC AGUIA DE ZETA']
 const emBrasilia = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(ms))
 const DIA = 24 * 60 * 60 * 1000
 const hoje = emBrasilia(Date.now())
@@ -120,57 +120,57 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 // ── 1. A data lida no papel, quando a leitura é confiável ─────────────────
 {
   const p = pessoa('5511900000201')
-  await p.foto('haia cimento 250', cupom({ valor: 250, data: diasAtras(10), confianca: 'alta' }))
+  await p.foto('zeta cimento 250', cupom({ valor: 250, data: diasAtras(10), confianca: 'alta' }))
   ok('leitura de confiança alta: o gasto entra com a data do comprovante', dataLancada() === diasAtras(10))
   ok('e a confirmação diz a data usada', lancado(p).includes(`comprovante de ${curta(diasAtras(10))}`))
   ok('a memória guarda a mesma data', memoria.lancadosRecentes()[0]?.data === diasAtras(10))
 }
 {
   const p = pessoa('5511900000202')
-  await p.foto('haia cimento 250', cupom({ valor: 250, data: diasAtras(10), confianca: 'media' }))
+  await p.foto('zeta cimento 250', cupom({ valor: 250, data: diasAtras(10), confianca: 'media' }))
   ok('confiança média também vale', dataLancada() === diasAtras(10))
 }
 {
   const p = pessoa('5511900000203')
-  await p.foto('haia cimento 250', cupom({ valor: 250, data: diasAtras(10), confianca: 'baixa' }))
+  await p.foto('zeta cimento 250', cupom({ valor: 250, data: diasAtras(10), confianca: 'baixa' }))
   ok('confiança baixa: fica o dia do envio', dataLancada() === hoje)
   ok('e a confirmação não fala de data', !/comprovante de/i.test(lancado(p)))
 }
 // Sem valor legível a leitura inteira é de confiança baixa (regra do ia-visao).
 {
   const p = pessoa('5511900000204')
-  await p.foto('haia cimento 250', cupom({ data: diasAtras(10), confianca: 'alta' }))
+  await p.foto('zeta cimento 250', cupom({ data: diasAtras(10), confianca: 'alta' }))
   ok('data de uma leitura sem valor não é usada', dataLancada() === hoje)
 }
 {
   const p = pessoa('5511900000205')
-  await p.foto('haia cimento 250', cupom({ valor: 250, data: diasAtras(2), confianca: 'alta' }))
+  await p.foto('zeta cimento 250', cupom({ valor: 250, data: diasAtras(2), confianca: 'alta' }))
   ok('dois dias de diferença: usa a data do comprovante', dataLancada() === diasAtras(2))
   ok('mas sem avisar — é o atraso normal', !/comprovante de/i.test(lancado(p)))
 }
 {
   const p = pessoa('5511900000206')
-  await p.foto('haia cimento 250', cupom({ valor: 250, data: diasAtras(130), confianca: 'alta' }))
+  await p.foto('zeta cimento 250', cupom({ valor: 250, data: diasAtras(130), confianca: 'alta' }))
   ok('mais de 120 dias: é leitura errada, fica o dia do envio', dataLancada() === hoje)
 }
 {
   const p = pessoa('5511900000207')
   // O ia-visao tolera um dia de folga para o futuro; o lançamento não.
-  await p.foto('haia cimento 250', cupom({ valor: 250, data: emBrasilia(Date.now() + DIA), confianca: 'alta' }))
+  await p.foto('zeta cimento 250', cupom({ valor: 250, data: emBrasilia(Date.now() + DIA), confianca: 'alta' }))
   ok('data depois do envio não é usada', dataLancada() === hoje)
 }
 
 // ── 2. O que a pessoa escreveu ganha da imagem ────────────────────────────
 {
   const p = pessoa('5511900000208')
-  await p.foto(`haia cimento 250 dia ${curta(diasAtras(15))}`, cupom({ valor: 250, data: diasAtras(10), confianca: 'alta' }))
+  await p.foto(`zeta cimento 250 dia ${curta(diasAtras(15))}`, cupom({ valor: 250, data: diasAtras(10), confianca: 'alta' }))
   ok('a data escrita na legenda ganha da lida', dataLancada() === diasAtras(15))
   ok('e é ela que aparece na confirmação', lancado(p).includes(`comprovante de ${curta(diasAtras(15))}`))
   ok('o valor não foi confundido com a data', campoDe(lancs()[0].corpo, 'valor') === '250')
 }
 {
   const p = pessoa('5511900000209')
-  await p.foto('haia cimento', cupom())
+  await p.foto('zeta cimento', cupom())
   await espera(20)
   ok('sem valor, pergunta', p.ditos.some(t => /valor/i.test(t)))
   await p.diz(`250 dia ${curta(diasAtras(7))}`)
@@ -179,7 +179,7 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 }
 {
   const p = pessoa('5511900000210')
-  await p.foto('haia tubo 3/4 120', cupom())
+  await p.foto('zeta tubo 3/4 120', cupom())
   ok('"tubo 3/4" é medida, não 3 de abril', dataLancada() === hoje && campoDe(lancs()[0].corpo, 'valor') === '120')
 }
 
@@ -187,7 +187,7 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 {
   const p = pessoa('5511900000211')
   const cincoDiasAtras = Date.now() - 5 * DIA
-  await p.foto('haia cimento 250', cupom(), cincoDiasAtras)
+  await p.foto('zeta cimento 250', cupom(), cincoDiasAtras)
   ok('sem data escrita nem lida, vale o dia em que foi mandado', dataLancada() === emBrasilia(cincoDiasAtras))
   ok('e não há o que avisar', !/comprovante de/i.test(lancado(p)))
 }
@@ -206,8 +206,8 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 // ── 5. A comparação com o sistema usa a data do gasto ─────────────────────
 {
   const p = pessoa('5511900000213')
-  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE/ETEC AGUIA DE HAIA', valor: 320, data: diasAtras(12), descricao: 'areia', documento: null, arquivoHash: null, status: 'APROVADO' }]
-  await p.foto(`haia areia 320 dia ${curta(diasAtras(12))}`, cupom())
+  lancadosNoSistema = [{ origem: 'gasto', obra: 'EE/ETEC AGUIA DE ZETA', valor: 320, data: diasAtras(12), descricao: 'areia', documento: null, arquivoHash: null, status: 'APROVADO' }]
+  await p.foto(`zeta areia 320 dia ${curta(diasAtras(12))}`, cupom())
   await espera(20)
   ok('gasto digitado à mão com a mesma data escrita gera pergunta',
     p.ditos.some(t => /outro pagamento, ou é o mesmo/i.test(t)) && lancs().length === 0)
@@ -215,8 +215,8 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
 // E a pergunta de repetido mostra a data do gasto, não a de quando entrou.
 {
   const p = pessoa('5511900000214')
-  await p.foto(`haia cimento 250 dia ${curta(diasAtras(20))}`, cupom())
-  await p.foto('haia cimento 250', cupom())
+  await p.foto(`zeta cimento 250 dia ${curta(diasAtras(20))}`, cupom())
+  await p.foto('zeta cimento 250', cupom())
   await espera(20)
   const d = diasAtras(20)
   ok('a pergunta de repetido diz a data do gasto',
@@ -242,8 +242,8 @@ const lancado = (p) => p.ditos.find(t => /aguardando sua aprovação/i.test(t)) 
   ok('hora e valor não são data', d('as 14:30') === null && d('1.250,00') === null)
   ok('virada de ano: "30/12" escrito em janeiro é do ano anterior',
     acharData('dia 30/12', new Date('2027-01-04T15:00:00Z')).data === '2026-12-30')
-  ok('interpretar devolve a data escrita', interpretar(`haia cimento 250 dia ${curta(diasAtras(5))}`, OBRAS).data === diasAtras(5))
-  ok('e nada quando não há', interpretar('haia cimento 250', OBRAS).data === null)
+  ok('interpretar devolve a data escrita', interpretar(`zeta cimento 250 dia ${curta(diasAtras(5))}`, OBRAS).data === diasAtras(5))
+  ok('e nada quando não há', interpretar('zeta cimento 250', OBRAS).data === null)
 
   const envio = Date.parse('2026-11-23T15:00:00Z')
   const g = (dados) => dataDoGasto({ enviadoEm: envio }, dados)

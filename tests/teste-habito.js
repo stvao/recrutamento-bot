@@ -27,7 +27,7 @@ delete process.env.GASTOS_HABITO_PROPORCAO
 
 // Memória do formato de ANTES do hábito: sem a lista de fornecedores.
 writeFileSync(process.env.GASTOS_MEMORIA, JSON.stringify({
-  lancamentos: [{ obra: 'EE/ETEC AGUIA DE HAIA', valor: 5, de: 'x', resultado: 'lancado', idMensagem: 'antiga', quando: Date.now() }],
+  lancamentos: [{ obra: 'EE/ETEC AGUIA DE ZETA', valor: 5, de: 'x', resultado: 'lancado', idMensagem: 'antiga', quando: Date.now() }],
   apelidos: {}, grupo: null,
 }), 'utf8')
 
@@ -37,8 +37,8 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-let OBRAS = ['EE PROFA TSUYA OHNO KIMURA', 'EE/ETEC AGUIA DE HAIA', 'EE OSWALDO LUIZ SANCHES TOSCHI']
-const [TSUYA, HAIA, TOSCHI] = OBRAS
+let OBRAS = ['EE PROFA KEIKO SATO TAKEDA', 'EE/ETEC AGUIA DE ZETA', 'EE ROBERTO LUIZ MENDES MOSCHI']
+const [KEIKO, ZETA, MOSCHI] = OBRAS
 const TODAS = [...OBRAS]
 
 const chamadas = []
@@ -134,7 +134,7 @@ async function historia(p, fornecedor, obras) {
 {
   zerar()
   const p = pessoa('5511900000501')
-  await historia(p, POSTO, ['haia', 'haia'])
+  await historia(p, POSTO, ['zeta', 'zeta'])
   ok('dois lançamentos entram normalmente', lancs().length === 2)
   await p.foto('compra 300', cupom(POSTO)); await espera(20)
   ok('com dois lançamentos ainda não há hábito: lista de sempre', daLista(p).length === 1 && doHabito(p).length === 0)
@@ -144,71 +144,71 @@ async function historia(p, fornecedor, obras) {
 {
   zerar()
   const p = pessoa('5511900000502')
-  await historia(p, POSTO, ['haia', 'haia', 'haia'])
+  await historia(p, POSTO, ['zeta', 'zeta', 'zeta'])
   ok('três lançamentos do mesmo fornecedor na mesma obra', lancs().length === 3)
 
   await p.foto('compra 300', cupom(POSTO)); await espera(20)
   ok('o quarto, sem obra, vira a pergunta do hábito', doHabito(p).length === 1 && daLista(p).length === 0)
-  ok('que diz a obra e mostra o que entendeu', doHabito(p)[0].includes(`É da *${HAIA}*, como das outras vezes?`) && /Anotei: Posto Bastos Ltda/.test(doHabito(p)[0]) && /R\$ 300,00/.test(doHabito(p)[0]))
+  ok('que diz a obra e mostra o que entendeu', doHabito(p)[0].includes(`É da *${ZETA}*, como das outras vezes?`) && /Anotei: Posto Bastos Ltda/.test(doHabito(p)[0]) && /R\$ 300,00/.test(doHabito(p)[0]))
   ok('NUNCA lança sozinho por hábito', lancs().length === 3 && caixa().length === 0)
 
   await p.diz('sim'); await espera(20)
-  ok('"sim" confirma e lança na obra sugerida', lancs().length === 4 && campoDe(lancs()[3].corpo, 'obra') === HAIA && campoDe(lancs()[3].corpo, 'valor') === '300')
+  ok('"sim" confirma e lança na obra sugerida', lancs().length === 4 && campoDe(lancs()[3].corpo, 'obra') === ZETA && campoDe(lancs()[3].corpo, 'valor') === '300')
 }
 
 // ── 3. Qualquer outra resposta segue o fluxo de obra de hoje ──────────────
 {
   zerar()
   const p = pessoa('5511900000503')
-  await historia(p, POSTO, ['haia', 'haia', 'haia'])
+  await historia(p, POSTO, ['zeta', 'zeta', 'zeta'])
   await p.foto('compra 300', cupom(POSTO)); await espera(20)
-  await p.diz('tsuya'); await espera(20)
-  ok('respondeu outra obra: é ela que vale', lancs().length === 4 && campoDe(lancs()[3].corpo, 'obra') === TSUYA)
+  await p.diz('keiko'); await espera(20)
+  ok('respondeu outra obra: é ela que vale', lancs().length === 4 && campoDe(lancs()[3].corpo, 'obra') === KEIKO)
 }
 {
   zerar()
   const p = pessoa('5511900000504')
-  await historia(p, POSTO, ['haia', 'haia', 'haia'])
+  await historia(p, POSTO, ['zeta', 'zeta', 'zeta'])
   await p.foto('compra 300', cupom(POSTO)); await espera(20)
   await p.diz('não'); await espera(20)
   ok('"não": não lança, e volta a pergunta de sempre, com a lista', lancs().length === 3 && daLista(p).length === 1)
   ok('a pergunta do hábito não se repete', doHabito(p).length === 1)
-  await p.diz('toschi'); await espera(20)
-  ok('e a obra respondida depois lança', lancs().length === 4 && campoDe(lancs()[3].corpo, 'obra') === TOSCHI)
+  await p.diz('moschi'); await espera(20)
+  ok('e a obra respondida depois lança', lancs().length === 4 && campoDe(lancs()[3].corpo, 'obra') === MOSCHI)
 }
 {
   // Falta a obra E o valor: a mesma pergunta pede os dois, e "sim, 250" resolve.
   zerar()
   const p = pessoa('5511900000505')
-  await historia(p, POSTO, ['haia', 'haia', 'haia'])
+  await historia(p, POSTO, ['zeta', 'zeta', 'zeta'])
   await p.foto('compra', cupom(POSTO)); await espera(20)
   ok('faltando também o valor, a pergunta pede os dois', doHabito(p).length === 1 && /E qual foi o \*valor\*/.test(doHabito(p)[0]))
   await p.diz('sim, 250'); await espera(20)
-  ok('"sim, 250" confirma a obra e traz o valor', lancs().length === 4 && campoDe(lancs()[3].corpo, 'obra') === HAIA && campoDe(lancs()[3].corpo, 'valor') === '250')
+  ok('"sim, 250" confirma a obra e traz o valor', lancs().length === 4 && campoDe(lancs()[3].corpo, 'obra') === ZETA && campoDe(lancs()[3].corpo, 'valor') === '250')
 }
 {
   // Quem escreveu a obra não é perguntado de nada.
   zerar()
   const p = pessoa('5511900000506')
-  await historia(p, POSTO, ['haia', 'haia', 'haia'])
-  await p.foto('tsuya compra 300', cupom(POSTO))
-  ok('com a obra escrita, o hábito não se mete', lancs().length === 4 && campoDe(lancs()[3].corpo, 'obra') === TSUYA && doHabito(p).length === 0)
+  await historia(p, POSTO, ['zeta', 'zeta', 'zeta'])
+  await p.foto('keiko compra 300', cupom(POSTO))
+  ok('com a obra escrita, o hábito não se mete', lancs().length === 4 && campoDe(lancs()[3].corpo, 'obra') === KEIKO && doHabito(p).length === 0)
 }
 
 // ── 4. A régua: 80% ou mais numa obra só ──────────────────────────────────
 {
   zerar()
   const p = pessoa('5511900000507')
-  await historia(p, POSTO, ['haia', 'haia', 'haia', 'tsuya'])
+  await historia(p, POSTO, ['zeta', 'zeta', 'zeta', 'keiko'])
   await p.foto('compra 300', cupom(POSTO)); await espera(20)
   ok('3 de 4 (75%) não é hábito', doHabito(p).length === 0 && daLista(p).length === 1)
 }
 {
   zerar()
   const p = pessoa('5511900000508')
-  await historia(p, POSTO, ['haia', 'haia', 'haia', 'haia', 'tsuya'])
+  await historia(p, POSTO, ['zeta', 'zeta', 'zeta', 'zeta', 'keiko'])
   await p.foto('compra 300', cupom(POSTO)); await espera(20)
-  ok('4 de 5 (80%) é', doHabito(p).length === 1 && doHabito(p)[0].includes(HAIA))
+  ok('4 de 5 (80%) é', doHabito(p).length === 1 && doHabito(p)[0].includes(ZETA))
 }
 
 // ── 5. Quem é o fornecedor: CNPJ antes do nome ────────────────────────────
@@ -216,30 +216,30 @@ async function historia(p, fornecedor, obras) {
   zerar()
   const p = pessoa('5511900000509')
   // Mesmo CNPJ, nome lido de três jeitos.
-  await p.foto('haia compra 1', cupom({ estabelecimento: 'Posto Bastos', cnpj: '12345678000190' }))
-  await p.foto('haia compra 2', cupom({ estabelecimento: 'AUTO POSTO BASTOS LTDA', cnpj: '12.345.678/0001-90' }))
-  await p.foto('haia compra 3', cupom({ estabelecimento: 'P. Bastos', cnpj: '12345678000190' }))
+  await p.foto('zeta compra 1', cupom({ estabelecimento: 'Posto Bastos', cnpj: '12345678000190' }))
+  await p.foto('zeta compra 2', cupom({ estabelecimento: 'AUTO POSTO BASTOS LTDA', cnpj: '12.345.678/0001-90' }))
+  await p.foto('zeta compra 3', cupom({ estabelecimento: 'P. Bastos', cnpj: '12345678000190' }))
   await p.foto('compra 300', cupom({ estabelecimento: 'Posto B.', cnpj: '12345678000190' })); await espera(20)
   ok('mesmo CNPJ com o nome lido de jeitos diferentes: é o mesmo fornecedor', doHabito(p).length === 1)
 }
 {
   zerar()
   const p = pessoa('5511900000510')
-  await historia(p, POSTO, ['haia', 'haia', 'haia'])
+  await historia(p, POSTO, ['zeta', 'zeta', 'zeta'])
   await p.foto('compra 300', cupom({ estabelecimento: 'Posto Bastos Ltda', cnpj: '99.999.999/0001-99' })); await espera(20)
   ok('mesmo nome com OUTRO CNPJ é outra loja: sem hábito', doHabito(p).length === 0 && daLista(p).length === 1)
 }
 {
   zerar()
   const p = pessoa('5511900000511')
-  await historia(p, { estabelecimento: 'Depósito Central' }, ['tsuya', 'tsuya', 'tsuya'])
+  await historia(p, { estabelecimento: 'Depósito Central' }, ['keiko', 'keiko', 'keiko'])
   await p.foto('compra 300', cupom({ estabelecimento: 'DEPOSITO CENTRAL LTDA' })); await espera(20)
-  ok('sem CNPJ, vale o nome — sem ligar para maiúscula, acento e "Ltda"', doHabito(p).length === 1 && doHabito(p)[0].includes(TSUYA))
+  ok('sem CNPJ, vale o nome — sem ligar para maiúscula, acento e "Ltda"', doHabito(p).length === 1 && doHabito(p)[0].includes(KEIKO))
 }
 {
   zerar()
   const p = pessoa('5511900000512')
-  await historia(p, {}, ['haia', 'haia', 'haia'])           // a IA não leu fornecedor nenhum
+  await historia(p, {}, ['zeta', 'zeta', 'zeta'])           // a IA não leu fornecedor nenhum
   await p.foto('compra 300', cupom({})); await espera(20)
   ok('sem fornecedor lido não há hábito', doHabito(p).length === 0 && daLista(p).length === 1)
 }
@@ -258,16 +258,16 @@ async function historia(p, fornecedor, obras) {
 {
   zerar()
   const p = pessoa('5511900000514')
-  const ids = await historia(p, POSTO, ['haia', 'haia', 'haia'])
+  const ids = await historia(p, POSTO, ['zeta', 'zeta', 'zeta'])
   // Um deles estava na obra errada, e foi corrigido (passo 6).
-  memoria.corrigirLancamento(ids[0], { obra: TSUYA })
+  memoria.corrigirLancamento(ids[0], { obra: KEIKO })
   await p.foto('compra 300', cupom(POSTO)); await espera(20)
   ok('corrigida a obra de um, o hábito cai (2 de 3)', doHabito(p).length === 0)
 }
 {
   zerar()
   const p = pessoa('5511900000515')
-  const ids = await historia(p, POSTO, ['haia', 'haia', 'haia'])
+  const ids = await historia(p, POSTO, ['zeta', 'zeta', 'zeta'])
   memoria.esquecerLancamento(ids[1])                       // cancelado
   await p.foto('compra 300', cupom(POSTO)); await espera(20)
   ok('cancelado um, sobram dois: sem hábito', doHabito(p).length === 0 && memoria.habitosDe(fornecedorDe(POSTO)).length === 2)
@@ -278,7 +278,7 @@ async function historia(p, fornecedor, obras) {
   zerar()
   const f = fornecedorDe(POSTO)
   const dia = 24 * 60 * 60 * 1000
-  for (const atras of [100, 95, 91]) memoria._anotarHabitoEm({ ...f, obra: HAIA, quando: Date.now() - atras * dia })
+  for (const atras of [100, 95, 91]) memoria._anotarHabitoEm({ ...f, obra: ZETA, quando: Date.now() - atras * dia })
   const p = pessoa('5511900000516')
   await p.foto('compra 300', cupom(POSTO)); await espera(20)
   ok('lançamentos de mais de 90 dias não contam', doHabito(p).length === 0)
@@ -286,8 +286,8 @@ async function historia(p, fornecedor, obras) {
 {
   zerar()
   const p = pessoa('5511900000517')
-  await historia(p, POSTO, ['toschi', 'toschi', 'toschi'])
-  OBRAS = [TSUYA, HAIA]                                    // a Toschi foi encerrada
+  await historia(p, POSTO, ['moschi', 'moschi', 'moschi'])
+  OBRAS = [KEIKO, ZETA]                                    // a Moschi foi encerrada
   _limparCacheObras()
   await p.foto('compra 300', cupom(POSTO)); await espera(20)
   ok('obra encerrada não é sugerida', doHabito(p).length === 0 && daLista(p).length === 1)
@@ -297,12 +297,12 @@ async function historia(p, fornecedor, obras) {
 {
   zerar()
   const p = pessoa('5511900000518')
-  for (let i = 0; i < 3; i++) await p.foto(`haia locação compra ${i + 1}`, cupom(POSTO))
-  await p.foto('haia compra 300', cupom(POSTO))
+  for (let i = 0; i < 3; i++) await p.foto(`zeta locação compra ${i + 1}`, cupom(POSTO))
+  await p.foto('zeta compra 300', cupom(POSTO))
   ok('sem categoria na legenda nem na imagem, vai a do hábito', campoDe(lancs()[3].corpo, 'categoria') === 'LOCACAO')
-  await p.foto('haia material compra 301', cupom(POSTO))
+  await p.foto('zeta material compra 301', cupom(POSTO))
   ok('a categoria escrita ganha do hábito', campoDe(lancs()[4].corpo, 'categoria') === 'MATERIAL')
-  await p.foto('haia compra 302', cupom({ ...POSTO, categoria: 'COMBUSTIVEL' }))
+  await p.foto('zeta compra 302', cupom({ ...POSTO, categoria: 'COMBUSTIVEL' }))
   ok('a lida na imagem também', campoDe(lancs()[5].corpo, 'categoria') === 'COMBUSTIVEL')
   ok('categoria que veio do hábito não se confirma sozinha',
     memoria.habitosDe(fornecedorDe(POSTO)).filter(h => h.categoria === 'LOCACAO').length === 3)
@@ -312,13 +312,13 @@ async function historia(p, fornecedor, obras) {
 {
   zerar()
   const p = pessoa('5511900000519')
-  await historia(p, POSTO, ['haia', 'haia', 'haia'])
+  await historia(p, POSTO, ['zeta', 'zeta', 'zeta'])
   const falso = {
     id: 'ensaio-1', chat: null, de: 'atraso:ensaio', arquivo: cupom(POSTO), tipo: 'image/jpeg', descricao: 'compra 300', respostas: [],
     idMensagem: 'atraso-x', enviadoEm: Date.now(), atraso: { remetente: 'João', desde: '2026-01-01' }, empresaPagou: true, pagadorPerguntado: true,
   }
   const r = await processar(falso, { ensaio: true })
-  ok('ensaio do atraso: seria pergunta, com a obra do hábito', r.desfecho === 'pergunta' && r.pergunta.includes(HAIA) && /como das outras vezes/.test(r.texto))
+  ok('ensaio do atraso: seria pergunta, com a obra do hábito', r.desfecho === 'pergunta' && r.pergunta.includes(ZETA) && /como das outras vezes/.test(r.texto))
   ok('e não lançaria', r.desfecho !== 'lancaria' && lancs().length === 3)
 }
 

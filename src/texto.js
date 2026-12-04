@@ -175,7 +175,7 @@ export function contemAlgum(mensagem, termos) {
  * para o número inteiro estar ali: o que se faz com o log é achar o rastro de
  * um atendimento, e os quatro últimos dígitos bastam para isso.
  *
- * "5511958267769" vira "55119****7769".
+ * "5511987654320" vira "55119****4320".
  */
 export function discreto(numero) {
   const so = String(numero ?? '').replace(/\D/g, '')

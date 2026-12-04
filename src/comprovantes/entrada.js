@@ -165,7 +165,7 @@ export function esperaRespostaDe(msg) {
 }
 
 /** O que dizer ao dono, no privado dele, quando o texto não serviu para nada. */
-const SEM_ASSUNTO = 'Não tenho comprovante esperando resposta agora. Para corrigir um já lançado, cita o *✅ Lançado* dele e escreve a correção (por exemplo: *obra haia*, *valor 300*, *apagar*). Para ver o que está esperando, escreve *pendentes*.' 
+const SEM_ASSUNTO = 'Não tenho comprovante esperando resposta agora. Para corrigir um já lançado, cita o *✅ Lançado* dele e escreve a correção (por exemplo: *obra peruibe*, *valor 300*, *apagar*). Para ver o que está esperando, escreve *pendentes*.' 
 
 async function atender(msg) {
   const { de, chat, chatNome, arquivo, nomeArquivo, tipo, texto, idMensagem } = msg

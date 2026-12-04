@@ -112,7 +112,7 @@ const diaIso = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao
  * A conversa, no formato do arquivo que o WhatsApp do Android exporta:
  *
  *   22/09/2026 14:03 - João: IMG-20260922-ab12cd34.jpg (arquivo anexado)
- *   haia cimento 250
+ *   zeta cimento 250
  *
  * É o formato que `exportacao.js` já lê. A legenda vai na mesma mensagem, e
  * as mensagens de texto ficam na ordem — é assim que o passo seguinte acha a

@@ -40,7 +40,7 @@ const srv = createServer((req, res) => {
   req.on('end', async () => {
     const json = (status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)) }
     chamadas.push({ url: req.url, corpo })
-    if (req.url.endsWith('/comprovantes/obras')) return json(200, { obras: ['EE/ETEC AGUIA DE HAIA'] })
+    if (req.url.endsWith('/comprovantes/obras')) return json(200, { obras: ['EE/ETEC AGUIA DE ZETA'] })
     if (req.url.includes('/comprovantes/lancados')) return json(200, { lancados: [] })
     if (req.url.endsWith('/comprovantes/receber')) {
       await new Promise(r => setTimeout(r, demoraDaCaixa))

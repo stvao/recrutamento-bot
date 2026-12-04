@@ -933,7 +933,7 @@ async function numeroDaConversa(jid) {
 /**
  * Uma pessoa da empresa respondeu PELO SISTEMA.
  *
- * Sai com o nome dela em cima ("*Kelly:*"), sem a pausa de "digitando" (quem
+ * Sai com o nome dela em cima ("*Fulana:*"), sem a pausa de "digitando" (quem
  * digitou foi gente), e o robô se cala nesta conversa como se a resposta
  * tivesse saído do celular.
  */
@@ -941,7 +941,7 @@ async function numeroDaConversa(jid) {
  * Os jeitos em que um número brasileiro pode estar no WhatsApp.
  *
  * Muitos celulares antigos, sobretudo fora de SP, estão no WhatsApp SEM o
- * nono dígito (55 48 9636-0367), e quem digita o número quase sempre põe o 9.
+ * nono dígito (55 48 9111-2222), e quem digita o número quase sempre põe o 9.
  * Mandar para o endereço errado não dá erro: a mensagem simplesmente não
  * chega. Por isso se testam as duas formas.
  */

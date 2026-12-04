@@ -6,6 +6,11 @@ por ninguém — e você não fica sabendo.
 
 Este documento tira ele de lá. **Os comandos estão prontos: é copiar e colar.**
 
+Este repositório é público: endereço do servidor, usuário, caminho da chave
+SSH, número do chip e identificador do grupo aparecem aqui como marcadores
+(`<IP do servidor>`, `<número do chip>`, `<id do grupo>`…). Os valores reais
+ficam na anotação local do dono, fora de qualquer repositório.
+
 ## Onde ele vai morar: no servidor do RH
 
 **Não crie uma instância nova.** O servidor do RH já está preparado:
@@ -27,14 +32,12 @@ atravessar quando se chegar nela.
 
 ---
 
-# Antes de tudo: as duas chaves queimadas
+# Antes de tudo: chaves próprias para a produção
 
-A chave do **Gemini** e o token do **sistema de obras** apareceram em
-conversa e continuam válidas. Enquanto isto é teste, dá para seguir com elas
-— o passo 3 tem um caminho que reaproveita as que já estão no seu PC.
-
-**Antes de o robô atender gente de verdade, troque as duas.** São dois
-cliques cada:
+**Antes de o robô atender gente de verdade, use uma chave do Gemini e um
+token do sistema de obras que nunca circularam fora do `.env`.** O passo 3
+tem um caminho que reaproveita as do seu PC (para teste) e outro com chaves
+novas. Gerar uma nova são dois cliques:
 
 - Gemini: <https://aistudio.google.com/apikey>
 - Obras: <https://novagestaoobras.duckdns.org/m/atalho> (aparece uma vez só)
@@ -46,24 +49,24 @@ está no servidor, e os dois caminhos do passo 3 o pegam de lá sozinhos.
 
 # Passo 1 — Conectar no servidor
 
-O servidor é a instância **kaer-rh** do Lightsail (IP fixo 3.210.64.70, o mesmo
-de `kaer-rh.duckdns.org`). O antigo, 56.126.66.124, foi cancelado. A porta 22
-só abre para o IP da sua casa: se der *Connection timed out*, atualize a regra
+O servidor é a instância `<nome da instância>` do Lightsail (IP fixo
+`<IP do servidor>`, o mesmo de `<domínio do servidor do RH>`). A porta 22 só
+abre para o IP da sua casa: se der *Connection timed out*, atualize a regra
 SSH na aba **Networking** da instância.
 
 No **PowerShell** do seu PC:
 
 ```powershell
-ssh -i "D:\Projetos-de-Codigos\Chaves de acesso\AWS RH\chave-rh.pem" ubuntu@3.210.64.70
+ssh -i "<caminho da chave SSH>" <usuário>@<IP do servidor>
 ```
 
 Deu erro de permissão na chave? Rode isto uma vez e tente de novo:
 
 ```powershell
-icacls "D:\Projetos-de-Codigos\Chaves de acesso\AWS RH\chave-rh.pem" /inheritance:r /grant:r "$($env:USERNAME):(R)"
+icacls "<caminho da chave SSH>" /inheritance:r /grant:r "$($env:USERNAME):(R)"
 ```
 
-Conectou quando o começo da linha virar `ubuntu@ip-...:~$`. **Daqui para
+Conectou quando o começo da linha virar `<usuário>@ip-...:~$`. **Daqui para
 baixo, todos os comandos são dentro do servidor.**
 
 # Passo 2 — Ver se cabe, e trazer o robô
@@ -92,7 +95,7 @@ esse arquivo para o servidor e ajuste o que muda de lugar.
 **No PowerShell do seu PC** (numa janela nova, sem fechar a do servidor):
 
 ```powershell
-scp -i "D:\Projetos-de-Codigos\Chaves de acesso\AWS RH\chave-rh.pem" "D:\Projetos-de-Codigos\LexDocs VAdvocacia\recrutamento-bot\.env" ubuntu@3.210.64.70:~/recrutamento-bot/.env
+scp -i "<caminho da chave SSH>" "<pasta do robô no seu PC>\.env" <usuário>@<IP do servidor>:~/recrutamento-bot/.env
 ```
 
 **De volta no servidor**, cole o bloco inteiro:
@@ -119,8 +122,9 @@ grep -q "RH_API_TOKEN=$TOKEN_RH" .env && [ ${#TOKEN_RH} -gt 10 ] && echo "✅ to
 
 ## 3B — Com chaves novas (quando for para valer)
 
-Gere as duas novas nos endereços lá de cima e cole este bloco. Ele pergunta
-as duas e resolve o resto sozinho:
+Gere as duas novas nos endereços lá de cima, troque os marcadores `<…>` do
+bloco pelos valores da sua anotação e cole. Ele pergunta as duas chaves e
+resolve o resto sozinho:
 
 ```bash
 cd ~/recrutamento-bot
@@ -137,7 +141,7 @@ WEBHOOK_SEGREDO=$(openssl rand -hex 24)
 EMPRESA_NOME=KE Engenharia
 GEMINI_API_KEY=$GEMINI
 
-# WhatsApp pelo chip dedicado (+55 11 95826-7769)
+# WhatsApp pelo chip dedicado (<número do chip>)
 CONNECTOR=baileys
 
 # ── Módulo de gastos ──
@@ -145,9 +149,9 @@ OBRAS_API_URL=https://novagestaoobras.duckdns.org
 OBRAS_API_TOKEN=$OBRAS
 # Com GASTOS_AUTORIZADOS=* o grupo vai pelo IDENTIFICADOR, nunca pelo nome:
 # pelo nome o robô recusa a configuração e o módulo de gastos não sobe.
-GASTOS_GRUPOS=120363413147794205@g.us
+GASTOS_GRUPOS=<id do grupo>@g.us
 GASTOS_AUTORIZADOS=*
-GASTOS_OBRAS=EE DR FRANCISCO PEREIRA DA ROCHA,EE OSWALDO LUIZ SANCHES TOSCHI,EE PROFA TSUYA OHNO KIMURA,EE VER EGILDO PASCHOALUCCI,EE/ETEC AGUIA DE HAIA,Escola Ambiental - Itapevi
+GASTOS_OBRAS=<nomes das obras, separados por vírgula>
 
 # Fechamento do dia no grupo, às 18h
 GASTOS_RESUMO=on
@@ -177,8 +181,8 @@ conectados → Conectar aparelho → aponte para o QR na tela.
 Espere aparecer estas quatro linhas:
 
 ```
-✅ WhatsApp conectado no número 5511958267769
-[whatsapp] ✅ grupo "Comprovantes" encontrado (120363413147794205@g.us)
+✅ WhatsApp conectado no número <número do chip>
+[whatsapp] ✅ grupo "Comprovantes" encontrado (<id do grupo>@g.us)
 [gastos] no ar — quem pode lançar: qualquer um dos grupos cadastrados
 [atendimento] RH respondendo em http://localhost:3000
 ```
@@ -195,7 +199,7 @@ O nome `recrutamento-bot` **não é opcional** — é por ele que o auto-deploy
 encontra o processo:
 
 ```bash
-cd ~/recrutamento-bot && pm2 start npm --name recrutamento-bot --cwd /home/ubuntu/recrutamento-bot -- start && pm2 save && pm2 list
+cd ~/recrutamento-bot && pm2 start npm --name recrutamento-bot --cwd "$HOME/recrutamento-bot" -- start && pm2 save && pm2 list
 ```
 
 O `--cwd` é cinto e suspensório. O robô acha o `.env` sozinho, pelo caminho
@@ -208,7 +212,7 @@ alguém agradece por ele estar certo.
 sleep 3 && pm2 logs recrutamento-bot --lines 15 --nostream | grep -E "config|gastos|RH"
 ```
 
-Tem que aparecer `[config] N variáveis de /home/ubuntu/recrutamento-bot/.env`.
+Tem que aparecer `[config] N variáveis de /home/<usuário>/recrutamento-bot/.env`.
 Se aparecer `❌ NÃO ACHEI O .env`, o arquivo não chegou lá — volte ao passo 3.
 
 # Passo 6 — Conferir
@@ -231,7 +235,7 @@ PowerShell:
 
 ```powershell
 Get-NetTCPConnection -LocalPort 3100 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
-Remove-Item -Recurse -Force "D:\Projetos-de-Codigos\LexDocs VAdvocacia\recrutamento-bot\dados"
+Remove-Item -Recurse -Force "<pasta do robô no seu PC>\dados"
 ```
 
 ## Atualizar daqui para a frente
@@ -242,7 +246,7 @@ minutos o auto-deploy põe no ar.
 Para ver o que está acontecendo:
 
 ```powershell
-ssh -i "D:\Projetos-de-Codigos\Chaves de acesso\AWS RH\chave-rh.pem" ubuntu@3.210.64.70 "pm2 logs recrutamento-bot --lines 40 --nostream"
+ssh -i "<caminho da chave SSH>" <usuário>@<IP do servidor> "pm2 logs recrutamento-bot --lines 40 --nostream"
 ```
 
 ## Se precisar reiniciar

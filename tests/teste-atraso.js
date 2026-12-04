@@ -39,7 +39,7 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-const OBRAS = ['EE PROFA TSUYA OHNO KIMURA', 'EE/ETEC AGUIA DE HAIA']
+const OBRAS = ['EE PROFA KEIKO SATO TAKEDA', 'EE/ETEC AGUIA DE ZETA']
 const GRUPO = '123@g.us'
 const DIA = 24 * 60 * 60 * 1000
 const emBrasilia = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(ms))
@@ -171,10 +171,10 @@ function gravarZip(nome, arquivos) {
     '21/09/2026 10:00 - João Pedreiro: IMG-20260921-WA0001.jpg (arquivo anexado)',
     'antes do corte',
     '22/09/2026 14:03 - João Pedreiro: \u200eIMG-20260922-WA0002.jpg (arquivo anexado)',
-    'haia cimento 250',
+    'zeta cimento 250',
     'segunda linha da legenda',
     '22/09/2026 14:10 - Maria: IMG-20260922-WA0003.jpg (arquivo anexado)',
-    '22/09/2026 14:11 - Maria: tsuya areia 90',
+    '22/09/2026 14:11 - Maria: keiko areia 90',
     '22/09/2026 15:00 - Maria: IMG-20260922-WA0004.jpg (arquivo anexado)',
     '22/09/2026 15:05 - Maria: isto veio cinco minutos depois',
     '22/09/2026 16:00 - Maria: Nota 4521.pdf (arquivo anexado)',
@@ -195,8 +195,8 @@ function gravarZip(nome, arquivos) {
   const { comprovantes, ignorados } = comprovantesDaConversa(android, { desde: '2026-09-22' })
   ok('Android: quatro comprovantes depois do corte', comprovantes.length === 4)
   ok('Android: marca invisível antes do nome não atrapalha', comprovantes[0].arquivo === 'IMG-20260922-WA0002.jpg')
-  ok('Android: legenda na mesma mensagem, com as linhas seguintes', comprovantes[0].legenda === 'haia cimento 250\nsegunda linha da legenda')
-  ok('Android: texto do mesmo remetente logo depois vale como descrição', comprovantes[1].legenda === 'tsuya areia 90')
+  ok('Android: legenda na mesma mensagem, com as linhas seguintes', comprovantes[0].legenda === 'zeta cimento 250\nsegunda linha da legenda')
+  ok('Android: texto do mesmo remetente logo depois vale como descrição', comprovantes[1].legenda === 'keiko areia 90')
   ok('Android: depois de 2 minutos já não é descrição', comprovantes[2].legenda === '')
   ok('Android: texto de OUTRA pessoa não é descrição', comprovantes[3].legenda === '' && comprovantes[3].arquivo === 'Nota 4521.pdf')
   ok('Android: conta o que ficou de fora',
@@ -205,8 +205,8 @@ function gravarZip(nome, arquivos) {
 
   const iphone = [
     '[22/09/2026, 14:03:11] João Pedreiro: \u200e<anexado: 00000012-PHOTO-2026-09-22-14-03-11.jpg>',
-    '[22/09/2026, 14:04:00] João Pedreiro: haia cimento 250',
-    '[22/09/2026, 14:20:00] Maria: tsuya areia 90 \u200e<anexado: 00000013-PHOTO-2026-09-22-14-20-00.jpg>',
+    '[22/09/2026, 14:04:00] João Pedreiro: zeta cimento 250',
+    '[22/09/2026, 14:20:00] Maria: keiko areia 90 \u200e<anexado: 00000013-PHOTO-2026-09-22-14-20-00.jpg>',
     '[22/09/2026, 14:21:00] Maria: \u200e<anexado: 00000014-AUDIO-2026-09-22-14-21-00.opus>',
     '[22/09/2026, 14:22:00] Maria: \u200efigurinha omitida',
     '[22/09/26, 14:23:00] Maria: \u200e<anexado: 00000015-Nota fiscal.pdf>',
@@ -215,8 +215,8 @@ function gravarZip(nome, arquivos) {
   ok('iPhone: três comprovantes', ip.comprovantes.length === 3)
   ok('iPhone: nome do arquivo de dentro do <anexado: …>', ip.comprovantes[0].arquivo === '00000012-PHOTO-2026-09-22-14-03-11.jpg')
   ok('iPhone: segundos na hora', ip.comprovantes[0].quando === Date.parse('2026-09-22T14:03:11-03:00'))
-  ok('iPhone: texto logo depois vale como descrição', ip.comprovantes[0].legenda === 'haia cimento 250')
-  ok('iPhone: legenda na mesma mensagem', ip.comprovantes[1].legenda === 'tsuya areia 90')
+  ok('iPhone: texto logo depois vale como descrição', ip.comprovantes[0].legenda === 'zeta cimento 250')
+  ok('iPhone: legenda na mesma mensagem', ip.comprovantes[1].legenda === 'keiko areia 90')
   ok('iPhone: ano com dois dígitos', ip.comprovantes[2].dia === '2026-09-22' && ip.comprovantes[2].arquivo === '00000015-Nota fiscal.pdf')
   ok('iPhone: áudio e figurinha omitida ficam de fora', ip.ignorados.audio === 1 && ip.ignorados.midiaOmitida === 1)
 
@@ -298,19 +298,19 @@ const CORTE = diasAtras(31)
   ]
 
   const linhas = [
-    `${br(diasAtras(40))} 10:00 - João: IMG-0.jpg (arquivo anexado)`, 'haia antigo 10',
-    `${br(D1)} 09:00 - João: IMG-1.jpg (arquivo anexado)`, 'haia cimento 250',
-    `${br(D1)} 09:05 - João: IMG-2.jpg (arquivo anexado)`, 'haia prego 60',
-    `${br(D1)} 09:10 - Maria: IMG-3.jpg (arquivo anexado)`, 'haia nota 80',
-    `${br(D1)} 09:15 - Maria: IMG-4.jpg (arquivo anexado)`, 'haia areia 320',
+    `${br(diasAtras(40))} 10:00 - João: IMG-0.jpg (arquivo anexado)`, 'zeta antigo 10',
+    `${br(D1)} 09:00 - João: IMG-1.jpg (arquivo anexado)`, 'zeta cimento 250',
+    `${br(D1)} 09:05 - João: IMG-2.jpg (arquivo anexado)`, 'zeta prego 60',
+    `${br(D1)} 09:10 - Maria: IMG-3.jpg (arquivo anexado)`, 'zeta nota 80',
+    `${br(D1)} 09:15 - Maria: IMG-4.jpg (arquivo anexado)`, 'zeta areia 320',
     `${br(D1)} 09:20 - Maria: IMG-5.jpg (arquivo anexado)`, 'cimento 50',
-    `${br(D1)} 09:25 - Maria: IMG-6.jpg (arquivo anexado)`, 'haia brita',
-    `${br(D1)} 09:30 - Maria: IMG-7.jpg (arquivo anexado)`, 'haia tinta 777',
-    `${br(D1)} 09:35 - Maria: IMG-8.jpg (arquivo anexado)`, 'haia repetida 33',
-    `${br(D1)} 09:36 - Maria: IMG-9.jpg (arquivo anexado)`, 'haia repetida 33',
-    `${br(D1)} 09:40 - Maria: IMG-10.jpg (arquivo anexado)`, 'haia falsa 12',
-    `${br(D2)} 12:00 - João: IMG-11.jpg (arquivo anexado)`, 'haia almoço 45',
-    `${br(D2)} 12:30 - Ana: IMG-12.jpg (arquivo anexado)`, 'haia almoço 45',
+    `${br(D1)} 09:25 - Maria: IMG-6.jpg (arquivo anexado)`, 'zeta brita',
+    `${br(D1)} 09:30 - Maria: IMG-7.jpg (arquivo anexado)`, 'zeta tinta 777',
+    `${br(D1)} 09:35 - Maria: IMG-8.jpg (arquivo anexado)`, 'zeta repetida 33',
+    `${br(D1)} 09:36 - Maria: IMG-9.jpg (arquivo anexado)`, 'zeta repetida 33',
+    `${br(D1)} 09:40 - Maria: IMG-10.jpg (arquivo anexado)`, 'zeta falsa 12',
+    `${br(D2)} 12:00 - João: IMG-11.jpg (arquivo anexado)`, 'zeta almoço 45',
+    `${br(D2)} 12:30 - Ana: IMG-12.jpg (arquivo anexado)`, 'zeta almoço 45',
     `${br(D2)} 13:00 - Ana: IMG-13.jpg (arquivo anexado)`, 'sumiu do zip 10',
     `${br(D2)} 13:05 - Ana: PTT-1.opus (arquivo anexado)`,
     `${br(D2)} 13:06 - Ana: <Mídia oculta>`,
@@ -365,7 +365,7 @@ const CORTE = diasAtras(31)
   ok('perguntaria: mesmo valor em outra obra', de('IMG-7.jpg')[DESTINO] === 'perguntaria' && /dúvida de repetido/.test(de('IMG-7.jpg')[DETALHE]))
   ok('dois iguais no MESMO zip: o segundo é provável repetido do primeiro',
     de('IMG-11.jpg')[DESTINO] === 'lançaria' && de('IMG-12.jpg')[DESTINO] === 'provável repetido')
-  ok('remetente e legenda vão no relatório', de('IMG-12.jpg')[2] === 'Ana' && de('IMG-12.jpg')[4] === 'haia almoço 45')
+  ok('remetente e legenda vão no relatório', de('IMG-12.jpg')[2] === 'Ana' && de('IMG-12.jpg')[4] === 'zeta almoço 45')
 
   ok('resumo: totais', /10 comprovante\(s\) avaliados/.test(s.resumo) && /3 seriam lançados \(R\$ 328,00\)/.test(s.resumo)
     && /2 já estão lançados/.test(s.resumo) && /2 parecem repetidos/.test(s.resumo) && /3 seriam perguntados/.test(s.resumo))
@@ -395,9 +395,9 @@ let zipOn
   // Formato do iPhone. Sete comprovantes sem obra: só cinco perguntas cabem.
   const linhas = [
     `[${br(D3)}, 09:00:00] João: \u200e<anexado: 00000001-PHOTO.jpg>`,
-    `[${br(D3)}, 09:00:30] João: haia cimento 250`,
-    `[${br(D3)}, 09:05:00] João: haia areia 90 pago por Ana \u200e<anexado: 00000002-PHOTO.jpg>`,
-    `[${br(D3)}, 09:10:00] João: haia prego 60 \u200e<anexado: 00000003-PHOTO.jpg>`,
+    `[${br(D3)}, 09:00:30] João: zeta cimento 250`,
+    `[${br(D3)}, 09:05:00] João: zeta areia 90 pago por Ana \u200e<anexado: 00000002-PHOTO.jpg>`,
+    `[${br(D3)}, 09:10:00] João: zeta prego 60 \u200e<anexado: 00000003-PHOTO.jpg>`,
     ...[1, 2, 3, 4, 5, 6, 7].map(i => `[${br(D3)}, 10:0${i}:00] Maria: cimento 5${i} \u200e<anexado: 0000001${i}-PHOTO.jpg>`),
     `[${br(D3)}, 11:00:00] Maria: \u200efigurinha omitida`,
   ]
@@ -478,7 +478,7 @@ let zipOn
 
   const primeiras = perguntas().slice(0, 5)
   // Fora de ordem, citando: quem responde não é quem "mandou" o comprovante.
-  for (const p of [primeiras[2], primeiras[0], primeiras[4], primeiras[1]]) await responder('haia', p.id)
+  for (const p of [primeiras[2], primeiras[0], primeiras[4], primeiras[1]]) await responder('zeta', p.id)
   await espera(30)
   ok('respondidas citando, quatro são lançadas', lancs().length === 6)
   ok('também como pagas pela empresa', lancs().slice(2).every(c => campoDe(c.corpo, 'empresaPagou') === 'true'))
@@ -486,13 +486,13 @@ let zipOn
   ok('enquanto o lote não fecha, o seguinte não sai', perguntas().length === 5)
 
   // A última do lote, sem citar: só há uma no ar, e a pessoa não tem nada próprio.
-  await responder('haia')
+  await responder('zeta')
   await ate(() => perguntas().length === 7)
   ok('a quinta, respondida sem citar, também é lançada', lancs().length === 7)
   ok('lote resolvido: saem as duas que estavam na fila', perguntas().length === 7)
 
   const ultimas = perguntas().slice(5)
-  await responder('tsuya', ultimas[0].id)
+  await responder('keiko', ultimas[0].id)
   await responder('cancelar', ultimas[1].id)
   await atraso._aguardar()
 
@@ -531,7 +531,7 @@ let zipOn
   // A pessoa manda um comprovante dela, sem obra — e responde sem citar.
   await tratar({ ...dono, arquivo: foto(), nomeArquivo: 'c.jpg', tipo: 'image/jpeg', texto: 'parafuso 12', idMensagem: 'dia-a-dia-1', enviarResposta })
   await espera(20)
-  await tratar({ ...dono, texto: 'tsuya', idMensagem: 'dia-a-dia-2', respondendoA: null, enviarResposta })
+  await tratar({ ...dono, texto: 'keiko', idMensagem: 'dia-a-dia-2', respondendoA: null, enviarResposta })
   await espera(20)
   // No dia a dia existe a pergunta "quem pagou?" — a do atraso é que não tem.
   ok('o comprovante do dia a dia continua perguntando quem pagou', ditos.some(x => /quem pagou/i.test(x)))
@@ -541,7 +541,7 @@ let zipOn
   ok('resposta sem citação vai para o comprovante DA PESSOA, não para o do atraso',
     novo.length === 1 && campoDe(novo[0].corpo, 'valor') === '12' && campoDe(novo[0].corpo, 'empresaPagou') === null)
   // E citando a pergunta do atraso, vai para ele.
-  await tratar({ ...dono, texto: 'haia', idMensagem: 'dia-a-dia-3', respondendoA: perguntas().at(-1).id, enviarResposta })
+  await tratar({ ...dono, texto: 'zeta', idMensagem: 'dia-a-dia-3', respondendoA: perguntas().at(-1).id, enviarResposta })
   await atraso._aguardar()
   ok('citando a pergunta do atraso, a resposta vai para ele',
     lancs().length === antes + 2 && campoDe(lancs().at(-1).corpo, 'valor') === '71' && campoDe(lancs().at(-1).corpo, 'empresaPagou') === 'true')
@@ -552,7 +552,7 @@ let zipOn
 // Aqui não: lançaria em dobro tudo que foi digitado à mão.
 {
   const zip = gravarZip('parada.zip', [
-    { nome: '_chat.txt', dados: Buffer.from(`[${br(D3)}, 16:00:00] Maria: haia vidro 444 \u200e<anexado: 00000201-PHOTO.jpg>`) },
+    { nome: '_chat.txt', dados: Buffer.from(`[${br(D3)}, 16:00:00] Maria: zeta vidro 444 \u200e<anexado: 00000201-PHOTO.jpg>`) },
     { nome: '00000201-PHOTO.jpg', dados: foto() },
   ])
   const nLancs = lancs().length
@@ -616,7 +616,7 @@ let zipOn
   atraso._reiniciar()
   _limparCacheObras()
   const corpoZip = montarZip([
-    { nome: '_chat.txt', dados: Buffer.from(`[${br(D3)}, 15:00:00] Maria: haia telha 83 \u200e<anexado: 00000099-PHOTO.jpg>`) },
+    { nome: '_chat.txt', dados: Buffer.from(`[${br(D3)}, 15:00:00] Maria: zeta telha 83 \u200e<anexado: 00000099-PHOTO.jpg>`) },
     { nome: '00000099-PHOTO.jpg', dados: foto() },
   ])
 

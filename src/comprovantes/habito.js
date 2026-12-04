@@ -5,7 +5,7 @@
  *
  * O robô já aprende o APELIDO que a pessoa dá a uma obra. Faltava aprender o
  * que ela nem escreve: o posto da esquina é sempre da obra de Bastos, a loja
- * de material é sempre da Águia de Haia. Quem manda o comprovante do posto
+ * de material é sempre da Águia de Zeta. Quem manda o comprovante do posto
  * sem dizer a obra recebia a lista inteira para escolher, toda vez.
  *
  * Agora, quando FALTA a obra e o fornecedor tem história, a pergunta vira

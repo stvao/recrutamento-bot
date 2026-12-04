@@ -46,7 +46,7 @@ function servidor(responder) {
 }
 
 const arquivo = Buffer.from('conteudo-do-comprovante')
-const extras = { obra: 'Bastos Tsuya', valor: 2500, categoria: 'MATERIAL', data: '2026-09-01' }
+const extras = { obra: 'Bastos Keiko', valor: 2500, categoria: 'MATERIAL', data: '2026-09-01' }
 
 // ── 1. Servidor que aceita tudo ───────────────────────────────────────────
 {

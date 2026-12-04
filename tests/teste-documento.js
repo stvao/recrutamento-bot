@@ -24,15 +24,15 @@ function ok(nome, condicao) {
 }
 
 // ── CPF ────────────────────────────────────────────────────────────────
-ok('CPF válido com máscara', cpfValido('529.982.247-25'))
-ok('CPF válido só números', cpfValido('52998224725'))
-ok('dígito errado não vale', !cpfValido('52998224724'))
+ok('CPF válido com máscara', cpfValido('111.444.777-35'))
+ok('CPF válido só números', cpfValido('11144477735'))
+ok('dígito errado não vale', !cpfValido('11144477734'))
 ok('todos iguais não vale', !cpfValido('11111111111'))
 ok('curto não vale', !cpfValido('1234'))
 
 // ── O que o modelo leu é conferido ─────────────────────────────────────
 {
-  const r = conferirLeitura({ tipo: 'rg', nome: 'Fulano de Tal', cpf: '529.982.247-24', rg: '12.345.678-9', resumo: '', confianca: 'alta' })
+  const r = conferirLeitura({ tipo: 'rg', nome: 'Fulano de Tal', cpf: '111.444.777-34', rg: '12.345.678-9', resumo: '', confianca: 'alta' })
   ok('CPF lido errado vira null', r.cpf === null)
   ok('RG lido fica', r.rg === '12.345.678-9')
   ok('resumo vazio vira null', r.resumo === null)
@@ -49,9 +49,9 @@ ok('curto não vale', !cpfValido('1234'))
   ok('  e não entra no que falta (não trava a ficha)', !pede.falta.some(x => /CPF/.test(x)))
   ok('sem o nome ainda, não pede CPF', oQueJaSabe({ vaga: 'Pedreiro' }).opcional.length === 0)
 
-  const deu = oQueJaSabe({ ...base, cpf: '52998224725' })
+  const deu = oQueJaSabe({ ...base, cpf: '11144477735' })
   ok('CPF informado: sabido', deu.sabido.includes('CPF: já informado'))
-  ok('  e o número NÃO vai para o modelo', !deu.texto.includes('52998224725'))
+  ok('  e o número NÃO vai para o modelo', !deu.texto.includes('11144477735'))
   ok('  e não pede de novo', deu.opcional.length === 0)
 
   const naoQuis = oQueJaSabe({ ...base, recusouDocumentos: true })
@@ -60,14 +60,14 @@ ok('curto não vale', !cpfValido('1234'))
 
 // ── Vai para o RH ──────────────────────────────────────────────────────
 {
-  const corpo = _corpoDaCandidatura({ nomeCompleto: 'João Silva', cpf: '52998224725', rg: '12.345.678-9' })
-  ok('a ficha leva o CPF', corpo.cpf === '52998224725')
+  const corpo = _corpoDaCandidatura({ nomeCompleto: 'João Silva', cpf: '11144477735', rg: '12.345.678-9' })
+  ok('a ficha leva o CPF', corpo.cpf === '11144477735')
   ok('a ficha leva o RG', corpo.rg === '12.345.678-9')
 }
 
 // ── A observação não guarda o número ───────────────────────────────────
-ok('CPF some da observação', semDocumento('meu cpf é 529.982.247-25') === 'meu cpf é [cpf]')
-ok('CPF sem máscara também', semDocumento('52998224725') === '[cpf]')
+ok('CPF some da observação', semDocumento('meu cpf é 111.444.777-35') === 'meu cpf é [cpf]')
+ok('CPF sem máscara também', semDocumento('11144477735') === '[cpf]')
 ok('RG some da observação', semDocumento('rg 12.345.678-9') === 'rg [rg]')
 ok('texto comum fica igual', semDocumento('sou pedreiro há 8 anos, salário 3500') === 'sou pedreiro há 8 anos, salário 3500')
 

@@ -72,8 +72,8 @@ ok('triagem ou funcionário: não', !decide(parado(25, { modo: 'triagem' })).lem
 
 // ── Chave PIX ──────────────────────────────────────────────────────────
 ok('PIX e-mail', chavePixNoTexto('meu pix é Joao.Silva@gmail.com') === 'joao.silva@gmail.com')
-ok('PIX CPF válido', chavePixNoTexto('pix 529.982.247-25') === '52998224725')
-ok('PIX celular', chavePixNoTexto('é o número (11) 95826-7769') === '+5511958267769')
+ok('PIX CPF válido', chavePixNoTexto('pix 111.444.777-35') === '11144477735')
+ok('PIX celular', chavePixNoTexto('é o número (11) 98765-4320') === '+5511987654320')
 ok('PIX aleatória', chavePixNoTexto('123e4567-e89b-12d3-a456-426614174000') === '123e4567-e89b-12d3-a456-426614174000')
 ok('frase sem chave: nada', chavePixNoTexto('já mandei os documentos') === null)
 ok('número solto que não fecha formato: nada', chavePixNoTexto('3500') === null)

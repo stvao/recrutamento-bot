@@ -379,10 +379,10 @@ function aplicarResposta(p, texto) {
     MAIS DE UMA obra da lista: "1 e 2", "1, 2 e 3", "as duas", "ambos",
     "todas" — é rateio entre elas.
 
-    Caso real: "1 e 2, ratear quem pagou foi o Estevão", respondendo a
-    "É qual delas? 1) Tsuya 2) Haia", virou um gasto de R$ 2,00 com a
+    Caso real: "1 e 2, ratear quem pagou foi o Simão", respondendo a
+    "É qual delas? 1) Keiko 2) Zeta", virou um gasto de R$ 2,00 com a
     descrição "00, 1 e, ratear". O que vier depois ("quem pagou foi o
-    Estevão") segue como resposta comum.
+    Simão") segue como resposta comum.
   */
   if (p.opcoes?.length > 1) {
     const varias = lerVariasDaLista(texto, p.opcoes)
@@ -427,9 +427,9 @@ function aplicarResposta(p, texto) {
       */
       //
       // NÃO aprende quando a pergunta era entre as obras de uma CIDADE ("É
-      // qual delas? 1) Tsuya 2) Haia"): a cidade já disse quase tudo, e o
+      // qual delas? 1) Keiko 2) Zeta"): a cidade já disse quase tudo, e o
       // resto da legenda é a pessoa e a compra. Foi assim que o robô anotou
-      // que "Thiago Encarregado Bastos" era a Haia.
+      // que "Thiago Encarregado Bastos" era a Zeta.
       if (!p.dados?.obra && !p.dados?.candidatos?.length) {
         /*
           O que sobrou depois de tirar valor, tipo e obra e a DESCRICAO — e e
@@ -538,7 +538,7 @@ export function respostaDeTeste() {
 
   linhas.push('')
   linhas.push('Manda o comprovante com uma linha assim:')
-  linhas.push('_haia, tijolos e areia, material, 2500,00_')
+  linhas.push('_peruibe, tijolos e areia, material, 2500,00_')
   linhas.push('Se faltar alguma coisa, eu pergunto — e você responde citando a mensagem.')
   return linhas.join('\n')
 }
@@ -585,7 +585,7 @@ export function lerVariasDaLista(texto, opcoes) {
   return null
 }
 
-/** "todos são de praia grande", "os dois: haia", "ambos caixa empresa" — a mesma resposta para todos. */
+/** "todos são de praia grande", "os dois: zeta", "ambos caixa empresa" — a mesma resposta para todos. */
 const PARA_TODOS = /^\s*(todos|todas|os dois|as duas|ambos|ambas|os tr[eê]s|as tr[eê]s)\b(\s+(s[aã]o|eles|elas|é|e|foram|da|do|de|na|no|pra|para|pela|pelo))*[\s,.;:–-]*(\S.*)$/i
 
 /**

@@ -26,7 +26,7 @@ const RESPOSTA = {
     { nome: 'Ricardo', telefone: '5513999990002', texto: 'Olá, Ricardo. Ficou pendente…' },
     { nome: 'Sem número', telefone: null, texto: 'não vai' },
   ],
-  gestores: [{ nome: 'Estevão', telefone: '5562981990765', texto: 'Atrasados há mais de 3 dias: …' }],
+  gestores: [{ nome: 'Simão', telefone: '5562999990003', texto: 'Atrasados há mais de 3 dias: …' }],
   semTelefone: [],
 }
 
@@ -38,7 +38,7 @@ test('sem configuração, desligada', () => {
 
 test('ensaio sem número para onde mandar não roda', () => {
   assert.equal(deveRodar({ agora: QUINTA_9H, env: { COBRAR_CONFERENCIA: 'ensaio' } }).rodar, false)
-  assert.equal(destinoDoEnsaio({ CONFERENCIA_ENSAIO_PARA: '62981990765' }), '5562981990765')
+  assert.equal(destinoDoEnsaio({ CONFERENCIA_ENSAIO_PARA: '62999990003' }), '5562999990003')
 })
 
 test('só de manhã até as 18h, nunca no domingo, uma vez por dia', () => {
@@ -65,20 +65,20 @@ test('semanal: só no dia combinado', () => {
 })
 
 test('ensaio: tudo para o dono, uma mensagem por pessoa, como ela receberia', () => {
-  const envios = montarEnvios(RESPOSTA, { modo: 'ensaio', ensaioPara: '5562981990765', cabecalho: true })
+  const envios = montarEnvios(RESPOSTA, { modo: 'ensaio', ensaioPara: '5562999990003', cabecalho: true })
   assert.equal(envios.length, 5) // abertura + Maria + Ricardo + quem não tem número + gestor
-  assert.ok(envios.every(e => e.telefone === '5562981990765' && e.cobrado === false))
+  assert.ok(envios.every(e => e.telefone === '5562999990003' && e.cobrado === false))
   assert.match(envios[0].texto, /Nada foi enviado para a equipe/)
   assert.match(envios[1].texto, /Iria para \*Maria Eduarda\* \(final 0001\)/)
   assert.ok(envios[1].texto.includes(CABECALHO + 'Olá, Maria. Ficou pendente…'))
-  assert.match(envios[4].texto, /Estevão\* \(administrador\)/)
+  assert.match(envios[4].texto, /Simão\* \(administrador\)/)
   assert.ok(envios.every(e => !e.texto.includes('5514999990001'))) // número inteiro não aparece
   assert.equal(new Set(envios.map(e => e.chave)).size, envios.length) // cada uma marcada à parte
 })
 
 test('ensaio sem nada a cobrar: silêncio', () => {
   assert.equal(textoDoEnsaio({ mensagens: [], gestores: [] }), null)
-  assert.deepEqual(montarEnvios({ mensagens: [], gestores: [] }, { modo: 'ensaio', ensaioPara: '5562981990765' }), [])
+  assert.deepEqual(montarEnvios({ mensagens: [], gestores: [] }, { modo: 'ensaio', ensaioPara: '5562999990003' }), [])
 })
 
 test('ensaio grande é cortado e diz onde ver o resto', () => {
@@ -90,7 +90,7 @@ test('ensaio grande é cortado e diz onde ver o resto', () => {
 
 test('ligada: cada um recebe a sua, sem número não vai, texto não é reescrito', () => {
   const envios = montarEnvios(RESPOSTA, { modo: 'on' })
-  assert.deepEqual(envios.map(e => e.telefone), ['5514999990001', '5513999990002', '5562981990765'])
+  assert.deepEqual(envios.map(e => e.telefone), ['5514999990001', '5513999990002', '5562999990003'])
   assert.equal(envios[0].texto, 'Olá, Maria. Ficou pendente…' + RODAPE)
   assert.deepEqual(envios.map(e => e.cobrado), [true, true, false])
 })
@@ -130,7 +130,7 @@ test('falha no meio: quem recebeu não recebe de novo; quem faltou recebe na pr�
   cair = false
   const r2 = await rodar(args)
   assert.equal(r2.concluido, true)
-  assert.deepEqual(enviados, ['5514999990001', '5562981990765', '5513999990002'])
+  assert.deepEqual(enviados, ['5514999990001', '5562999990003', '5513999990002'])
 })
 
 test('feriado (o sistema diz que hoje não é expediente): não manda nada e encerra o dia', async () => {
@@ -149,7 +149,7 @@ test('sábado não roda', () => {
 
 test('ensaio não marca ninguém como cobrado', async () => {
   const m = memoria()
-  const env = { COBRAR_CONFERENCIA: 'ensaio', CONFERENCIA_ENSAIO_PARA: '5562981990765' }
+  const env = { COBRAR_CONFERENCIA: 'ensaio', CONFERENCIA_ENSAIO_PARA: '5562999990003' }
   await rodar({ agora: QUINTA_9H, env, enviar: async () => ({ ok: true }), esperar: async () => {}, buscar: async () => RESPOSTA, ler: m.ler, gravar: m.gravar })
   assert.deepEqual(m.ver().cobrados, {})
 })

@@ -1,7 +1,7 @@
 /**
  * A linha que você escreve junto do comprovante.
  *
- *   bastos tsuya, tijolos e areia, material, 2500,00
+ *   bastos keiko, tijolos e areia, material, 2500,00
  *   └─ obra ──┘  └─ descrição ─┘  └tipo┘   └valor┘
  *
  * Por que ler ISTO em vez de confiar na foto: quem digitou sabe. O modelo de
@@ -19,17 +19,17 @@
  *
  * E a vírgula também é opcional. Na prática ninguém escreve tão arrumado:
  *
- *   Bastos Tsuya bomba para concreto locação 1.400,00
- *   bombeamento de concreto bastos tsuya
+ *   Bastos Keiko bomba para concreto locação 1.400,00
+ *   bombeamento de concreto bastos keiko
  *
  * Nos dois a obra é a mesma — no começo de um, no fim do outro. Não há como
  * separar isso de um texto corrido sem SABER quais obras existem, e é por
  * isso que a lista de obras entra aqui. Com ela, procura-se cada nome
  * conhecido em qualquer posição da frase; o que sobra é a descrição.
  *
- * E ninguém escreve o nome cadastrado. A obra chamada "EE PROFA TSUYA OHNO
- * KIMURA" é "bastos tsuya" no WhatsApp, e "EE/ETEC AGUIA DE HAIA" é "bastos
- * haia". Por isso vale também o APELIDO: uma palavra que só exista naquela
+ * E ninguém escreve o nome cadastrado. A obra chamada "EE PROFA KEIKO SATO
+ * TAKEDA" é "bastos keiko" no WhatsApp, e "EE/ETEC AGUIA DE ZETA" é "bastos
+ * zeta". Por isso vale também o APELIDO: uma palavra que só exista naquela
  * obra a identifica sozinha. Ver apelidosDe().
  */
 import { norm, melhorMatch, distancia } from '../texto.js'
@@ -330,15 +330,15 @@ export function acharTipo(pedaco) {
  * Procura um dos nomes conhecidos dentro de um texto corrido.
  *
  * Compara JANELAS DE PALAVRAS, e não o texto todo: "bomba para concreto
- * bastos tsuya" precisa casar "bastos tsuya" mesmo cercado de outras
- * palavras. A janela mais longa ganha, para "Bastos Tsuya" vencer "Bastos"
+ * bastos keiko" precisa casar "bastos keiko" mesmo cercado de outras
+ * palavras. A janela mais longa ganha, para "Bastos Keiko" vencer "Bastos"
  * quando as duas obras existem.
  *
  * Devolve o que achou e as palavras que sobraram — quem chama precisa das
  * duas coisas, senão o nome da obra apareceria de novo na descrição.
  *
  * Tolera erro de escrita no nome INTEIRO, e não só em palavra solta:
- * "bastos haya", "bastos aia" e "Bastos Haia" caem todos na mesma obra.
+ * "bastos zeya", "bastos eta" e "Bastos Zeta" caem todos na mesma obra.
  * Quem digita está na obra, no celular, com pressa.
  */
 /**
@@ -366,7 +366,7 @@ export function acharNaFrase(texto, conhecidos, { tolerante = true } = {}) {
 
   // Guarda o MELHOR casamento, em vez de aceitar o primeiro.
   //
-  // Aceitando o primeiro, "Bastos" ganharia de "Bastos Haia" só por ser
+  // Aceitando o primeiro, "Bastos" ganharia de "Bastos Zeta" só por ser
   // testado antes — e o custo iria para a obra errada, que é o pior erro
   // que este arquivo pode cometer. Ordena-se por: erro menor primeiro, e
   // empatado, janela mais longa.
@@ -411,7 +411,7 @@ export function acharNaFrase(texto, conhecidos, { tolerante = true } = {}) {
  * Esta diferença pode ser erro de escrita, ou já é outra palavra?
  *
  * A distância de edição sozinha confundia palavras que só se parecem: "guia"
- * (do FGTS) a uma letra de "aguia" (a escola Águia de Haia), "brita" a uma
+ * (do FGTS) a uma letra de "aguia" (a escola Águia de Zeta), "brita" a uma
  * letra de "brito". Duas regras simples separam o erro de digitação da
  * palavra diferente:
  *
@@ -434,7 +434,7 @@ function ehPalavraDeCompra(p) {
 /**
  * Quantas letras podem estar erradas, pelo tamanho do nome.
  *
- * Proporcional de propósito: uma letra trocada em "Bastos Haia" (11 letras)
+ * Proporcional de propósito: uma letra trocada em "Bastos Zeta" (11 letras)
  * é erro de digitação; a mesma letra em "SP" seria outra coisa. Nome curto
  * exige acerto, nome longo perdoa.
  *
@@ -471,12 +471,12 @@ const GENERICAS = new Set([
 /**
  * O apelido de cada obra: a palavra que só existe nela.
  *
- * Nasceu de um caso real. Os nomes cadastrados são "EE PROFA TSUYA OHNO
- * KIMURA" e "EE/ETEC AGUIA DE HAIA", mas ninguém escreve isso no WhatsApp —
- * escreve "bastos tsuya" e "bastos haia". Comparar o nome inteiro por
+ * Nasceu de um caso real. Os nomes cadastrados são "EE PROFA KEIKO SATO
+ * TAKEDA" e "EE/ETEC AGUIA DE ZETA", mas ninguém escreve isso no WhatsApp —
+ * escreve "bastos keiko" e "bastos zeta". Comparar o nome inteiro por
  * semelhança nunca casaria: a diferença é grande demais.
  *
- * Só que "tsuya" aparece em UMA obra, e "haia" também. Uma palavra que
+ * Só que "keiko" aparece em UMA obra, e "zeta" também. Uma palavra que
  * existe em um único nome identifica aquele nome sozinha, e é isso que se
  * usa. Palavra repetida entre obras não vale nada e fica de fora — é o que
  * impede "EE" de casar com cinco obras ao mesmo tempo.
@@ -502,14 +502,14 @@ export function ehVocabularioConhecido(palavra) {
  * Nomes e sobrenomes de gente, comuns o bastante para aparecerem numa
  * legenda como nome de PESSOA.
  *
- * Escola tem nome de gente ("EE Oswaldo Luiz Sanches Toschi", "EE Dr
- * Francisco Pereira da Rocha"), e essas palavras viravam apelido da obra. Só
+ * Escola tem nome de gente ("EE Roberto Luiz Mendes Moschi", "EE Dr
+ * Antonio Pereira da Costa"), e essas palavras viravam apelido da obra. Só
  * que a legenda "Vale Luiz" fala do funcionário Luiz — e o robô lançava o
- * vale na escola Oswaldo LUIZ, sem perguntar nada. "Pereira" (sobrenome)
+ * vale na escola Roberto LUIZ, sem perguntar nada. "Pereira" (sobrenome)
  * ainda brigava com "Pereiras" (a cidade de outra obra).
  *
  * Essas palavras saem dos apelidos. A obra continua achável pelo resto do
- * nome ("toschi", "tsuya") e pela cidade; e, se a pessoa escrever só o nome
+ * nome ("moschi", "keiko") e pela cidade; e, se a pessoa escrever só o nome
  * de gente, o robô PERGUNTA — perguntar custa uma mensagem, lançar na obra
  * errada custa o fechamento do mês.
  */
@@ -534,7 +534,7 @@ const NOMES_DE_PESSOA = new Set([
  * O sistema manda o campo `municipio` quando tem; senão, a cidade é tirada
  * do fim do endereço ("…, Bastos - SP", "… Praia Grande/SP"). O endereço
  * inteiro entrava na busca antes, com a rua junto — e "brita" achava a rua
- * "Benedito Brito" da obra de Praia Grande. Rua não é como ninguém chama
+ * "Exemplo Brito" da obra de Praia Grande. Rua não é como ninguém chama
  * obra nenhuma.
  *
  * Sem dar para achar a cidade, devolve o endereço inteiro: melhor do que
@@ -628,7 +628,7 @@ export function nomesDe(obras) {
  *
  * O nome inteiro é tentado primeiro porque é mais específico. Só depois vem
  * o apelido — e nele a tolerância a erro de escrita continua valendo, porque
- * quem digita "tsuia" quis dizer "tsuya".
+ * quem digita "keico" quis dizer "keiko".
  */
 export function acharObra(texto, obras) {
   const nomes = nomesDe(obras)
@@ -664,7 +664,7 @@ export function acharObra(texto, obras) {
     ter duas obras — "bastos" é exatamente esse caso.
 
     Aí não se chuta: devolve-se os candidatos para quem chama perguntar
-    entre eles. Perguntar "é a Tsuya ou a Águia de Haia?" é uma pergunta boa;
+    entre eles. Perguntar "é a Keiko ou a Águia de Zeta?" é uma pergunta boa;
     escolher uma das duas ao acaso lançaria o custo na errada, calado.
   */
   const ambiguos = apelidos.ambiguos ?? new Map()
@@ -689,7 +689,7 @@ export function acharObra(texto, obras) {
  * TERMOS (acima) são PISTAS: "cimento", "tijolos", "bomba", "gasolina".
  * Elas dizem qual é o tipo, mas são a descrição do gasto e ficam onde estão.
  *
- * Tratar as duas iguais foi um erro real: "bastos tsuya, tijolos e areia,
+ * Tratar as duas iguais foi um erro real: "bastos keiko, tijolos e areia,
  * material" virava descrição "e areia", porque "tijolos" tinha sido
  * arrancado como se fosse a classificação.
  */
@@ -869,7 +869,7 @@ export function interpretar(texto, obras = [], pagadores = []) {
   //
   // Isto muda o que se pode supor. Com separador vale a convenção
   // documentada — o primeiro campo é a obra —, mesmo que só sobre um campo
-  // depois de tirar o valor e o tipo ("bastos tsuya, combustivel, 300").
+  // depois de tirar o valor e o tipo ("bastos keiko, combustivel, 300").
   // Em texto corrido, supor posição produziria "Bomba Para" como obra.
   const temSeparador = /[,;\n]|\s+[-–—]\s+/.test(resto)
 
@@ -1040,7 +1040,7 @@ export function temNomeDePessoa(texto) {
 
 /**
  * O nome de PESSOA que aparece na legenda ("Vale Rogério" → "Rogério",
- * "Pgto Yuri Flor" → "Yuri Flor"). Devolve os nomes achados, do mais
+ * "Pgto Ygor Lima" → "Ygor Lima"). Devolve os nomes achados, do mais
  * completo para o mais curto, ou [] — é o que se pergunta ao RH.
  *
  * Um nome começa numa palavra que é nome de gente conhecido e segue pelas

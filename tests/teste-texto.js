@@ -84,9 +84,9 @@ for (const [msg, termos, esperado] of [
 // de quem só perguntou de uma vaga é dado pessoal sem razão operacional para
 // estar ali — os quatro últimos bastam para achar um atendimento.
 
-conf('esconde o meio do número', discreto('5511958267769'), '55119****7769')
-conf('não sobra o miolo do número', discreto('5511958267769').includes('9582'), false)
-conf('aceita com pontuação', discreto('+55 (11) 95826-7769'), '55119****7769')
+conf('esconde o meio do número', discreto('5511987654320'), '55119****4320')
+conf('não sobra o miolo do número', discreto('5511987654320').includes('8765'), false)
+conf('aceita com pontuação', discreto('+55 (11) 98765-4320'), '55119****4320')
 conf('vazio não quebra', discreto(''), '')
 conf('nulo não quebra', discreto(null), '')
 conf('número curto não vaza', discreto('1234'), '***')

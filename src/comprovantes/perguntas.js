@@ -255,8 +255,8 @@ export function perguntar(pendente, falta, obras) {
   /*
     A lista é NUMERADA, e cada obra vem com a cidade.
 
-    Antes saía "(EE PROFA TSUYA OHNO KIMURA · EE OSWALDO LUIZ SANCHES
-    TOSCHI · …)" numa linha só: ninguém sabia que dava para responder "2", e
+    Antes saía "(EE PROFA KEIKO SATO TAKEDA · EE ROBERTO LUIZ MENDES
+    MOSCHI · …)" numa linha só: ninguém sabia que dava para responder "2", e
     o nome oficial da escola não diz que ela é a de Praia Grande — que é como
     a equipe a chama.
   */

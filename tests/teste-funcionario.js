@@ -26,8 +26,8 @@ function ok(desc, cond) {
 const JOSE = {
   primeiroNome: 'José',
   funcao: 'Pedreiro',
-  obra: 'EE/ETEC AGUIA DE HAIA',
-  obraEndereco: 'Av Aguia de Haia 500, São Paulo - SP',
+  obra: 'EE/ETEC AGUIA DE ZETA',
+  obraEndereco: 'Av Aguia de Zeta 500, São Paulo - SP',
 }
 
 // ── 1. O que NUNCA pode sair ──────────────────────────────────────────────
@@ -121,7 +121,7 @@ for (const pessoal of ['vale transporte tem?', 'e o meu vale?', 'quantos dias de
   ok('sem chamar ninguém', horario.escalarHumano === false)
 
   const onde = await atender({ ficha: JOSE, texto: 'onde fica a obra?' })
-  ok('responde o endereço da obra', onde.resposta.includes('Aguia de Haia 500'))
+  ok('responde o endereço da obra', onde.resposta.includes('Aguia de Zeta 500'))
 
   const epi = await atender({ ficha: JOSE, texto: 'minha botina furou, como peço outra?' })
   ok('explica como pedir EPI', /encarregado/i.test(epi.resposta))

@@ -111,7 +111,7 @@ function historiaDoGrupo(dias) {
   const h = []
   for (let d = dias; d >= 0; d--) {
     const t = HOJE - d * DIA - 3 * 60 * 60 * 1000
-    h.push(msg(GRUPO, t, foto(`haia cimento ${100 + d}`)))
+    h.push(msg(GRUPO, t, foto(`zeta cimento ${100 + d}`)))
     h.push(msg(GRUPO, t + 60000, texto(`bom dia ${d}`), { nome: 'Maria' }))
   }
   return h
@@ -176,7 +176,7 @@ function novoLeitor(pasta, conta, { baixar, nome = 'comprovantes obras', grupoId
   const lido = comprovantesDaConversa(conversa, { desde: DESDE })
   ok('o zip tem o texto da conversa e os arquivos', Boolean(txt) && zip.entradas.length === 1 + CORTE_DIAS + 1)
   ok('o leitor da exportação acha os mesmos comprovantes', lido.comprovantes.length === CORTE_DIAS + 1)
-  ok('com a legenda junto da mídia', lido.comprovantes.every(c => /^haia cimento \d+$/.test(c.legenda)))
+  ok('com a legenda junto da mídia', lido.comprovantes.every(c => /^zeta cimento \d+$/.test(c.legenda)))
   ok('e o remetente', lido.comprovantes.every(c => c.remetente === 'João Pedreiro'))
   ok('o que é de antes do corte fica de fora, contado', lido.ignorados.antesDoCorte > 0)
   const porNome = new Map(zip.entradas.map(e => [e.base, e]))
@@ -192,9 +192,9 @@ function novoLeitor(pasta, conta, { baixar, nome = 'comprovantes obras', grupoId
   const t0 = HOJE - 5 * DIA
   const historico = [
     msg(GRUPO, t0, foto('')),                                                  // sem legenda…
-    msg(GRUPO, t0 + 30000, texto('tsuya areia 90')),                           // …e a descrição logo depois
-    msg(GRUPO, t0 + 10 * 60000, pdf('haia nota 4521')),
-    msg(GRUPO, t0 + 20 * 60000, { ephemeralMessage: { message: foto('haia tinta 77') } }),
+    msg(GRUPO, t0 + 30000, texto('keiko areia 90')),                           // …e a descrição logo depois
+    msg(GRUPO, t0 + 10 * 60000, pdf('zeta nota 4521')),
+    msg(GRUPO, t0 + 20 * 60000, { ephemeralMessage: { message: foto('zeta tinta 77') } }),
     msg(GRUPO, t0 + 30 * 60000, { stickerMessage: {} }),
     msg(GRUPO, t0 + 31 * 60000, { audioMessage: {} }),
     msg(GRUPO, t0 + 32 * 60000, { videoMessage: { caption: 'vídeo da obra' } }),
@@ -209,15 +209,15 @@ function novoLeitor(pasta, conta, { baixar, nome = 'comprovantes obras', grupoId
   const { leitor } = novoLeitor(pasta, conta)
   setTimeout(() => conta.sincronizar(), 5)
   // Uma mensagem nova chega no grupo enquanto a leitura roda.
-  setTimeout(() => conta.ev.emit('messages.upsert', { type: 'notify', messages: [msg(GRUPO, HOJE - 1000, foto('haia prego 12')), msg(PESSOAL, HOJE, texto(SEGREDO))] }), 15)
+  setTimeout(() => conta.ev.emit('messages.upsert', { type: 'notify', messages: [msg(GRUPO, HOJE - 1000, foto('zeta prego 12')), msg(PESSOAL, HOJE, texto(SEGREDO))] }), 15)
   const resumo = await leitor.rodar()
 
   const zip = abrirZip(resumo.zip)
   const conversa = zip.ler(zip.entradas.find(e => /\.txt$/.test(e.base)), 1e7).toString('utf8')
   const lido = comprovantesDaConversa(conversa, { desde: DESDE })
   ok('foto, PDF com legenda, mensagem temporária e a que chegou durante a leitura', lido.comprovantes.length === 4)
-  ok('texto do mesmo remetente logo depois da foto vira a descrição dela', lido.comprovantes[0].legenda === 'tsuya areia 90')
-  ok('PDF é PDF, com a legenda', /^DOC-.*\.pdf$/.test(lido.comprovantes[1].arquivo) && lido.comprovantes[1].legenda === 'haia nota 4521')
+  ok('texto do mesmo remetente logo depois da foto vira a descrição dela', lido.comprovantes[0].legenda === 'keiko areia 90')
+  ok('PDF é PDF, com a legenda', /^DOC-.*\.pdf$/.test(lido.comprovantes[1].arquivo) && lido.comprovantes[1].legenda === 'zeta nota 4521')
   ok('o nome original do documento não é usado', !conversa.includes('fora.pdf') && !zip.entradas.some(e => e.nome.includes('..')))
   ok('figurinha, áudio, vídeo e planilha entram só para a contagem', lido.ignorados.figurinha === 1 && lido.ignorados.audio === 1 && lido.ignorados.video === 1 && lido.ignorados.outro === 1)
   ok('reação e aviso do sistema não são conversa', !conversa.includes('👍') && leitor.mensagens.size === 12)
@@ -232,12 +232,12 @@ function novoLeitor(pasta, conta, { baixar, nome = 'comprovantes obras', grupoId
 {
   const quando = Date.parse('2026-09-22T14:03:20-03:00')
   const linhas = montarConversa([
-    { id: 'A1', quando, remetente: 'João', especie: 'comprovante', arquivo: 'IMG-20260922-abc.jpg', texto: 'haia cimento 250\nsegunda linha' },
+    { id: 'A1', quando, remetente: 'João', especie: 'comprovante', arquivo: 'IMG-20260922-abc.jpg', texto: 'zeta cimento 250\nsegunda linha' },
     { id: 'A2', quando: quando + 60000, remetente: 'João', especie: 'texto', texto: 'obrigado' },
     { id: 'A3', quando: quando + 120000, remetente: 'Maria', especie: 'comprovante', arquivo: null, texto: 'não baixou' },
   ])
   ok('linha no formato do Android, na hora de Brasília',
-    linhas === '22/09/2026 14:03 - João: IMG-20260922-abc.jpg (arquivo anexado)\nhaia cimento 250\nsegunda linha\n22/09/2026 14:04 - João: obrigado\n22/09/2026 14:05 - Maria: <Mídia oculta>\n')
+    linhas === '22/09/2026 14:03 - João: IMG-20260922-abc.jpg (arquivo anexado)\nzeta cimento 250\nsegunda linha\n22/09/2026 14:04 - João: obrigado\n22/09/2026 14:05 - Maria: <Mídia oculta>\n')
 }
 
 // ══ 4. Mídia que não baixa vira relatório ═════════════════════════════════
@@ -245,10 +245,10 @@ function novoLeitor(pasta, conta, { baixar, nome = 'comprovantes obras', grupoId
   const pasta = mkdtempSync(join(tmpdir(), 'teste-leitor-4-'))
   const t0 = HOJE - 3 * DIA
   const historico = [
-    msg(GRUPO, t0, foto('haia some 10'), { id: 'SOME0001' }),             // nunca baixa (o celular não tem mais)
-    msg(GRUPO, t0 + 60000, foto('haia teima 20'), { id: 'TEIMA001' }),    // falha uma vez, depois vem
-    msg(GRUPO, t0 + 120000, foto('haia texto 30'), { id: 'TEXTO001' }),   // "foto" que não é imagem
-    msg(GRUPO, t0 + 180000, foto('haia boa 40'), { id: 'BOA00001' }),
+    msg(GRUPO, t0, foto('zeta some 10'), { id: 'SOME0001' }),             // nunca baixa (o celular não tem mais)
+    msg(GRUPO, t0 + 60000, foto('zeta teima 20'), { id: 'TEIMA001' }),    // falha uma vez, depois vem
+    msg(GRUPO, t0 + 120000, foto('zeta texto 30'), { id: 'TEXTO001' }),   // "foto" que não é imagem
+    msg(GRUPO, t0 + 180000, foto('zeta boa 40'), { id: 'BOA00001' }),
     msg(GRUPO, HOJE - (CORTE_DIAS + 2) * DIA, texto('antes do corte')),
   ]
   const conta = contaDeMentira({ historico, grupos: GRUPOS, recentes: 50 })
@@ -269,7 +269,7 @@ function novoLeitor(pasta, conta, { baixar, nome = 'comprovantes obras', grupoId
   ok('tenta de novo o que falhou por rede (3 vezes no máximo)', tentativas.TEIMA001 === 2 && tentativas.SOME0001 === 3)
   ok('mas não insiste no que não é imagem', tentativas.TEXTO001 === 1)
   const csv = readFileSync(resumo.falhas, 'utf8')
-  ok('o relatório de falhas tem data, remetente e legenda', /"João Pedreiro";"haia some 10";"mídia expirada"/.test(csv) && /"haia texto 30";"não é imagem nem PDF"/.test(csv))
+  ok('o relatório de falhas tem data, remetente e legenda', /"João Pedreiro";"zeta some 10";"mídia expirada"/.test(csv) && /"zeta texto 30";"não é imagem nem PDF"/.test(csv))
   ok('e só as que falharam', csv.trim().split('\r\n').length === 3)
   ok('o resumo manda achar à mão', /2 mídias que NÃO baixaram — lista em falhas\.csv/.test(resumo.texto))
 
@@ -378,7 +378,7 @@ function novoLeitor(pasta, conta, { baixar, nome = 'comprovantes obras', grupoId
   const pasta = mkdtempSync(join(tmpdir(), 'teste-leitor-7-'))
   const t0 = HOJE - 4 * DIA
   const conta = contaDeMentira({ historico: [
-    msg(GRUPO, t0, foto('haia cimento 250')),
+    msg(GRUPO, t0, foto('zeta cimento 250')),
     msg(GRUPO, t0 + 60000, foto('compra sem obra 80')),
     msg(GRUPO, HOJE - (CORTE_DIAS + 2) * DIA, texto('antes do corte')),
   ], grupos: GRUPOS, recentes: 50 })
@@ -391,7 +391,7 @@ function novoLeitor(pasta, conta, { baixar, nome = 'comprovantes obras', grupoId
   const obras = createServer((req, res) => {
     pedidosAoObras.push(`${req.method} ${req.url.split('?')[0]}`)
     res.writeHead(200, { 'Content-Type': 'application/json' })
-    res.end(JSON.stringify(req.url.includes('/lancados') ? { lancados: [] } : { obras: ['EE/ETEC AGUIA DE HAIA'] }))
+    res.end(JSON.stringify(req.url.includes('/lancados') ? { lancados: [] } : { obras: ['EE/ETEC AGUIA DE ZETA'] }))
   })
   await new Promise(r => obras.listen(0, '127.0.0.1', r))
 

@@ -63,12 +63,12 @@ ok('autorizado em grupo não cadastrado é ignorado', emOutroGrupo === null)
 // É por esta linha que a pessoa confere sem abrir a foto, então ela sai na
 // ordem em que se lê um lançamento: obra, o que foi, tipo, quanto.
 const digitado = {
-  obra: 'Bastos Tsuya', descricao: 'tijolos e areia', tipo: 'MATERIAL',
+  obra: 'Bastos Keiko', descricao: 'tijolos e areia', tipo: 'MATERIAL',
   valor: 2500, valorDigitado: true, estabelecimento: 'Deposito Silva',
   formaPagamento: 'Pix', documento: '12345', dataComprovante: '2026-08-28',
 }
 const texto = montarTexto(digitado, null)
-ok('resumo traz a obra', texto.includes('Bastos Tsuya'))
+ok('resumo traz a obra', texto.includes('Bastos Keiko'))
 ok('resumo traz a descrição', texto.includes('tijolos e areia'))
 ok('resumo traz o tipo legível', texto.includes('material'))
 ok('resumo traz o valor em reais', texto.includes('R$ 2.500,00'))

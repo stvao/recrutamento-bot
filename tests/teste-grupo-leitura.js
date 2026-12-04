@@ -38,8 +38,8 @@ function ok(desc, cond) {
   if (!cond) falhas++
 }
 
-const OBRAS = ['EE PROFA TSUYA OHNO KIMURA', 'EE/ETEC AGUIA DE HAIA']
-const HAIA = OBRAS[1]
+const OBRAS = ['EE PROFA KEIKO SATO TAKEDA', 'EE/ETEC AGUIA DE ZETA']
+const ZETA = OBRAS[1]
 const chamadas = []
 const srv = createServer((req, res) => {
   let corpo = ''
@@ -51,7 +51,7 @@ const srv = createServer((req, res) => {
     if (req.url.endsWith('/comprovantes/obras')) return json(200, { obras: OBRAS, pagadores: ['Ana', 'Beto'] })
     if (/\/lancados\/[^/?]+/.test(req.url) && req.method === 'PATCH') {
       const pedido = JSON.parse(corpo)
-      return json(200, { ok: true, id: 'g1', obra: HAIA, valor: pedido.valor, status: 'PENDENTE' })
+      return json(200, { ok: true, id: 'g1', obra: ZETA, valor: pedido.valor, status: 'PENDENTE' })
     }
     if (req.url.includes('/comprovantes/lancados')) return json(200, { lancados: [] })
     if (req.url.endsWith('/comprovantes/lancar')) {
@@ -128,15 +128,15 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 // ── 1. Comprovante completo: lê, lança, e confirma NO DESTINO ─────────────
 {
   zerar()
-  const r = await noGrupoDeLeitura('5511977771111', 'João Pedreiro', { comFoto: true, texto: 'haia cimento 250' })
+  const r = await noGrupoDeLeitura('5511977771111', 'João Pedreiro', { comFoto: true, texto: 'zeta cimento 250' })
   ok('no grupo de leitura o robô não devolve nada', r === null)
-  ok('o comprovante é lançado', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === HAIA && campoDe(lancs()[0].corpo, 'valor') === '250')
+  ok('o comprovante é lançado', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ZETA && campoDe(lancs()[0].corpo, 'valor') === '250')
   ok('como pago pela empresa', campoDe(lancs()[0].corpo, 'empresaPagou') === 'true')
   ok('com o telefone de quem mandou', campoDe(lancs()[0].corpo, 'enviadoPor') === '5511977771111')
   ok('com a data em que foi mandado', campoDe(lancs()[0].corpo, 'data') === '2026-11-24')
   ok('a confirmação sai no grupo de conversa', envios.length === 1 && envios[0].para === CONVERSA && /aguardando sua aprovação/.test(envios[0].texto))
   ok('dizendo de que grupo veio, quando e de quem',
-    envios[0].texto.startsWith('📎 Do grupo "Comprovantes Pgto obras" — 24/11 às 14:03, de João Pedreiro\n"haia cimento 250"\n'))
+    envios[0].texto.startsWith('📎 Do grupo "Comprovantes Pgto obras" — 24/11 às 14:03, de João Pedreiro\n"zeta cimento 250"\n'))
   ok('ninguém é perguntado "quem pagou?"', !envios.some(e => /quem pagou/i.test(e.texto)))
   ok('o grupo de leitura não vira "o grupo dos comprovantes" do robô', memoria.grupoLembrado() !== LEITURA)
 }
@@ -150,8 +150,8 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
     && envios[0].texto.includes('Do grupo "Comprovantes Pgto obras"') && /De qual \*obra\*/.test(envios[0].texto))
 
   // Quem responde não é quem mandou: é o dono, no grupo de conversa, citando.
-  const ditos = await noDestino(DONO, 'haia', envios[0].id)
-  ok('respondido citando, no destino, lança', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === HAIA)
+  const ditos = await noDestino(DONO, 'zeta', envios[0].id)
+  ok('respondido citando, no destino, lança', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ZETA)
   ok('e a confirmação volta para quem respondeu', ditos.some(t => /aguardando sua aprovação/.test(t)))
   ok('ainda como pago pela empresa, e com o telefone de quem MANDOU a foto',
     campoDe(lancs()[0].corpo, 'empresaPagou') === 'true' && campoDe(lancs()[0].corpo, 'enviadoPor') === '5511977771111')
@@ -160,7 +160,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   // Sem citar: só uma pergunta no ar, e quem responde não tem nada próprio esperando.
   zerar()
   await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'cimento 80' })
-  await noDestino('5511966662222', 'tsuya')
+  await noDestino('5511966662222', 'keiko')
   ok('resposta sem citação, com uma só pergunta no ar, também lança', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === OBRAS[0])
 }
 
@@ -169,11 +169,11 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   zerar()
   await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true })
   ok('foto sem legenda: espera, sem perguntar nada ainda', envios.length === 0 && lancs().length === 0)
-  await noGrupoDeLeitura('5511966662222', 'Maria', { texto: 'tsuya areia 90' })      // OUTRA pessoa
+  await noGrupoDeLeitura('5511966662222', 'Maria', { texto: 'keiko areia 90' })      // OUTRA pessoa
   ok('texto de outra pessoa não é a descrição', lancs().length === 0)
-  await noGrupoDeLeitura('5511977771111', 'João', { texto: 'haia areia 90' })        // a mesma
-  ok('texto de quem mandou a foto, logo depois, é a descrição', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === HAIA)
-  ok('e aparece no cabeçalho da confirmação', envios.at(-1).texto.includes('"haia areia 90"'))
+  await noGrupoDeLeitura('5511977771111', 'João', { texto: 'zeta areia 90' })        // a mesma
+  ok('texto de quem mandou a foto, logo depois, é a descrição', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ZETA)
+  ok('e aparece no cabeçalho da confirmação', envios.at(-1).texto.includes('"zeta areia 90"'))
 }
 {
   zerar()
@@ -194,7 +194,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 // ── 5. Corrigir citando a confirmação, no destino ─────────────────────────
 {
   zerar()
-  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'haia cimento 250' })
+  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'zeta cimento 250' })
   const confirmacao = envios[0]
   // Um colega do grupo de conversa que não mandou a foto nem está na lista por número.
   const ditos = await noDestino('5511966662222', 'valor 300', confirmacao.id)
@@ -211,7 +211,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   zerar()
   process.env.GASTOS_LEITURA_CONFIRMA = 'off'
-  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'haia cimento 250' })
+  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'zeta cimento 250' })
   ok('confirmação desligada: lança calado', lancs().length === 1 && envios.length === 0)
   await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'cimento 80' })
   ok('mas a pergunta continua saindo', envios.length === 1 && /De qual \*obra\*/.test(envios[0].texto))
@@ -219,12 +219,12 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   zerar()
   process.env.GASTOS_LEITURA_PAGADOR = 'perguntar'
-  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'haia cimento 250' })
+  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'zeta cimento 250' })
   ok('com GASTOS_LEITURA_PAGADOR=perguntar, pergunta quem pagou (no destino)', lancs().length === 0 && envios.length === 1 && /quem pagou/i.test(envios[0].texto))
 }
 {
   zerar()
-  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'haia cimento 250 pago por Ana' })
+  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'zeta cimento 250 pago por Ana' })
   ok('"pago por Ana" na legenda ganha de "a empresa pagou"', campoDe(lancs()[0]?.corpo ?? '', 'pagoPor') === 'Ana' && campoDe(lancs()[0].corpo, 'empresaPagou') === null)
 }
 
@@ -235,11 +235,11 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'cimento 80' })
   ok('a pergunta vai para o privado do dono', envios.length === 1 && envios[0].para === DONO && /De qual \*obra\*/.test(envios[0].texto))
 
-  const noPrivado = { chat: DONO, de: DONO, ehGrupo: false, texto: 'haia' }
+  const noPrivado = { chat: DONO, de: DONO, ehGrupo: false, texto: 'zeta' }
   ok('texto no privado passa a ser assunto de comprovante enquanto há pergunta ali', esperaRespostaDe(noPrivado))
   ok('mas só para quem está na lista por número', !esperaRespostaDe({ ...noPrivado, de: '5511977771111' }))
-  await noDestino(DONO, 'haia', null, { chat: DONO, ehGrupo: false })
-  ok('e a resposta no privado lança', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === HAIA)
+  await noDestino(DONO, 'zeta', null, { chat: DONO, ehGrupo: false })
+  ok('e a resposta no privado lança', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ZETA)
   ok('respondido, o privado do dono CONTINUA sendo dos comprovantes (não cai no recrutamento)', esperaRespostaDe(noPrivado))
   const solto = await noDestino(DONO, 'bom dia', null, { chat: DONO, ehGrupo: false })
   ok('e texto solto ali recebe uma orientação, não silêncio', solto.length === 1 && /Não tenho comprovante esperando/.test(solto[0]) && lancs().length === 1)
@@ -252,8 +252,8 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   const semNono = '551188880000'
   await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'cimento 80' })
   ok('sem o nono dígito, ainda é reconhecido como o dono', esperaRespostaDe({ chat: semNono, de: semNono, ehGrupo: false }))
-  await noDestino(semNono, 'haia', null, { chat: semNono, ehGrupo: false })
-  ok('e a resposta lança', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === HAIA)
+  await noDestino(semNono, 'zeta', null, { chat: semNono, ehGrupo: false })
+  ok('e a resposta lança', lancs().length === 1 && campoDe(lancs()[0].corpo, 'obra') === ZETA)
 }
 {
   // Destino é o privado do dono: no privado de OUTRA pessoa da lista, nada muda.
@@ -268,7 +268,7 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   // O dono cita o "✅ Lançado" que recebeu no privado, sem pergunta nenhuma no ar.
   zerar()
   process.env.GASTOS_LEITURA_DESTINO = DONO
-  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'haia cimento 250' })
+  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'zeta cimento 250' })
   const confirmacao = envios[0]
   ok('lançou direto, sem pergunta', lancs().length === 1 && confirmacao?.para === DONO)
   ok('sem pergunta no ar, o privado do dono ainda é dos comprovantes', esperaRespostaDe({ chat: DONO, de: DONO, ehGrupo: false, texto: 'valor 300' }))
@@ -283,10 +283,10 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
 {
   zerar()
   delete process.env.GASTOS_LEITURA_DESTINO
-  const r = await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'haia cimento 250' })
+  const r = await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'zeta cimento 250' })
   ok('sem destino configurado (e sem grupo conhecido): não lança nem fala', r === null && lancs().length === 0 && envios.length === 0)
   process.env.GASTOS_LEITURA_DESTINO = LEITURA
-  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'haia cimento 250' })
+  await noGrupoDeLeitura('5511977771111', 'João', { comFoto: true, texto: 'zeta cimento 250' })
   ok('destino apontando para o próprio grupo de leitura é recusado', lancs().length === 0 && envios.length === 0)
 }
 

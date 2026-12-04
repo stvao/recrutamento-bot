@@ -234,7 +234,7 @@ export async function processar(pendente, { ensaio = false } = {}) {
   /*
     Tudo que a pessoa escreveu, na legenda e nas respostas, lido JUNTO.
 
-    Junto e não separado: quem manda a foto com "haia" e depois responde
+    Junto e não separado: quem manda a foto com "zeta" e depois responde
     "1400" tem um lançamento só na cabeça, e interpretar as duas frases
     isoladamente perderia a metade de cada uma.
   */
@@ -344,7 +344,7 @@ export async function processar(pendente, { ensaio = false } = {}) {
     Tudo que se escreve é lido junto para achar obra, valor e quem pagou. Mas
     a descrição montada desse jeito juntava as respostas às perguntas: "Pode
     manda para o sistema, Ratear entre todas, menos", "corrigindo, não é é
-    para ratear e e pagamento feito por estevão". É essa linha que quem
+    para ratear e e pagamento feito por simão". É essa linha que quem
     aprova lê.
 
     Então: a descrição da legenda; sem legenda, o que a IA leu (quem
@@ -393,7 +393,7 @@ export async function processar(pendente, { ensaio = false } = {}) {
     A IA lendo a FRASE, quando as regras não dão conta (ver ia-frase.js).
 
     Só quando vale a pena: faltou obra ou valor, ou a pessoa está
-    corrigindo ("não é haia, é tsuya"). Corrigindo, o que a IA entendeu
+    corrigindo ("não é zeta, é keiko"). Corrigindo, o que a IA entendeu
     vale mais que as regras — elas não entendem negação. Sem correção, a IA
     só preenche o que faltou. O resultado fica guardado: a mesma frase não é
     perguntada de novo.
@@ -441,7 +441,7 @@ export async function processar(pendente, { ensaio = false } = {}) {
   /*
     O hábito serve quando falta a obra — ou quando a pessoa escreveu a
     cidade e a cidade tem duas obras, e o hábito aponta uma delas ("Material
-    Bastos", e esse fornecedor é sempre da Tsuya).
+    Bastos", e esse fornecedor é sempre da Keiko).
   */
   const habitoServe = !dados.obra && habito?.obra
     && (!dados.candidatos?.length || dados.candidatos.includes(habito.obra))
@@ -452,7 +452,7 @@ export async function processar(pendente, { ensaio = false } = {}) {
     Tantas vezes, e quase sempre na mesma obra, que perguntar de novo só
     atrapalha (decisão do dono, 24/11/2026). A confirmação diz que a obra
     veio do hábito e quantas vezes — quem ler e discordar corrige citando
-    ("obra haia"), e a correção corrige o hábito junto. Nunca depois de a
+    ("obra zeta"), e a correção corrige o hábito junto. Nunca depois de a
     pessoa já ter recusado a sugestão neste comprovante.
   */
   if (habitoServe && habito.forte && habitoAutomatico() && !pendente.habitoPerguntado) {
