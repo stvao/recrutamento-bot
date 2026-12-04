@@ -464,6 +464,19 @@ const campoDe = (corpo, n) => new RegExp(`name="${n}"\r?\n\r?\n([^\r]*)`).exec(c
   ok('rejeitado no sistema solta o que a memória segurava',
     mesmoArquivo({ arquivoHash: 'h1', idMensagem: 'm2' }, { locais: [local], doSistema: [{ arquivoHash: 'h1', status: 'REJEITADO' }] }) === null)
 
+  // O Obras NÃO devolve o rejeitado em /lancados (comprovantes.service.ts,
+  // listarLancados: status not REJEITADO). Então o caso de verdade é este: o
+  // robô lembra, e o sistema simplesmente não mostra. Antes a memória barrava
+  // ("mesmo arquivo, não lancei de novo") por 30 dias o comprovante que foi
+  // recusado e mandado de novo para ser consertado.
+  const antigo = { ...local, quando: Date.now() - 60 * 60 * 1000 }
+  ok('lançado há 1 h, e o sistema (respondendo) não mostra: foi rejeitado — não barra',
+    mesmoArquivo({ arquivoHash: 'h1', idMensagem: 'm2' }, { locais: [antigo], doSistema: [] }) === null)
+  ok('lançado agora há pouco: a lista do sistema pode ainda não ter — a memória barra',
+    mesmoArquivo({ arquivoHash: 'h1', idMensagem: 'm2' }, { locais: [local], doSistema: [] })?.fonte === 'robo')
+  ok('sistema fora do ar: só há a memória, e ela barra',
+    mesmoArquivo({ arquivoHash: 'h1', idMensagem: 'm2' }, { locais: [antigo], doSistema: null })?.fonte === 'robo')
+
   ok('obra e valor iguais, documentos diferentes: nada',
     parecido({ obra: 'obra a', valor: 100, documento: '555111' }, { locais: [local] }) === null)
   ok('obra e valor iguais, sem documento: parecido',

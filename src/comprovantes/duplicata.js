@@ -89,14 +89,29 @@ function candidatos({ locais, doSistema }, idMensagem) {
 }
 
 /**
+ * Por quanto tempo a memória do robô barra sozinha o mesmo arquivo, com o
+ * sistema respondendo. Cobre a lista de lançados guardada por 2 minutos
+ * (obras-client.js) e o lançamento que acabou de sair e ainda não aparece
+ * nela.
+ */
+const MEMORIA_BARRA_SOZINHA_MS = 10 * 60 * 1000
+
+/**
  * É o mesmo ARQUIVO de um gasto já lançado? Devolve o lançamento, ou null.
  *
  * A memória do robô não sabe o que foi rejeitado depois — só o sistema sabe.
  * Então, quando o sistema mostra aquele arquivo e TODOS os registros dele
  * estão rejeitados, a memória não segura: a pessoa está mandando de novo
  * justamente porque foi recusado, e barrar seria impedir o conserto.
+ *
+ * E o Obras de hoje nem mostra o rejeitado: `/lancados` deixa de fora o
+ * REJEITADO. Com a lista em mãos, o que o robô lembra de ter lançado há mais
+ * de alguns minutos e o sistema NÃO mostra foi recusado (ou saiu do custo) —
+ * e a memória não barra. Se ainda estiver valendo lá e só faltou na lista
+ * (lista cortada, data antiga), o próprio Obras reconhece o arquivo no
+ * /lancar e devolve "já lançado" (`reenvio`): nada entra duas vezes.
  */
-export function mesmoArquivo({ arquivoHash, idMensagem }, { locais, doSistema } = {}) {
+export function mesmoArquivo({ arquivoHash, idMensagem }, { locais, doSistema } = {}, agora = Date.now()) {
   if (!arquivoHash) return null
 
   const noSistema = (doSistema ?? []).filter(l => l?.arquivoHash === arquivoHash)
@@ -107,7 +122,9 @@ export function mesmoArquivo({ arquivoHash, idMensagem }, { locais, doSistema } 
   if (soRejeitados) return null
 
   const local = (locais ?? []).find(l => l?.arquivoHash === arquivoHash && l.idMensagem !== idMensagem)
-  return local ? { ...local, fonte: 'robo' } : null
+  if (!local) return null
+  if (Array.isArray(doSistema) && local.quando && agora - local.quando > MEMORIA_BARRA_SOZINHA_MS) return null
+  return { ...local, fonte: 'robo' }
 }
 
 /**
