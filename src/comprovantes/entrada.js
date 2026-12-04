@@ -280,7 +280,14 @@ async function atender(msg) {
         // caixa o comprovante que esperava a resposta da pessoa.
         if (!atual || !atual.esperandoLegendaAte || atual.perguntadoEm) return
         atual.esperandoLegendaAte = 0
-        processarUmaVez(atual).then(t => entregar(atual, t))
+        // Ninguém espera esta promessa: sem o catch, uma exceção aqui era
+        // rejeição solta, e o Node derruba o PROCESSO inteiro — o WhatsApp,
+        // as conversas em curso e os outros comprovantes junto. A ficha fica
+        // no disco, e a ronda tenta de novo.
+        processarUmaVez(atual).then(t => entregar(atual, t)).catch((e) => {
+          console.error(`[gastos] comprovante ${atual.id} falhou ao ser tratado (${e.message}) — fica para a ronda`)
+          entregar(atual, null)
+        })
       }, ESPERA_LEGENDA_MS)
       t.unref?.()
       timersLegenda.set(p.id, t)

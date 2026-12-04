@@ -53,82 +53,92 @@ async function ronda() {
     pouco, espera a próxima tentativa sem repetir o aviso.
   */
   for (const p of pendentes.todos()) {
-    if (p.perguntadoEm || emAndamento.has(p.id) || timersLegenda.has(p.id)) continue
-    if (p.esperandoLegendaAte && p.esperandoLegendaAte > agora) continue
-    if (p.caixaRecusouEm && agora - p.caixaRecusouEm < 30 * 60 * 1000) continue
-    p.esperandoLegendaAte = 0
-    const jaRecusadoAntes = !!p.caixaRecusouEm
-    const texto = await processarUmaVez(p)
-    if (texto && !(jaRecusadoAntes && p.caixaRecusouEm)) {
-      const id = await avisar(p, texto)
-      // A confirmação saiu daqui: guarda o id dela, para poder ser citada
-      // numa correção.
-      if (id && p.desfecho === 'lancado') memoria.anotarConfirmacao(p.idMensagem, id)
+    // Um comprovante que falha não pode parar a ronda dos outros.
+    try {
+      if (p.perguntadoEm || emAndamento.has(p.id) || timersLegenda.has(p.id)) continue
+      if (p.esperandoLegendaAte && p.esperandoLegendaAte > agora) continue
+      if (p.caixaRecusouEm && agora - p.caixaRecusouEm < 30 * 60 * 1000) continue
+      p.esperandoLegendaAte = 0
+      const jaRecusadoAntes = !!p.caixaRecusouEm
+      const texto = await processarUmaVez(p)
+      if (texto && !(jaRecusadoAntes && p.caixaRecusouEm)) {
+        const id = await avisar(p, texto)
+        // A confirmação saiu daqui: guarda o id dela, para poder ser citada
+        // numa correção.
+        if (id && p.desfecho === 'lancado') memoria.anotarConfirmacao(p.idMensagem, id)
+      }
+    } catch (e) {
+      console.error(`[gastos] ronda: o órfão ${p.id} falhou (${e.message}) — sigo com os outros`)
     }
   }
 
   for (const p of pendentes.todos()) {
-    if (!p.perguntadoEm) continue
-    const parado = agora - p.perguntadoEm
+    // Um comprovante que falha não pode parar a ronda dos outros.
+    try {
+      if (!p.perguntadoEm) continue
+      const parado = agora - p.perguntadoEm
 
-    // Já está na caixa, como "a pagar": ficou esperando só para o caso de
-    // alguém dizer que foi pago. Não há o que lembrar nem o que mandar de
-    // novo — passado o prazo, sai da espera em silêncio.
-    if (p.naCaixaAPagar) {
-      if (parado > DESISTIR_APOS_MS) pendentes.remover(p.id)
-      continue
-    }
+      // Já está na caixa, como "a pagar": ficou esperando só para o caso de
+      // alguém dizer que foi pago. Não há o que lembrar nem o que mandar de
+      // novo — passado o prazo, sai da espera em silêncio.
+      if (p.naCaixaAPagar) {
+        if (parado > DESISTIR_APOS_MS) pendentes.remover(p.id)
+        continue
+      }
 
-    if (parado > DESISTIR_APOS_MS) {
-      /*
-        Esperando SÓ o nome do sócio? Então lança, sem ele.
+      if (parado > DESISTIR_APOS_MS) {
+        /*
+          Esperando SÓ o nome do sócio? Então lança, sem ele.
 
-        Obra e valor decidem SE o gasto pode entrar — sem um deles o
-        comprovante vai mesmo para a caixa, onde alguém completa à mão. Mas o
-        sócio decide só COMO o gasto fica registrado, e mandar para a caixa um
-        comprovante que está completo seria trocar um lançamento automático por
-        trabalho manual, por causa de um campo que a aprovação preenche.
+          Obra e valor decidem SE o gasto pode entrar — sem um deles o
+          comprovante vai mesmo para a caixa, onde alguém completa à mão. Mas o
+          sócio decide só COMO o gasto fica registrado, e mandar para a caixa um
+          comprovante que está completo seria trocar um lançamento automático por
+          trabalho manual, por causa de um campo que a aprovação preenche.
 
-        Sem isto, acrescentar a pergunta do sócio teria PIORADO o módulo: todo
-        comprovante sem resposta cairia na caixa, inclusive os que antes
-        entravam sozinhos.
-      */
-      if (p.esperandoPagador && p.dados?.obra && p.dados?.valor != null) {
-        p.esperandoPagador = false
-        p.pagadorPerguntado = true
-        pendentes.atualizar(p)
-        const texto = await processarUmaVez(p)
-        if (texto) {
-          const id = await avisar(p, `⏰ Ninguém disse quem pagou, então lancei sem essa informação.\n${texto}`)
-          if (id && p.desfecho === 'lancado') memoria.anotarConfirmacao(p.idMensagem, id)
+          Sem isto, acrescentar a pergunta do sócio teria PIORADO o módulo: todo
+          comprovante sem resposta cairia na caixa, inclusive os que antes
+          entravam sozinhos.
+        */
+        if (p.esperandoPagador && p.dados?.obra && p.dados?.valor != null) {
+          p.esperandoPagador = false
+          p.pagadorPerguntado = true
+          pendentes.atualizar(p)
+          const texto = await processarUmaVez(p)
+          if (texto) {
+            const id = await avisar(p, `⏰ Ninguém disse quem pagou, então lancei sem essa informação.\n${texto}`)
+            if (id && p.desfecho === 'lancado') memoria.anotarConfirmacao(p.idMensagem, id)
+          }
+          continue
         }
+
+        const { ok, texto } = await paraCaixa(p)
+        if (!ok) {
+          // Fica guardado e a próxima ronda tenta de novo — sem avisar a cada
+          // 5 minutos que o sistema de obras está fora.
+          pendentes.atualizar(p)
+          continue
+        }
+        pendentes.remover(p.id)
+        await avisar(p, `⏰ Faz ${faz(parado)} que perguntei sobre este e não tive resposta.\n${texto}`)
         continue
       }
 
-      const { ok, texto } = await paraCaixa(p)
-      if (!ok) {
-        // Fica guardado e a próxima ronda tenta de novo — sem avisar a cada
-        // 5 minutos que o sistema de obras está fora.
+      if (parado > COBRAR_APOS_MS && !p.cobradoEm) {
+        p.cobradoEm = agora
         pendentes.atualizar(p)
-        continue
+        // O lembrete diz "responde citando esta mensagem" — então o id dele
+        // tem de valer como citação. Não valia: quem citava o lembrete caía na
+        // lista "esta é de qual?".
+        const idLembrete = await avisar(p,
+          `🔔 Lembrete: este comprovante ainda está esperando desde ${faz(parado)}.\n`
+          + `${apelidoDoItem(p)}\n`
+          + `${p.ultimaPergunta ?? 'Falta a obra ou o valor.'}\n`
+          + '_(responde citando esta mensagem, ou escreve *cancelar tudo*)_')
+        if (idLembrete) { p.idLembrete = idLembrete; pendentes.atualizar(p) }
       }
-      pendentes.remover(p.id)
-      await avisar(p, `⏰ Faz ${faz(parado)} que perguntei sobre este e não tive resposta.\n${texto}`)
-      continue
-    }
-
-    if (parado > COBRAR_APOS_MS && !p.cobradoEm) {
-      p.cobradoEm = agora
-      pendentes.atualizar(p)
-      // O lembrete diz "responde citando esta mensagem" — então o id dele
-      // tem de valer como citação. Não valia: quem citava o lembrete caía na
-      // lista "esta é de qual?".
-      const idLembrete = await avisar(p,
-        `🔔 Lembrete: este comprovante ainda está esperando desde ${faz(parado)}.\n`
-        + `${apelidoDoItem(p)}\n`
-        + `${p.ultimaPergunta ?? 'Falta a obra ou o valor.'}\n`
-        + '_(responde citando esta mensagem, ou escreve *cancelar tudo*)_')
-      if (idLembrete) { p.idLembrete = idLembrete; pendentes.atualizar(p) }
+    } catch (e) {
+      console.error(`[gastos] ronda: o comprovante ${p.id} falhou (${e.message}) — sigo com os outros`)
     }
   }
 }

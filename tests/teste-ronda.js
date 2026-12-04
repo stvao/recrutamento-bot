@@ -21,6 +21,7 @@ process.env.GASTOS_AUTORIZADOS = '*'
 process.env.GASTOS_GRUPOS = '123@g.us'
 process.env.OBRAS_API_TOKEN = 'token-de-teste'
 process.env.GASTOS_IA_FRASE = 'off'
+process.env.GASTOS_ESPERA_DESCRICAO_MS = '30'
 delete process.env.GEMINI_API_KEY
 delete process.env.GASTOS_GEMINI_API_KEY
 
@@ -52,6 +53,7 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r))
 process.env.OBRAS_API_URL = `http://127.0.0.1:${srv.address().port}`
 
 const { _rodarRonda } = await import('../src/comprovantes/ronda.js')
+const { tratar } = await import('../src/comprovantes/index.js')
 const pendentes = await import('../src/comprovantes/pendentes.js')
 
 const caixa = () => chamadas.filter(c => c.url.endsWith('/receber'))
@@ -89,6 +91,49 @@ function vencido(de, ditos, extra = {}) {
   demoraDaCaixa = 0
   await _rodarRonda()
   ok('a passada seguinte não fica travada', caixa().length === 1 && ditos.some(t => /^⏰/.test(t)))
+}
+
+/*
+  Um comprovante cujo tratamento LANÇA uma exceção. O gatilho aqui é
+  artificial (data de envio inválida faz `diaDoEnvio` lançar RangeError),
+  mas o que se confere vale para qualquer exceção no caminho: ela não pode
+  derrubar o processo nem travar o resto.
+*/
+const QUEBRADO = { enviadoEm: Number.NaN }
+
+// ── 3. Um órfão que quebra não trava a ronda dos outros ─────────────────
+{
+  chamadas.length = 0
+  const ditos = []
+  vencido('5511900000703', [], { ...QUEBRADO, perguntadoEm: null, jaPerguntou: false, esperandoLegendaAte: 0 })
+  vencido('5511900000704', ditos)
+  let lancou = null
+  try { await _rodarRonda() } catch (e) { lancou = e }
+  ok('a ronda não lança por causa de um comprovante ruim', lancou === null)
+  ok('e o vencido de outra pessoa vai para a caixa assim mesmo', caixa().length === 1 && ditos.some(t => /^⏰/.test(t)))
+  for (const p of pendentes.todos()) pendentes.remover(p.id)
+}
+
+// ── 4. Foto sem legenda que quebra: não derruba o processo ──────────────
+{
+  const soltas = []
+  const anotar = (e) => soltas.push(e)
+  process.on('unhandledRejection', anotar)
+  const ditos = []
+  const r = await Promise.race([
+    tratar({
+      chat: '123@g.us', chatNome: 'Comprovantes', ehGrupo: true, de: '5511900000705',
+      arquivo: Buffer.from('foto sem legenda'), nomeArquivo: 'c.jpg', tipo: 'image/jpeg', texto: null,
+      idMensagem: 'm-sem-legenda', ...QUEBRADO,
+      enviarResposta: async (t) => { ditos.push(t); return { id: 'x' } },
+    }),
+    new Promise(ok => setTimeout(() => ok('pendurado'), 1000)),
+  ])
+  await new Promise(ok => setTimeout(ok, 20))
+  process.off('unhandledRejection', anotar)
+  ok('a exceção não vira rejeição solta (que derruba o Node)', soltas.length === 0)
+  ok('quem esperava a resposta recebe nada, em vez de ficar pendurado', r === null)
+  ok('e a ficha fica no disco para a ronda', pendentes.todos().some(p => p.idMensagem === 'm-sem-legenda'))
 }
 
 for (const p of pendentes.todos()) pendentes.remover(p.id)
