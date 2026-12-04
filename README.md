@@ -51,6 +51,7 @@ mostra quantas conversas começaram, terminaram e onde as pessoas desistem.
 | `store.js` | Estado das conversas, em arquivo. Sobrevive ao reinício. |
 | `baileys.js` | Conexão com o WhatsApp pela via não oficial (QR code). |
 | `connectors.js` | Troca de conector: `none`, `baileys`, `zapi`, `cloud`. |
+| `porta-webhook.js` | Quem passa pelo `/webhook`: só os conectores que recebem por webhook (`cloud`, `zapi`; `none` para teste), com o `WEBHOOK_SEGREDO`. Com `baileys` a rota responde 404. |
 | `rh-client.js` | Envia candidatura e alerta ao RH, e pergunta quem é funcionário. |
 | `triagem.js` | O primeiro contato de quem o sistema não conhece. Não presume nada. |
 | `funcionario.js` | Atende quem já trabalha aqui — **sem dado pessoal e sem link**. |

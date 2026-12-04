@@ -45,6 +45,7 @@ import * as limite from './limite.js'
 import { decidir as quemAtender, ehCobranca } from './quem-atender.js'
 import * as maoHumana from './mao-humana.js'
 import { discreto } from './texto.js'
+import { webhookAceito, desafioDaVerificacao } from './porta-webhook.js'
 
 const app = express()
 // A central de atendimento manda arquivo (até 16 MB, em base64 ≈ 22 MB) só
@@ -151,12 +152,11 @@ if (!RECRUTAMENTO_LIGADO) {
   })
 }
 
-// Verificação do webhook (WhatsApp Cloud API oficial)
+// Verificação do webhook (WhatsApp Cloud API oficial). Sem CLOUD_VERIFY_TOKEN
+// não passa ninguém; o desafio volta como texto puro, nunca como HTML.
 app.get('/webhook', (req, res) => {
-  const verify = process.env.CLOUD_VERIFY_TOKEN
-  if (req.query['hub.mode'] === 'subscribe' && req.query['hub.verify_token'] === verify) {
-    return res.status(200).send(req.query['hub.challenge'])
-  }
+  const desafio = desafioDaVerificacao({ verify: process.env.CLOUD_VERIFY_TOKEN, query: req.query })
+  if (desafio !== null) return res.status(200).type('text/plain').send(desafio)
   return res.sendStatus(403)
 })
 
@@ -174,7 +174,7 @@ app.get('/webhook', (req, res) => {
  */
 const WEBHOOK_SEGREDO = process.env.WEBHOOK_SEGREDO || ''
 
-if (!WEBHOOK_SEGREDO) {
+if (!WEBHOOK_SEGREDO && ['cloud', 'zapi'].includes(process.env.CONNECTOR)) {
   console.warn(
     '[webhook] SEM WEBHOOK_SEGREDO: qualquer um que descobrir a URL pode '
     + 'criar candidatura falsa. Defina antes de expor o serviço na internet.',
@@ -182,7 +182,9 @@ if (!WEBHOOK_SEGREDO) {
 }
 
 async function tratarWebhook(req, res) {
-  if (WEBHOOK_SEGREDO && req.params.segredo !== WEBHOOK_SEGREDO) {
+  // Só para os conectores que recebem por webhook (ver porta-webhook.js): com
+  // o Baileys a rota não serve para nada, e aberta aceitava mensagem forjada.
+  if (!webhookAceito({ conector: process.env.CONNECTOR, segredo: WEBHOOK_SEGREDO, recebido: req.params.segredo })) {
     return res.sendStatus(404)   // 404, e não 403: não confirma que existe
   }
   res.sendStatus(200) // responde rápido; processa em seguida
