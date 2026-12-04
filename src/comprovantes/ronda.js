@@ -134,6 +134,25 @@ async function ronda() {
 }
 
 /**
+ * Uma passada por vez.
+ *
+ * A ronda roda num setInterval, e uma passada pode demorar mais que o
+ * intervalo: o sistema de obras lento, a leitura da IA de um órfão (até
+ * ~100 s cada). Sem esta trava a passada seguinte começava por cima da que
+ * ainda corria, as duas viam o mesmo comprovante vencido — que só sai da
+ * lista DEPOIS de a caixa responder — e as duas o mandavam para a caixa e
+ * avisavam "⏰" no grupo. Quem chega com uma passada em curso simplesmente
+ * espera a próxima volta.
+ */
+let rodandoAgora = null
+
+function umaPassada() {
+  if (rodandoAgora) return rodandoAgora
+  rodandoAgora = ronda().finally(() => { rodandoAgora = null })
+  return rodandoAgora
+}
+
+/**
  * Uma passada da ronda, sem reler o disco. Só para teste.
  *
  * `iniciarRonda` relê a pasta, e a ficha que volta do disco não tem mais o
@@ -142,13 +161,13 @@ async function ronda() {
  * sozinho.
  */
 export async function _rodarRonda() {
-  return ronda()
+  return umaPassada()
 }
 
 /** Liga a ronda. Chamado uma vez, no arranque. */
 export function iniciarRonda() {
   pendentes.carregar()
-  const t = setInterval(() => { ronda().catch(e => console.error('[gastos] ronda:', e.message)) }, RONDA_MS)
+  const t = setInterval(() => { umaPassada().catch(e => console.error('[gastos] ronda:', e.message)) }, RONDA_MS)
   t.unref?.()
   return t
 }
