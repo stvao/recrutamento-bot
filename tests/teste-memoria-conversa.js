@@ -53,7 +53,7 @@ const DIA = 24 * HORA
   ok('e NÃO está entre o que falta', !r.falta.includes('o nome completo'))
   ok('registro em carteira: sabido, não falta', r.sabido.some(x => /registro em carteira na função: sim/.test(x))
     && !r.falta.some(x => /registro/.test(x)))
-  ok('experiência com o tempo', r.sabido.some(x => /tem \(5 anos\)/.test(x)))
+  ok('experiência com o tempo', r.dito.some(x => /experiência: "5 anos"/.test(x)))
   ok('a instrução é "nunca pergunte de novo"', /NUNCA pergunte de novo/.test(r.texto))
   ok('a próxima pergunta é a data de nascimento', r.falta[0] === 'data de nascimento')
 }
