@@ -8,7 +8,7 @@
  * "registrada" depois de salvar de verdade).
  */
 
-import { norm, melhorMatch, contemAlgum } from './texto.js'
+import { norm, melhorMatch, contemAlgum, distancia } from './texto.js'
 import { fraseDeRegistro } from './ficha-rh.js'
 import {
   vagasAtuais, cidadesAtuais, termosDasVagas, tetoDe, alojamentoVale,
@@ -90,8 +90,24 @@ function ehNao(msg) {
 function ehPergunta(msg) {
   return /\?/.test(msg) || temAlguma(msg, ['quanto', 'qual', 'quais', 'quando', 'como', 'onde', 'porque', 'por que', ' tem ', 'possui', 'pode', 'posso', 'sera', 'voces'])
 }
+/**
+ * Pediu para recomeçar o cadastro?
+ *
+ * Sem a tolerância geral a erro de escrita, porque aqui ela APAGAVA a ficha:
+ * "começar" fica a duas letras de "recomeçar", e "iniciar" de "reiniciar".
+ * Quem respondia "posso começar segunda" à pergunta "quando pode começar?"
+ * perdia a conversa inteira e ouvia a apresentação de novo. O erro de escrita
+ * só vale em palavra que já começa com "re", e de uma letra.
+ */
 export function ehReset(msg) {
-  return temAlguma(msg, ['recomecar', 'reiniciar', 'comecar de novo', 'comecar denovo', 'voltar ao inicio', 'cancelar tudo', 'menu inicial'])
+  const t = norm(msg)
+  if (/(^| )(comecar (de novo|denovo)|voltar (ao|pro) inicio|cancelar tudo|menu inicial|recomessar)( |$)/.test(t)) return true
+  // "quando recomeça a obra?" fala da obra; "recomeça" sozinho é o pedido.
+  const palavras = t.split(' ')
+  if (palavras.length > 2 && !/(^| )(recomecar|reiniciar)( |$)/.test(t)
+    && palavras.some(p => p === 'recomeca' || p === 'reinicia')) return false
+  return palavras.some(p => p.startsWith('re')
+    && ['recomecar', 'reiniciar'].some(alvo => distancia(p, alvo) <= 1))
 }
 /**
  * Isto parece um nome completo?

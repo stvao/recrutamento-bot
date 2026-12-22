@@ -80,7 +80,14 @@ for (const palavra of ['recomeçar', 'reiniciar', 'quero começar de novo']) {
 
 // e não zera à toa: falar de recomeço de obra não é pedir para recomeçar
 const normal = await atender({ ...cheio, modo: 'roteiro' }, 'quando recomeça a obra?')
-ok('pergunta comum não zera a conversa', Boolean(normal.estado))
+ok('pergunta comum não zera a conversa', normal.estado.vaga === 'Pedreiro')
+
+// Responder "quando pode começar?" apagava a ficha: "começar" fica a duas
+// letras de "recomeçar", e a comparação tolerava duas.
+for (const frase of ['posso começar segunda', 'quando posso começar?', 'começar imediato', 'posso iniciar amanhã']) {
+  const r = await atender({ ...cheio, modo: 'roteiro' }, frase)
+  ok(`"${frase}" NÃO apaga a ficha`, r.estado.vaga === 'Pedreiro' && r.estado.nome === 'Jose da Silva')
+}
 
 // ── 4. Conversa velha é descartada ────────────────────────────────────────
 // Nada removia sessão: o arquivo crescia para sempre e as métricas vinham
