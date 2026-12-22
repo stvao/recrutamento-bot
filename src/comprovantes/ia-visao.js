@@ -209,15 +209,14 @@ async function umaTentativa({ arquivo, tipo, descricao, modelo }) {
   }
 
   try {
-    const controle = new AbortController()
-    const prazo = setTimeout(() => controle.abort(), PRAZO_MS)
     const r = await fetch(`${enderecoDe(modelo)}?key=${CHAVE}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(corpo),
-      signal: controle.signal,
+      // Cobre também a leitura do corpo: cancelado nos cabeçalhos, uma resposta
+      // que travasse no meio deixava o comprovante "sendo lido" para sempre.
+      signal: AbortSignal.timeout(PRAZO_MS),
     })
-    clearTimeout(prazo)
 
     if (!r.ok) {
       // 503 = modelo sobrecarregado, 429 = cota do dia, 404 = modelo que não

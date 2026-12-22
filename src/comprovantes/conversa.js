@@ -9,7 +9,8 @@ import { obrasConfigurado } from './obras-client.js'
 import { ehVocabularioConhecido, temNomeDePessoa, acharObras, acharValor, pagadoresQueServem } from './lancamento.js'
 import { lerRespostaDePagador, CONFIRMA_VALOR, NEGA_VALOR, EMPRESA_NO_TEXTO } from './perguntas.js'
 import { RESPOSTA_PAGO, RESPOSTA_A_PAGAR } from './a-pagar.js'
-import { processarUmaVez, entregar, timersLegenda, obrasConhecidas } from './processar.js'
+import { processarUmaVez, entregar, timersLegenda, obrasConhecidas, emAndamento, emLancamento } from './processar.js'
+import { discreto } from '../texto.js'
 import { paraCaixa } from './saida.js'
 import { apelidoDoItem, faz } from './formato.js'
 import * as pendentes from './pendentes.js'
@@ -52,7 +53,7 @@ export async function responderTexto(de, texto, respondendoA, enviar) {
       timersLegenda.delete(recente.id)
       pendentes.atualizar(recente)
       if (enviar) recente.enviar = enviar
-      return processarUmaVez(recente).then(t => entregar(recente, t))
+      return processarEEntregar(recente)
     }
   }
 
@@ -141,7 +142,7 @@ export async function responderTexto(de, texto, respondendoA, enviar) {
     timersLegenda.delete(alvo.id)
     pendentes.atualizar(alvo)
     if (enviar) alvo.enviar = enviar
-    return processarUmaVez(alvo).then(t => entregar(alvo, t))
+    return processarEEntregar(alvo)
   }
 
   // Uma PERGUNTA que não é resposta ao que ele espera ("algum ficou sem
@@ -173,8 +174,24 @@ function escolherPeloNumero(opcoes, so) {
     `${escolhido.ultimaPergunta ?? 'o que falta nele?'}`
 }
 
+/**
+ * Processa e entrega pela promessa da FOTO, que ficou aberta.
+ *
+ * Falhando, a promessa é solta do mesmo jeito: sem isto o atendimento da foto
+ * ficava pendurado para sempre, e com ele as mensagens seguintes do lote.
+ */
+function processarEEntregar(p) {
+  return processarUmaVez(p).then(t => entregar(p, t)).catch((e) => {
+    entregar(p, null)
+    throw e
+  })
+}
+
 /** Aplica o que a pessoa respondeu ao comprovante certo. */
 function aplicarResposta(p, texto) {
+  // Respondeu depois de cancelar (a caixa tinha recusado): quer resolver.
+  if (p.cancelado && !emAndamento.has(p.id)) delete p.cancelado
+
   /*
     O documento foi para a caixa como "a pagar" e ficou esperando só uma
     coisa: alguém dizer que JÁ FOI PAGO. Aí ele é lançado como qualquer
@@ -235,7 +252,7 @@ function aplicarResposta(p, texto) {
   */
   if (p.esperandoDuplicata) {
     if (MESMO_PAGAMENTO.test(texto)) {
-      console.log(`[gastos] ${p.de} → duplicata confirmada, descartado`)
+      console.log(`[gastos] ${discreto(p.de)} → duplicata confirmada, descartado`)
       pendentes.remover(p.id)
       return Promise.resolve('👍 Beleza, não lancei — era o mesmo que já tinha entrado.')
     }
@@ -503,19 +520,57 @@ export async function descartarTudo(de) {
   const meus = pendentes.doRemetente(de)
   if (!meus.length) return '✅ Não tinha nada seu esperando.'
 
+  /*
+    Primeiro separa, tudo de uma vez e antes de esperar qualquer envio.
+
+    O que está sendo LIDO agora não pode ir para a caixa por aqui: o arquivo
+    seria apagado debaixo da leitura, e ela terminaria em erro. Fica marcado,
+    e vai para a caixa quando ela acabar. O que já está sendo LANÇADO também
+    não: ficaria nos dois lugares, na caixa e no financeiro.
+
+    Os outros ficam reservados até a vez deles: sem isso, o prazo da legenda
+    de um estourava enquanto os primeiros subiam, e ele era lançado.
+  */
+  const lancando = meus.filter(p => emLancamento.has(p.id))
+  const lendo = meus.filter(p => emAndamento.has(p.id) && !emLancamento.has(p.id))
+  const agora = meus.filter(p => !emAndamento.has(p.id))
+  for (const p of lendo) { p.cancelado = true; pendentes.atualizar(p) }
+  for (const p of agora) {
+    emAndamento.add(p.id)
+    clearTimeout(timersLegenda.get(p.id))
+    timersLegenda.delete(p.id)
+    p.esperandoLegendaAte = 0
+  }
+
   // Um por vez: a caixa aceita 30 por minuto, e 40 de uma vez faziam os
   // últimos voltarem recusados — e eram apagados mesmo assim, com a
   // resposta dizendo que todos tinham ido.
   let foram = 0
-  for (const p of meus) {
-    const { ok } = await paraCaixa(p)
-    if (ok) { pendentes.remover(p.id); foram++ }
-    else pendentes.atualizar(p)
+  for (const p of agora) {
+    try {
+      // O "a pagar" já está na caixa: só esperava um *pago*.
+      const { ok } = p.naCaixaAPagar ? { ok: true } : await paraCaixa(p)
+      if (ok) { pendentes.remover(p.id); foram++ }
+      else pendentes.atualizar(p)
+    } catch (e) {
+      console.error(`[gastos] cancelar tudo: ${p.id} falhou (${e.message})`)
+      pendentes.atualizar(p)
+    } finally {
+      emAndamento.delete(p.id)
+      entregar(p, null)
+    }
   }
-  const ficaram = meus.length - foram
-  if (!ficaram) return `📥 Mandei os ${foram} para a caixa de comprovantes.\nAbre /m/gasto no sistema para lançar cada um.`
-  return `📥 Mandei ${foram} de ${meus.length} para a caixa.\n`
-    + `⚠️ ${ficaram} não foram aceitos agora e continuam guardados comigo — escreve *cancelar tudo* de novo daqui a alguns minutos.`
+
+  const linhas = []
+  const ficaram = agora.length - foram
+  if (agora.length && !ficaram) linhas.push(`📥 Mandei os ${foram} para a caixa de comprovantes.\nAbre /m/gasto no sistema para lançar cada um.`)
+  else if (ficaram) {
+    linhas.push(`📥 Mandei ${foram} de ${agora.length} para a caixa.`)
+    linhas.push(`⚠️ ${ficaram} não foram aceitos agora e continuam guardados comigo — escreve *cancelar tudo* de novo daqui a alguns minutos.`)
+  }
+  if (lendo.length) linhas.push(`⏳ ${lendo.length} ainda estou lendo: quando terminar, vai para a caixa, sem lançar.`)
+  if (lancando.length) linhas.push(`⚠️ ${lancando.length} já estava sendo lançado. Se não era para entrar, cita o *✅ Lançado* dele e escreve *apagar*.`)
+  return linhas.join('\n')
 }
 
 /**

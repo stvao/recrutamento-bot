@@ -7,6 +7,7 @@
 import { enviarComprovante, lancarGasto } from './obras-client.js'
 import { perguntar } from './perguntas.js'
 import { moeda, dataCurta } from './formato.js'
+import { discreto } from '../texto.js'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import * as pendentes from './pendentes.js'
 import * as memoria from './memoria.js'
@@ -166,12 +167,12 @@ export async function lancar(pendente, dados) {
   if (r.ok && r.reenvio) {
     // O sistema reconheceu como o MESMO gasto já lançado: não entrou nada
     // novo. Anotar de novo somava o valor duas vezes no resumo do dia.
-    console.log(`[gastos] ${pendente.de} → reenvio, o sistema devolveu o gasto já lançado`)
+    console.log(`[gastos] ${discreto(pendente.de)} → reenvio, o sistema devolveu o gasto já lançado`)
     return { perguntando: false, texto: `ℹ️ ${r.mensagem || 'Esse comprovante já tinha sido lançado.'}`, desfecho: 'reenvio' }
   }
 
   if (r.ok) {
-    console.log(`[gastos] ${pendente.de} → LANÇADO em ${r.obra} (${moeda(dados.valor)})`)
+    console.log(`[gastos] ${discreto(pendente.de)} → LANÇADO em ${r.obra} (${moeda(dados.valor)})`)
     memoria.anotarLancamento({
       obra: r.obra, valor: dados.valor, descricao: dados.descricao,
       categoria: dados.tipo, de: pendente.de, resultado: 'lancado',
@@ -309,7 +310,7 @@ export async function mandarParaContasAPagar(pendente, situacao) {
   */
   const cx = await paraCaixa(pendente, { chave: `${pendente.idMensagem ?? pendente.id}:a-pagar` })
   if (!cx.ok) return { ok: false, texto: cx.texto }
-  console.log(`[gastos] ${pendente.de} → A PAGAR (${situacao.tipo ?? 'dito pela pessoa'}), não lançado`)
+  console.log(`[gastos] ${discreto(pendente.de)} → A PAGAR (${situacao.tipo ?? 'dito pela pessoa'}), não lançado`)
   return { ok: true, texto: avisoDeAPagar(situacao) }
 }
 
@@ -359,7 +360,7 @@ async function textoDaCaixa(pendente, chave = null) {
     },
   })
 
-  console.log(`[gastos] ${pendente.de} → caixa: ${envio.ok ? 'ok' : envio.motivo}`)
+  console.log(`[gastos] ${discreto(pendente.de)} → caixa: ${envio.ok ? 'ok' : envio.motivo}`)
   if (envio.ok) delete pendente.caixaRecusouEm
   else pendente.caixaRecusouEm = Date.now()
   if (envio.ok) {

@@ -10,7 +10,7 @@ import { enviarMensagem } from '../connectors.js'
 import { interpretar, combinar, acharValor, nomesDe, acharObra, temNomeDePessoa, nomesDePessoaNoTexto, obrasDaCidade } from './lancamento.js'
 import { quemE } from '../rh-client.js'
 import { entenderFrase, iaFraseLigada, CORRIGINDO } from './ia-frase.js'
-import { norm } from '../texto.js'
+import { norm, discreto } from '../texto.js'
 import { perguntar, perguntarPagador, perguntarValorLido, perguntarObraDoHabito, perguntarObraDoRh, perguntarObraDaCidade, EMPRESA_NO_TEXTO } from './perguntas.js'
 import { fornecedorDe, habitoDe, eventosDoFornecedor, habitoAutomatico, HABITO_DIAS } from './habito.js'
 import { ehGrupoDeLeitura } from './autorizacao.js'
@@ -101,7 +101,7 @@ export async function avisar(pendente, texto) {
       return r?.id ?? null
     }
 
-    console.log(`[gastos] (sem canal para avisar) ${pendente?.de}: ${String(texto).replace(/\n/g, ' / ')}`)
+    console.log(`[gastos] (sem canal para avisar) ${discreto(pendente?.de)}: ${String(texto).replace(/\n/g, ' / ')}`)
   } catch (e) {
     console.warn('[gastos] não consegui avisar:', e.message)
   }
@@ -140,6 +140,8 @@ const cidadeLigada = () => String(process.env.GASTOS_CIDADE_COMPROVANTE ?? 'on')
 export const timersLegenda = new Map()
 /** Comprovantes sendo processados agora (a leitura da foto leva até ~100 s). */
 export const emAndamento = new Set()
+/** Os que já passaram da última decisão e estão sendo lançados agora. */
+export const emLancamento = new Set()
 
 /** O mesmo comprovante nunca é processado por dois caminhos ao mesmo tempo. */
 export function processarUmaVez(p) {
@@ -155,7 +157,13 @@ export function processarUmaVez(p) {
  * continua esperando — cada um por conta própria.
  */
 async function resolveDireto(p) {
-  const r = await processar(p)
+  let r = await processar(p)
+
+  // A pessoa cancelou enquanto a foto era lida, e o que saiu foi uma pergunta:
+  // não pergunta, vai para a caixa. O "a pagar" já foi para lá.
+  if (r.perguntando && p.cancelado) {
+    r = p.naCaixaAPagar ? { ...r, perguntando: false } : await caixaDoCancelado(p)
+  }
 
   // Como terminou, para quem está acompanhando de fora (o atraso). Fica no
   // objeto, que continua na mão de quem chamou mesmo depois de sair do disco.
@@ -201,6 +209,22 @@ async function resolveDireto(p) {
   // Já foi dito por `avisar`; devolver de novo mandaria a mesma coisa duas
   // vezes. Quando não há canal, volta como resposta normal.
   return idPergunta ? null : texto
+}
+
+/**
+ * O que dizer da leitura no log: o tipo, a confiança e QUAIS campos vieram.
+ * O conteúdo (quem recebeu, documento, valor) fica na ficha — o log é lido por
+ * mais gente e guardado por mais tempo.
+ */
+function resumoDaLeitura(lido) {
+  if (!lido) return 'nenhuma'
+  const campos = Object.keys(lido).filter(k => lido[k] != null && lido[k] !== '')
+  return `${lido.tipoDocumento ?? 'tipo não identificado'}, confiança ${lido.confianca ?? '?'}, campos: ${campos.join(', ')}`
+}
+
+async function caixaDoCancelado(p) {
+  const cx = await paraCaixa(p)
+  return { perguntando: false, texto: cx.texto, caixaRecusou: !cx.ok, desfecho: cx.ok ? 'caixa' : 'caixa-recusou' }
 }
 
 /** Entrega pela promessa que ficou aberta, quando existe. */
@@ -298,7 +322,7 @@ export async function processar(pendente, { ensaio = false } = {}) {
     { arquivoHash: pendente.arquivoHash, idMensagem: pendente.idMensagem }, jaLancados,
   )
   if (identico) {
-    console.log(`[gastos] ${pendente.de} → mesmo arquivo de um gasto já lançado, não lancei de novo`)
+    console.log(`[gastos] ${discreto(pendente.de)} → mesmo arquivo de um gasto já lançado, não lancei de novo`)
     return { perguntando: false, texto: avisoDeMesmoArquivo(identico), desfecho: 'mesmo-arquivo', item: identico }
   }
 
@@ -308,7 +332,7 @@ export async function processar(pendente, { ensaio = false } = {}) {
     pendente.lido = await lerComprovante({
       arquivo: pendentes.arquivoDe(pendente), tipo: pendente.tipo, descricao: escritoTudo,
     }).catch(() => null)
-    console.log('[gastos] leitura da imagem:', pendente.lido ? JSON.stringify(pendente.lido) : 'nenhuma')
+    console.log('[gastos] leitura da imagem:', resumoDaLeitura(pendente.lido))
   }
 
   const dados = combinar(escrito, pendente.lido)
@@ -462,6 +486,10 @@ export async function processar(pendente, { ensaio = false } = {}) {
   }
 
   pendente.dados = dados
+
+  // "Cancelar tudo" chegou enquanto a foto era lida: vai para a caixa, com o
+  // que foi lido, e não vira lançamento.
+  if (pendente.cancelado && !ensaio) return caixaDoCancelado(pendente)
 
   /*
     É PAGAMENTO FEITO, ou conta a pagar? (ver a-pagar.js)
@@ -670,7 +698,7 @@ export async function processar(pendente, { ensaio = false } = {}) {
     const igual = pendente.atraso ? classificar(novo, jaLancados) : parecido(novo, jaLancados)
 
     if (igual?.grau === 'ja-lancado') {
-      console.log(`[gastos] ${pendente.de} → já lançado (mesmo documento e valor), não lancei de novo`)
+      console.log(`[gastos] ${discreto(pendente.de)} → já lançado (mesmo documento e valor), não lancei de novo`)
       return { perguntando: false, texto: avisoDeJaLancado(igual), desfecho: 'ja-lancado', item: igual }
     }
 
@@ -689,5 +717,13 @@ export async function processar(pendente, { ensaio = false } = {}) {
 
   if (ensaio) return { perguntando: false, texto: null, desfecho: 'lancaria' }
 
-  return lancar(pendente, dados)
+  // De novo, no último instante: entre a leitura e aqui há consultas ao RH.
+  if (pendente.cancelado) return caixaDoCancelado(pendente)
+
+  emLancamento.add(pendente.id)
+  try {
+    return await lancar(pendente, dados)
+  } finally {
+    emLancamento.delete(pendente.id)
+  }
 }
