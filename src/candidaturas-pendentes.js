@@ -11,9 +11,10 @@
  * Em disco, um arquivo por número, como os documentos guardados: o que
  * importa é sobreviver ao reinício do próprio robô.
  */
-import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs'
+import { readFileSync, readdirSync, rmSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
+import { gravarInteiro } from './gravar.js'
 
 const PASTA = () => process.env.CANDIDATURAS_PENDENTES_DIR
   || join(process.cwd(), 'dados', 'candidaturas-pendentes')
@@ -63,11 +64,10 @@ export function guardar(whatsapp, dados, { primeiraVez = false, agora = Date.now
   try {
     limpar(agora)
     const pasta = PASTA()
-    mkdirSync(pasta, { recursive: true })
     const nome = `${codigo(whatsapp)}.json`
     const antes = ler(nome)
     if (!antes && arquivos().length >= MAX_GUARDADAS) return false
-    writeFileSync(join(pasta, nome), JSON.stringify({
+    gravarInteiro(join(pasta, nome), JSON.stringify({
       whatsapp,
       dados,
       primeiraVez: antes?.primeiraVez ?? primeiraVez,
@@ -87,6 +87,11 @@ export function pendentes(agora = Date.now()) {
     .map(ler)
     .filter(p => p && agora - (p.em ?? 0) <= PRAZO_MS)
     .sort((a, b) => (a.em ?? 0) - (b.em ?? 0))
+}
+
+/** A candidatura guardada deste número, como está agora, ou null. */
+export function guardada(whatsapp) {
+  return ler(`${codigo(whatsapp)}.json`)
 }
 
 /** Tira da fila — o RH recebeu. */

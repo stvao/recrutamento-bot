@@ -5,6 +5,8 @@
  *   zapi  → Z-API (não-oficial)
  *   cloud → WhatsApp Cloud API (oficial Meta)
  */
+import { discreto } from './texto.js'
+
 const CONNECTOR = process.env.CONNECTOR || 'none'
 
 /** Envia uma mensagem de texto para um número. Best-effort. */
@@ -17,7 +19,7 @@ export async function enviarMensagem(para, texto) {
     if (CONNECTOR === 'zapi') return await enviarZapi(para, texto)
     if (CONNECTOR === 'cloud') return await enviarCloud(para, texto)
     // none: apenas loga (modo teste/simulador)
-    console.log(`[connector:none] → ${para}: ${texto.replace(/\n/g, ' / ')}`)
+    console.log(`[connector:none] → ${discreto(para)}: ${texto.replace(/\n/g, ' / ')}`)
     return { ok: true, simulado: true }
   } catch (e) {
     console.error('[connector] falha ao enviar:', e.message)

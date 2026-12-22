@@ -9,9 +9,10 @@
  * servidor divide o disco com o RH, e documento de quem nunca terminou a
  * ficha não deve ficar guardado sem motivo.
  */
-import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
+import { gravarInteiro } from './gravar.js'
 
 const PASTA = () => process.env.DOCUMENTOS_GUARDADOS_DIR || join(process.cwd(), 'dados', 'documentos-guardados')
 export const PRAZO_MS = 24 * 3600_000
@@ -46,8 +47,15 @@ export function limpar(agora = Date.now()) {
   return n
 }
 
-/** Guarda. False quando não coube (teto) — o documento se perde, avisado no log. */
-export function guardar(de, { tipo, nome, arquivo, extraido }, agora = Date.now()) {
+/**
+ * Guarda. False quando não coube (teto) — o documento se perde, avisado no log.
+ *
+ * `tentativas` e `em` vêm de quem está devolvendo um documento à guarda: sem
+ * eles o limite de tentativas nunca chegava, e o prazo de 24 h recomeçava a
+ * cada volta. `falhou` marca o que o RH não recebeu por estar fora do ar — não
+ * depende de ficha nova, e o relógio do servidor tenta de novo.
+ */
+export function guardar(de, { tipo, nome, arquivo, extraido, tentativas = 0, em = null, falhou = false }, agora = Date.now()) {
   try {
     limpar(agora)
     const todas = metas()
@@ -58,9 +66,10 @@ export function guardar(de, { tipo, nome, arquivo, extraido }, agora = Date.now(
     const pasta = PASTA()
     mkdirSync(pasta, { recursive: true })
     const base = `${codigo(de)}-${agora}-${Math.random().toString(36).slice(2, 6)}`
-    writeFileSync(join(pasta, `${base}.bin`), Buffer.from(arquivo))
-    writeFileSync(join(pasta, `${base}.json`), JSON.stringify({
-      pessoa: codigo(de), whatsapp: de, tipo, nome: nome ?? null, extraido: extraido ?? null, em: agora,
+    gravarInteiro(join(pasta, `${base}.bin`), Buffer.from(arquivo))
+    gravarInteiro(join(pasta, `${base}.json`), JSON.stringify({
+      pessoa: codigo(de), whatsapp: de, tipo, nome: nome ?? null, extraido: extraido ?? null,
+      em: em ?? agora, tentativas, falhou,
     }))
     return true
   } catch (e) {
@@ -76,12 +85,17 @@ export function retirar(de, agora = Date.now()) {
   for (const m of metas().filter(x => x.pessoa === codigo(de)).sort((a, b) => a.em - b.em)) {
     try {
       if (agora - m.em <= PRAZO_MS) {
-        docs.push({ whatsapp: m.whatsapp, tipo: m.tipo, nome: m.nome, extraido: m.extraido, arquivo: readFileSync(join(pasta, `${m.base}.bin`)) })
+        docs.push({ whatsapp: m.whatsapp, tipo: m.tipo, nome: m.nome, extraido: m.extraido, tentativas: m.tentativas ?? 0, em: m.em, arquivo: readFileSync(join(pasta, `${m.base}.bin`)) })
       }
     } catch { /* arquivo sumiu: segue */ }
     apagar(m.base)
   }
   return docs
+}
+
+/** Os números com documento que o RH não recebeu por falha de rede ou de servidor. */
+export function comFalha() {
+  return [...new Set(metas().filter(m => m.falhou).map(m => m.whatsapp))]
 }
 
 export const quantos = () => metas().length

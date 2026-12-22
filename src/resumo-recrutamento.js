@@ -5,8 +5,9 @@
  * Só liga com RESUMO_RECRUTAMENTO_PARA no .env — sem número, não manda nada.
  * Um por dia: o dia do último envio fica guardado em dados/.
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { gravarInteiro } from './gravar.js'
 
 const ARQUIVO = () => process.env.RESUMO_RECRUTAMENTO_ARQUIVO || join(process.cwd(), 'dados', 'resumo-recrutamento.json')
 export const HORA = Number(process.env.RESUMO_RECRUTAMENTO_HORA || 8)
@@ -30,8 +31,7 @@ export function deveEnviar(agora = new Date()) {
 }
 
 export function marcarEnviado(agora = new Date()) {
-  mkdirSync(dirname(ARQUIVO()), { recursive: true })
-  writeFileSync(ARQUIVO(), JSON.stringify({ dia: diaEmBrasilia(agora) }))
+  gravarInteiro(ARQUIVO(), JSON.stringify({ dia: diaEmBrasilia(agora) }))
 }
 
 export async function buscarTexto() {

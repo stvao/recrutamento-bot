@@ -2,6 +2,7 @@
  * Cliente do sistema Nova Gestão RH — envia a candidatura (ficha) para a porta
  * de entrada do recrutamento. É aqui (e só aqui) que o robô "conversa" com o RH.
  */
+import { createHash } from 'node:crypto'
 const RH_API_URL = process.env.RH_API_URL || ''
 const RH_API_TOKEN = process.env.RH_API_TOKEN || ''
 
@@ -53,8 +54,12 @@ const CAMPOS_DA_FICHA = [
  * identificador como chave da conversa. Mandado ao RH como "whatsapp", ele
  * virava um wa.me que não existe, um pedido de documentos que não chega e uma
  * SEGUNDA ficha no dia em que o telefone aparecia. Vai em campo separado.
+ *
+ * Sabendo os DOIS (`lidConhecido`), vão os dois: é com eles que o RH liga a
+ * ficha criada só pelo lid ao telefone que apareceu depois. O lid vai só em
+ * dígitos, sem "@lid" — o RH compara o texto exato com o que já gravou.
  */
-export function enderecoParaRH(valor) {
+export function enderecoParaRH(valor, lidConhecido = null) {
   const d = String(valor ?? '').replace(/\D/g, '')
   const semDdi = d.startsWith('55') && d.length > 11 ? d.slice(2) : d
   const ehTelefone = (semDdi.length === 11 && semDdi[2] === '9')
@@ -62,7 +67,8 @@ export function enderecoParaRH(valor) {
     // identifica muitos fora de SP (55 48 9111-2222). Ia para o campo de
     // identificador e a ficha chegava ao RH sem telefone (04/11/2026).
     || (semDdi.length === 10 && /[2-9]/.test(semDdi[2]))
-  return ehTelefone ? { whatsapp: d, lid: null } : { whatsapp: null, lid: d || null }
+  const lid = String(lidConhecido ?? '').split('@')[0].split(':')[0].replace(/\D/g, '') || null
+  return ehTelefone ? { whatsapp: d, lid } : { whatsapp: null, lid: lid ?? (d || null) }
 }
 
 function montarCorpo(dados) {
@@ -72,12 +78,23 @@ function montarCorpo(dados) {
   }
 
   const bruto = dados.dadosBrutos ?? dados.transcricao ?? {}
-  const endereco = enderecoParaRH(dados.whatsapp)
+  const endereco = enderecoParaRH(dados.whatsapp, dados.lid)
   return JSON.stringify({
     ...ficha,
     ...endereco,
     dadosBrutos: JSON.stringify({ origem: 'whatsapp-bot', ...bruto }),
   })
+}
+
+/**
+ * A impressão digital do que se manda ao RH, sem a conversa.
+ *
+ * Serve para não repetir o mesmo envio a cada mensagem depois de um conflito:
+ * enquanto a pessoa não informar nada novo, a resposta do RH seria a mesma.
+ */
+export function assinaturaDaFicha(dados) {
+  const { dadosBrutos: _conversa, ...ficha } = JSON.parse(montarCorpo({ ...dados, dadosBrutos: {}, transcricao: undefined }))
+  return createHash('sha256').update(JSON.stringify(ficha)).digest('hex').slice(0, 24)
 }
 
 export async function enviarCandidatura(dados) {
@@ -98,7 +115,12 @@ export async function enviarCandidatura(dados) {
         signal: AbortSignal.timeout(8000),
       })
       const j = await r.json().catch(() => ({}))
-      if (r.ok) return { ok: true, protocolo: j.protocolo, id: j.id }
+      /*
+        `conflito`: o CPF ou o nome informado é de uma ficha de OUTRO WhatsApp.
+        O RH recebeu, não trocou nada nela e já avisou a equipe. Não é erro — e
+        também não é registro: a ficha devolvida não é desta pessoa.
+      */
+      if (r.ok) return { ok: true, protocolo: j.protocolo, id: j.id, conflito: j.conflito === true }
       // erro do servidor (token, validação) → não adianta repetir
       console.error('[rh-client] RH respondeu', r.status, j)
       return { ok: false, status: r.status, ...j }
@@ -117,22 +139,25 @@ export async function enviarCandidatura(dados) {
  * 404 quer dizer "ainda não tem candidatura deste número": quem chama guarda
  * o documento e manda de novo depois que a ficha for registrada.
  */
-export async function enviarDocumento({ whatsapp, tipo, nome, arquivo, extraido }) {
+export async function enviarDocumento({ whatsapp, lid = null, tipo, nome, arquivo, extraido }) {
   if (!RH_API_URL || !RH_API_TOKEN) return { ok: false, motivo: 'nao-configurado' }
   try {
     const r = await fetch(`${RH_API_URL}/api/integracao/candidatura/documento`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RH_API_TOKEN}` },
-      body: JSON.stringify({ whatsapp, tipo, nome, extraido, base64: Buffer.from(arquivo).toString('base64') }),
+      body: JSON.stringify({ whatsapp, ...(lid ? { lid } : {}), tipo, nome, extraido, base64: Buffer.from(arquivo).toString('base64') }),
       signal: AbortSignal.timeout(20000),
     })
     const j = await r.json().catch(() => ({}))
     if (r.ok) return { ok: true, ...j }
     if (r.status !== 404) console.error('[rh-client] documento recusado pelo RH:', r.status, j.error)
-    return { ok: false, status: r.status }
+    // Token recusado, limite e erro do servidor passam: vale tentar de novo.
+    // O resto (arquivo que o RH não aceita) daria a mesma recusa sempre.
+    const passa = r.status >= 500 || [401, 403, 408, 429].includes(r.status)
+    return { ok: false, status: r.status, passageiro: passa }
   } catch (e) {
     console.error('[rh-client] documento não enviado:', e.message)
-    return { ok: false, motivo: e.message }
+    return { ok: false, motivo: e.message, passageiro: true }
   }
 }
 
@@ -229,6 +254,7 @@ export async function avisarRH({ whatsapp, motivo, trecho }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RH_API_TOKEN}` },
       body: JSON.stringify({ whatsapp, motivo, trecho }),
+      signal: AbortSignal.timeout(8000),
     })
     if (!r.ok) {
       console.warn(`[rh-client] alerta recusado pelo RH: ${r.status}`)

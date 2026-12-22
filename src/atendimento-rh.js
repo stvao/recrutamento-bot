@@ -46,7 +46,10 @@ async function esvaziar() {
         signal: AbortSignal.timeout(15000),
       })
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
-      fila.splice(0, lote.length)
+      // Só o que FOI: com a fila cheia, repassar() apara a frente enquanto este
+      // lote sobe, e tirar "os 50 primeiros" jogava fora mensagens não enviadas.
+      const enviadas = new Set(lote)
+      while (fila.length && enviadas.has(fila[0])) fila.shift()
       falhasSeguidas = 0
     }
   } catch (e) {

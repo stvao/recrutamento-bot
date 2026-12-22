@@ -579,9 +579,12 @@ async function umaTentativa({ historico, fatos, conhecido = '', instrucoesPronta
     ].map(category => ({ category, threshold: 'BLOCK_ONLY_HIGH' })),
   }
 
+  // O prazo vale até o CORPO chegar inteiro. Era cancelado assim que vinham os
+  // cabeçalhos: uma resposta que travasse no meio prendia a fila de mensagens
+  // desta pessoa para sempre.
+  const controle = new AbortController()
+  const prazo = setTimeout(() => controle.abort(), PRAZO_MS)
   try {
-    const controle = new AbortController()
-    const prazo = setTimeout(() => controle.abort(), PRAZO_MS)
 
     const r = await fetch(`${ENDPOINT}?key=${CHAVE}`, {
       method: 'POST',
@@ -589,7 +592,6 @@ async function umaTentativa({ historico, fatos, conhecido = '', instrucoesPronta
       body: JSON.stringify(corpo),
       signal: controle.signal,
     })
-    clearTimeout(prazo)
 
     if (!r.ok) {
       // 429 é cota do dia estourada — esperado no plano gratuito, e não é
@@ -613,5 +615,7 @@ async function umaTentativa({ historico, fatos, conhecido = '', instrucoesPronta
   } catch (e) {
     console.warn('[ia] indisponível:', e.name === 'AbortError' ? `demorou mais de ${PRAZO_MS}ms` : e.message)
     return null
+  } finally {
+    clearTimeout(prazo)
   }
 }

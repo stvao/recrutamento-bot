@@ -67,24 +67,29 @@ export function tipoIgnorado(msg) {
  * não o chat. `lidMapping` é o mapa da sessão (sock.signalRepository.lidMapping);
  * sem ele, só os dois primeiros passos valem.
  *
- * Devolve { numero, telefoneConhecido }.
+ * Devolve { numero, telefoneConhecido, lid }. `lid` são os dígitos do @lid desta
+ * pessoa, quando a mensagem o traz — inclusive quando o telefone é conhecido: o
+ * RH usa os dois para reconhecer a mesma ficha.
  */
 export async function telefoneDe(msg, { grupo = false, lidMapping = null } = {}) {
   const key = msg?.key ?? {}
   const principal = grupo ? key.participant : key.remoteJid
   const alternativo = grupo ? key.participantAlt : key.remoteJidAlt
 
-  if (ehTelefone(principal)) return { numero: numeroDoJid(principal), telefoneConhecido: true }
-  if (ehTelefone(alternativo)) return { numero: numeroDoJid(alternativo), telefoneConhecido: true }
+  const comLid = [principal, alternativo].find(j => ehLid(j))
+  const lid = comLid ? numeroDoJid(comLid) : null
+
+  if (ehTelefone(principal)) return { numero: numeroDoJid(principal), telefoneConhecido: true, lid }
+  if (ehTelefone(alternativo)) return { numero: numeroDoJid(alternativo), telefoneConhecido: true, lid }
 
   if (ehLid(principal) && lidMapping?.getPNForLID) {
     try {
       const pn = await lidMapping.getPNForLID(principal)
-      if (ehTelefone(pn)) return { numero: numeroDoJid(pn), telefoneConhecido: true }
+      if (ehTelefone(pn)) return { numero: numeroDoJid(pn), telefoneConhecido: true, lid }
     } catch {
       // Mapa indisponível não pode derrubar o atendimento: cai no passo 3.
     }
   }
 
-  return { numero: numeroDoJid(principal ?? ''), telefoneConhecido: false }
+  return { numero: numeroDoJid(principal ?? ''), telefoneConhecido: false, lid }
 }

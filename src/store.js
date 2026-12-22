@@ -252,6 +252,24 @@ export function anotarJid(telefone, jid) {
   sujo = true
 }
 
+/** Guarda o @lid (só dígitos) de quem escreve, para o RH reconhecer a ficha. */
+export function anotarLid(telefone, lid) {
+  const digitos = String(lid ?? '').replace(/\D/g, '')
+  if (!telefone || !digitos) return
+  const s = sessoes.get(telefone)
+  if (s?.lid === digitos) return
+  if (s) s.lid = digitos
+  else sessoes.set(telefone, { lid: digitos, atualizadoEm: Date.now(), iniciadoEm: Date.now() })
+  sujo = true
+}
+
+/** O lid desta conversa: o anotado, ou o do endereço @lid guardado antes disso existir. */
+export function lidDe(telefone) {
+  const s = sessoes.get(telefone)
+  if (s?.lid) return s.lid
+  return s?.jid?.endsWith('@lid') ? s.jid.split('@')[0].split(':')[0].replace(/\D/g, '') || null : null
+}
+
 /** O jid guardado desta conversa, se houver. */
 export function jidDe(telefone) {
   return sessoes.get(telefone)?.jid ?? null

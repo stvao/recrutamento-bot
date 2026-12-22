@@ -97,13 +97,12 @@ async function buscarNoRH() {
     return null
   }
   try {
-    const controle = new AbortController()
-    const prazo = setTimeout(() => controle.abort(), 5000)
     const r = await fetch(`${RH_API_URL}/api/integracao/vagas`, {
       headers: { Authorization: `Bearer ${RH_API_TOKEN}` },
-      signal: controle.signal,
+      // Vale também para a leitura do corpo: travando nela, a lista de vagas
+      // nunca mais era atualizada (a próxima busca espera esta terminar).
+      signal: AbortSignal.timeout(Number(process.env.VAGAS_PRAZO_MS || 5000)),
     })
-    clearTimeout(prazo)
 
     if (!r.ok) {
       console.warn(`[vagas] RH respondeu ${r.status} — mantendo a lista anterior.`)

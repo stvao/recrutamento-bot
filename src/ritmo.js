@@ -22,8 +22,9 @@
  * Vale só para conversa com pessoa. Grupo de comprovantes e o que a equipe
  * envia pela central não passam por aqui.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { gravarInteiro } from './gravar.js'
 
 const ARQUIVO = process.env.RITMO_ARQUIVO || join(process.cwd(), 'dados', 'ritmo.json')
 
@@ -94,8 +95,7 @@ function carregar(agora) {
 
 function gravar() {
   try {
-    mkdirSync(dirname(ARQUIVO), { recursive: true })
-    writeFileSync(ARQUIVO, JSON.stringify(estado))
+    gravarInteiro(ARQUIVO, JSON.stringify(estado))
   } catch (e) {
     console.error('[ritmo] não consegui gravar:', e.message)
   }

@@ -17,8 +17,9 @@
  * Aqui ficam a DECISÃO, o TEXTO e o registro do que já foi; quem envia é o
  * server.js, no mesmo desenho da cobrança de documentos.
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { gravarInteiro } from './gravar.js'
 
 export function modoCobranca(env = process.env) {
   const m = String(env.COBRAR_CONFERENCIA ?? 'off').trim().toLowerCase()
@@ -186,8 +187,7 @@ export function lerEstado() {
 }
 
 export function gravarEstado(estado) {
-  mkdirSync(dirname(ARQUIVO()), { recursive: true })
-  writeFileSync(ARQUIVO(), JSON.stringify(estado))
+  gravarInteiro(ARQUIVO(), JSON.stringify(estado))
 }
 
 /** Começa o dia, se mudou: zera o que foi enviado e esquece cobrança velha. */
