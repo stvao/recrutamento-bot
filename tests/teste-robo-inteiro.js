@@ -1,0 +1,132 @@
+/**
+ * O que se perdia, se repetia ou derrubava o processo — com o robô inteiro
+ * ligado a um WhatsApp, um RH e uma IA de mentira (ver apoio/robo.js).
+ */
+import { createHash } from 'node:crypto'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { ligarRobo, conversaPronta, ate, espera } from './apoio/robo.js'
+
+let falhas = 0
+function ok(nome, condicao) {
+  if (condicao) console.log(`ok  ${nome}`)
+  else { falhas++; console.log(`FALHOU ${nome}`) }
+}
+const A = '5511900000011', B = '5511900000012', C = '5511900000013', D = '5511900000014', E = '5511900000015'
+
+const r = await ligarRobo({
+  sessoes: Object.fromEntries([A, B, C, D, E].map(n => [n, conversaPronta(n)])),
+  env: { REENVIO_RH_MS: '1500', TESTE_FALHAR_ABERTURA: '2' },
+  preparar(pasta) {
+    // Uma ficha de B que ficou para trás, com a cidade errada.
+    const dir = join(pasta, 'dados', 'candidaturas-pendentes')
+    mkdirSync(dir, { recursive: true })
+    const nome = createHash('sha256').update(B).digest('hex').slice(0, 16)
+    writeFileSync(join(dir, `${nome}.json`), JSON.stringify({
+      whatsapp: B, dados: { whatsapp: B, nomeCompleto: 'Fulano de Teste', cidade: 'VELHA' }, primeiraVez: true, em: Date.now(),
+    }))
+  },
+})
+const para = (n) => r.enviadas.filter(e => e.jid.startsWith(n)).map(e => e.texto)
+
+// ── A primeira conexão falhou duas vezes, e o robô insistiu ───────────────
+ok('falhou ao abrir: tenta de novo até conectar', r.abriu === 1 && r.saiu === null)
+
+// ── Ficha velha não passa por cima da nova ────────────────────────────────
+// A pessoa escreveu antes de o relógio reenviar a guardada.
+{
+  let soltar
+  const portao = new Promise(ok => { soltar = ok })
+  let primeira = true
+  r.rh.candidatura = async () => {
+    if (primeira) { primeira = false; await portao }
+    return [200, { ok: true, id: 'c', protocolo: 'P' }]
+  }
+  r.chega(B, { texto: 'moro no centro' })
+  await ate(() => r.fichas().some(f => f.whatsapp === B))
+  await espera(1800)                                // o relógio passa com a nova ainda subindo
+  soltar()
+  await espera(1800)
+  const deB = r.fichas().filter(f => f.whatsapp === B)
+  ok('a ficha velha não é mandada depois da nova', deB.length >= 1 && !deB.slice(1).some(f => f.cidade === 'VELHA'))
+}
+
+// ── RH fora do ar na hora do documento ────────────────────────────────────
+{
+  const meus = () => r.documentos().filter(d => d.whatsapp === A)
+  r.rh.documento = () => [503, {}]
+  r.chega(A, { foto: true })
+  await ate(() => para(A).length === 1)
+  ok('a pessoa ouve que o documento chegou', /recebi/.test(para(A)[0] ?? ''))
+  await ate(() => meus().length >= 3, 6000)
+  ok('RH fora do ar: o documento é tentado de novo sozinho', meus().length >= 2)
+  r.rh.documento = () => [200, { ok: true }]
+  const n = meus().length
+  await ate(() => meus().length > n, 4000)
+  await espera(1800)
+  ok('  e, recebido, não vai de novo', meus().length === n + 1)
+
+  r.rh.documento = () => [415, { error: 'tipo não aceito' }]
+  const m = meus().length
+  r.chega(A, { foto: true })
+  await ate(() => meus().length > m)
+  await espera(1800)
+  ok('arquivo que o RH recusa de vez não fica voltando', meus().length === m + 1)
+  r.rh.documento = () => [200, { ok: true }]
+}
+
+// ── Mensagem que chegou sem abrir, e depois de verdade ────────────────────
+{
+  r.manda({ tipo: 'chegou', msg: { key: { id: 'cripto-1', fromMe: false, remoteJid: `${C}@s.whatsapp.net` }, messageTimestamp: Math.floor(Date.now() / 1000) } })
+  await espera(100)
+  ok('o aviso vazio não recebe resposta', para(C).length === 0)
+  r.chega(C, { texto: 'moro no centro', id: 'cripto-1' })
+  await ate(() => para(C).length === 1)
+  ok('a mensagem de verdade, com o mesmo id, é atendida', para(C).length === 1)
+}
+
+// ── A resposta que não saiu pode sair na próxima ──────────────────────────
+{
+  r.manda({ tipo: 'falharEnvio', valor: true })
+  r.chega(D, { texto: 'moro no centro' })
+  await ate(() => r.log.includes('não consegui enviar'))
+  r.manda({ tipo: 'falharEnvio', valor: false })
+  r.chega(D, { texto: 'ta me ouvindo' })
+  await ate(() => para(D).length === 1, 4000)
+  ok('a mesma frase, que não tinha saído, sai na tentativa seguinte', para(D).length === 1)
+}
+
+// ── Queda e reconexão ─────────────────────────────────────────────────────
+{
+  r.chega(E, { texto: 'moro no centro', id: 'repetida-1' })
+  await ate(() => para(E).length === 1)
+  const abertas = r.abriu
+  r.manda({ tipo: 'falharAbertura', vezes: 2 })
+  r.manda({ tipo: 'caiu' })
+  await ate(() => r.saiu !== null || r.abriu > abertas, 6000)
+  ok('reconexão que falha não derruba o processo', r.saiu === null)
+  ok('  e o robô volta a conectar', r.abriu === abertas + 1)
+  if (r.saiu === null) {
+    r.ia = { resposta: 'outra frase' }
+    r.chega(E, { texto: 'moro no centro', id: 'repetida-1', como: 'append' })
+    await espera(800)
+    ok('  a mensagem reentregue ao reconectar não é atendida de novo', para(E).length === 1)
+  }
+}
+
+// ── Pedido malformado numa rota ───────────────────────────────────────────
+if (r.saiu === null) {
+  const posta = (corpo) => fetch(`${r.url}/simular`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(5000),
+  }).then(x => x.status).catch(() => 0)
+  ok('estado que não é objeto: recusado', await posta({ estado: 'texto', mensagem: 'oi' }) === 422)
+  ok('mensagem que não é texto: recusada', await posta({ estado: { modo: 'ia' }, mensagem: { a: 1 } }) === 422)
+  ok('estado com o miolo errado: 500, e não queda', await posta({ estado: { modo: 'ia', historico: 5 }, mensagem: 'oi' }) === 500)
+  await espera(200)
+  ok('  o processo segue de pé', r.saiu === null)
+}
+
+if (falhas) console.log(r.log.slice(-4000))
+await r.desligar()
+console.log(falhas ? `\n${falhas} falharam.` : '\nTodos passaram.')
+process.exit(falhas ? 1 : 0)

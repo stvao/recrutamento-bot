@@ -72,7 +72,7 @@ do outro** — é o preço de estarem em repositórios separados.
 |---|---|
 | `GET /api/integracao/vagas` | Vagas, salários, apelidos e cidades com alojamento. |
 | `GET /api/integracao/quem` | Quem é este número: funcionário, candidato já inscrito, ou ninguém. Só primeiro nome, cargo e obra — nada pessoal. |
-| `POST /api/integracao/candidatura` | Cria a candidatura. Chamada de novo com o mesmo telefone, **atualiza** em vez de duplicar. |
+| `POST /api/integracao/candidatura` | Cria a candidatura. Chamada de novo com o mesmo telefone, **atualiza** em vez de duplicar. Vai com `whatsapp` e, quando se sabe, `lid`. Resposta com `conflito: true` = o CPF ou o nome é de ficha de outro WhatsApp: nada foi trocado, e o robô não repete nem manda documento. |
 | `POST /api/integracao/alerta` | Avisa o RH que uma conversa precisa de gente. |
 | Token | `RH_API_TOKEN` aqui = `RECRUTAMENTO_BOT_TOKEN` no RH. |
 

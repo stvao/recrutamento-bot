@@ -20,12 +20,12 @@ import { iaDisponivel } from './ia.js'
 import {
   getEstado, setEstado, limpar, getAbandonada,
   marcarConcluida, marcarEscalada, metricas, sessoesParaLembrete, marcarLembrado,
-  desmarcarLembrado, anotarJid, jidDe,
+  desmarcarLembrado, anotarJid, jidDe, anotarLid, lidDe,
 } from './store.js'
 import { getVagas, origemDaLista, intervaloDeAtualizacao } from './catalogo.js'
 import { enviarMensagem, parseWebhook, baixarMidiaCloud, conectado } from './connectors.js'
 import {
-  enviarCandidatura, enviarDocumento, avisarRH, quemE,
+  enviarCandidatura, assinaturaDaFicha, enviarDocumento, avisarRH, quemE,
   pendenciasDe, salvarPix, quemLembrarDocumentos, marcarLembreteDocumentos, fichaDoCandidato,
   arquivarDocumentoFuncionario, funcionariosParaCobrar, marcarCobrado,
 } from './rh-client.js'
@@ -65,6 +65,22 @@ app.use(express.json({ limit: '1mb' }))
  * Ligado por padrão: quem não configurou nada tem o comportamento de sempre.
  */
 const RECRUTAMENTO_LIGADO = recrutamentoLigado()
+
+/**
+ * Rota assíncrona com a queda segurada.
+ *
+ * O Express 4 não espera a promessa da rota: uma exceção nela virava rejeição
+ * solta, e o Node derruba o PROCESSO — o WhatsApp e as conversas em curso
+ * junto. Aqui vira um 500 só para quem chamou.
+ */
+const rota = (fn) => async (req, res) => {
+  try {
+    await fn(req, res)
+  } catch (e) {
+    console.error(`[rota] ${req.path.split('/')[1]}: ${e.message}`)
+    if (!res.headersSent) res.status(500).json({ ok: false, error: 'erro interno' })
+  }
+}
 
 
 app.get('/health', (_req, res) => res.json({ ok: true, servico: 'recrutamento-bot' }))
@@ -189,9 +205,10 @@ async function tratarWebhook(req, res) {
   }
   res.sendStatus(200) // responde rápido; processa em seguida
 
-  const msg = parseWebhook(req.body)
-  if (!msg) return
   try {
+    const msg = parseWebhook(req.body)
+    if (!msg) return
+
     // O download da mídia acontece DEPOIS do 200 acima, de propósito: a Meta
     // reentrega o webhook que demora a responder, e baixar um PDF de 15 MB
     // antes de responder viraria a mesma mensagem chegando várias vezes.
@@ -246,7 +263,7 @@ function simuladorAutorizado(req) {
 }
 
 // Simulador (sem WhatsApp) — mesma lógica, retorna o texto na resposta HTTP
-app.post('/simular', async (req, res) => {
+app.post('/simular', rota(async (req, res) => {
   if (!simuladorAutorizado(req)) {
     console.warn(`[simular] recusado — veio de ${req.socket?.remoteAddress} sem token.`)
     return res.sendStatus(404)   // 404, e não 403: não confirma que existe
@@ -254,6 +271,9 @@ app.post('/simular', async (req, res) => {
 
   const { estado, mensagem, whatsapp, persistir } = req.body || {}
   if (!estado) return res.json(iniciar(whatsapp))
+  if (typeof estado !== 'object' || Array.isArray(estado) || (mensagem != null && typeof mensagem !== 'string')) {
+    return res.status(422).json({ ok: false, error: 'estado ou mensagem em formato inválido' })
+  }
   const r = await atender(estado, mensagem || '')
   let protocolo = null
   let registroOk = null
@@ -264,7 +284,7 @@ app.post('/simular', async (req, res) => {
     if (!env.ok && r.respostaFalha) r.resposta = r.respostaFalha
   }
   res.json({ ...r, protocolo, registroOk })
-})
+}))
 
 /**
  * O RH pede documentos a um aprovado: o robô manda a mensagem.
@@ -272,7 +292,7 @@ app.post('/simular', async (req, res) => {
  * Mesma porta do simulador (localhost ou o token compartilhado). O texto
  * vem pronto do RH, que é quem sabe o que foi pedido.
  */
-app.post('/enviar-pedido', async (req, res) => {
+app.post('/enviar-pedido', rota(async (req, res) => {
   if (!simuladorAutorizado(req)) return res.sendStatus(404)
   const { whatsapp, texto } = req.body || {}
   const numero = String(whatsapp ?? '').replace(/\D/g, '')
@@ -284,13 +304,13 @@ app.post('/enviar-pedido', async (req, res) => {
   const r = await enviarMensagem(destino, texto.trim())
   console.log(`[contratacao] pedido de documentos para ${discreto(destino)}: ${r?.ok ? 'enviado' : 'falhou'}`)
   res.status(r?.ok ? 200 : 502).json({ ok: Boolean(r?.ok), error: r?.ok ? undefined : 'WhatsApp não enviou (desconectado?)' })
-})
+}))
 
 /**
  * Central de atendimento do RH: a resposta digitada no sistema sai por aqui,
  * com o nome de quem respondeu. Mesma porta do pedido de documentos.
  */
-app.post('/atendimento/enviar', async (req, res) => {
+app.post('/atendimento/enviar', rota(async (req, res) => {
   if (!simuladorAutorizado(req)) return res.sendStatus(404)
   const { chave, texto, atendente, arquivo } = req.body || {}
   const temArquivo = Boolean(arquivo && typeof arquivo.base64 === 'string' && arquivo.base64.length > 0)
@@ -301,10 +321,10 @@ app.post('/atendimento/enviar', async (req, res) => {
   const { enviarDoAtendimento } = await import('./baileys.js')
   const r = await enviarDoAtendimento(chave, texto.trim(), typeof atendente === 'string' ? atendente.slice(0, 60) : '', temArquivo ? arquivo : null)
   res.status(r.ok ? 200 : 502).json({ ok: r.ok, id: r.id ?? null, error: r.ok ? undefined : (r.erro ?? 'não enviou') })
-})
+}))
 
 /** Mensagens anteriores de uma conversa: o robô pede ao WhatsApp, e o lote sobe ao RH. */
-app.post('/atendimento/historico', async (req, res) => {
+app.post('/atendimento/historico', rota(async (req, res) => {
   if (!simuladorAutorizado(req)) return res.sendStatus(404)
   const { chave, maisAntiga } = req.body || {}
   if (typeof chave !== 'string' || !chave) return res.status(422).json({ ok: false })
@@ -312,14 +332,14 @@ app.post('/atendimento/historico', async (req, res) => {
   const { buscarHistorico } = await import('./baileys.js')
   const r = await buscarHistorico(chave, maisAntiga)
   res.status(r.ok ? 200 : 502).json({ ok: r.ok, error: r.erro })
-})
+}))
 
 /**
  * Como está o WhatsApp do robô, com o QR do momento quando ele pede leitura.
  * É o que a tela Configurações → WhatsApp do RH mostra, para reconectar pelo
  * navegador sem ninguém precisar entrar no servidor.
  */
-app.get('/whatsapp/estado', async (req, res) => {
+app.get('/whatsapp/estado', rota(async (req, res) => {
   if (!simuladorAutorizado(req)) return res.sendStatus(404)
   if (process.env.CONNECTOR !== 'baileys') return res.json({ ok: true, conector: process.env.CONNECTOR ?? null, conectado: null })
   const { estadoDaConexao } = await import('./baileys.js')
@@ -329,17 +349,17 @@ app.get('/whatsapp/estado', async (req, res) => {
     ok: true, conector: 'baileys', conectado: e.conectado, numero: e.numero,
     qr: e.qr ? desenharQr(e.qr) : null, qrHaSegundos: e.qrHaSegundos, ritmo: e.ritmo,
   })
-})
+}))
 
 /** "Devolver para o robô": ele volta a responder a conversa. */
-app.post('/atendimento/robo', async (req, res) => {
+app.post('/atendimento/robo', rota(async (req, res) => {
   if (!simuladorAutorizado(req)) return res.sendStatus(404)
   const { chave } = req.body || {}
   if (typeof chave !== 'string' || !chave) return res.status(422).json({ ok: false })
   if (process.env.CONNECTOR !== 'baileys') return res.status(503).json({ ok: false })
   const { devolverAoRobo } = await import('./baileys.js')
   res.json(await devolverAoRobo(chave))
-})
+}))
 
 /**
  * Quem atende esta mensagem.
@@ -470,6 +490,9 @@ async function atenderRecrutamento(msg) {
     de documentos, que saem horas depois, chegarem a esta pessoa.
   */
   if (msg.jidOriginal && msg.jidOriginal !== msg.de) anotarJid(msg.de, msg.jidOriginal)
+  // O @lid também, mesmo sabendo o telefone: o RH reconhece a pessoa por um
+  // ou pelo outro, e mandando os dois a ficha é uma só.
+  if (msg.lid) anotarLid(msg.de, msg.lid)
 
   /*
     Conversa calada por cobrança de pagamento: segue calada.
@@ -625,8 +648,14 @@ async function atenderRecrutamento(msg) {
  */
 async function mandarDocumentosGuardados(de) {
   for (const doc of guardados.retirar(de)) {
-    const env = await enviarDocumento(doc)
+    const env = await enviarDocumento({ ...doc, lid: lidDe(de) })
     if (env.ok) continue
+    // RH fora do ar não gasta tentativa: fica guardado (até 24 h da chegada) e
+    // o relógio tenta de novo.
+    if (env.passageiro && guardados.guardar(de, { ...doc, falhou: true })) {
+      console.warn(`[documento] ${discreto(de)}: ${doc.tipo} — RH não recebeu (${env.status ?? env.motivo}); guardado para tentar de novo.`)
+      continue
+    }
     /*
       Reenviado e ainda 404: volta para a guarda, até 3 vezes. Antes era
       retirado e, se a ficha não achasse o documento (conversa @lid, telefone
@@ -638,6 +667,28 @@ async function mandarDocumentosGuardados(de) {
     } else {
       console.error(`[documento] ${discreto(de)}: ${doc.tipo} — PERDIDO depois de ${tentativas} tentativa(s) (${env.status ?? env.motivo ?? 'erro'}). Peça de novo à pessoa.`)
     }
+  }
+}
+
+/**
+ * Esta pessoa informou CPF ou nome de uma ficha que é de OUTRO WhatsApp, e o
+ * RH ainda não resolveu?
+ *
+ * Enquanto for assim, nada que ela mande vai para ficha nenhuma. Resolvido
+ * (o RH corrigiu o número), ela volta a ser reconhecida como candidata.
+ */
+const emConflito = (de, ficha) => Boolean(getEstado(de)?.conflitoRH) && ficha?.tipo !== 'candidato'
+
+/**
+ * Tenta de novo os documentos que o RH não recebeu por estar fora do ar.
+ *
+ * Antes só havia nova tentativa para "a ficha ainda não existe": com o RH
+ * reiniciando, a foto se perdia — e a pessoa já tinha ouvido "recebi".
+ */
+async function reenviarDocumentosQueFalharam() {
+  for (const de of guardados.comFalha()) {
+    if (getEstado(de)?.conflitoRH) continue
+    await naFila(de, () => mandarDocumentosGuardados(de)).catch(e => console.error('[documento]', e.message))
   }
 }
 
@@ -664,8 +715,11 @@ async function receberDocumento(msg, { calado = false, responderPendencia = !cal
   }
 
   const doc = { whatsapp: msg.de, tipo, nome: msg.nomeArquivo, arquivo: msg.arquivo, extraido: lido }
-  const env = await enviarDocumento(doc)
-  const guardado = !env.ok && env.status === 404 && guardados.guardar(msg.de, doc)
+  const conflito = emConflito(msg.de, ficha)
+  const env = conflito ? { ok: false } : await enviarDocumento({ ...doc, lid: msg.lid ?? lidDe(msg.de) })
+  const guardado = !env.ok && (conflito || env.status === 404 || env.passageiro)
+    && guardados.guardar(msg.de, { ...doc, falhou: Boolean(env.passageiro) })
+  if (conflito) avisarDocumentoEmConflito(msg.de)
   console.log(`[documento] ${discreto(msg.de)}: ${tipo} — ${env.ok ? 'anexado à candidatura' : guardado ? 'guardado até a ficha' : 'não enviado'}`)
 
   /*
@@ -686,6 +740,18 @@ async function receberDocumento(msg, { calado = false, responderPendencia = !cal
   const oQue = { curriculo: 'seu currículo', ctps: 'a foto da carteira', rg: 'o documento', cpf: 'o documento', cnh: 'o documento' }[tipo]
   const recebi = oQue ? `recebi ${oQue}, obrigada` : 'recebi aqui, obrigada'
   return estado?.vaga ? recebi : `${recebi}. qual vaga vc tá procurando?`
+}
+
+/** Uma vez por conflito: o documento está guardado por 24 h, e só gente resolve. */
+function avisarDocumentoEmConflito(de) {
+  const estado = getEstado(de)
+  if (!estado?.conflitoRH || estado.conflitoRH.avisouDocumento) return
+  setEstado(de, { ...estado, conflitoRH: { ...estado.conflitoRH, avisouDocumento: true } })
+  avisarRH({
+    whatsapp: de,
+    motivo: 'Mandou documento, mas o CPF ou o nome informado é de ficha de outro WhatsApp — o documento não foi anexado, conferir na conversa',
+    trecho: '',
+  }).catch(() => {})
 }
 
 /**
@@ -997,7 +1063,8 @@ async function atenderFuncionario(msg, ficha) {
  * esquecer o que o outro faz.
  */
 async function aplicarResultado(from, r, text) {
-  setEstado(from, r.estado)
+  const conflitoRH = r.estado?.conflitoRH ?? getEstado(from)?.conflitoRH ?? null
+  setEstado(from, conflitoRH ? { ...r.estado, conflitoRH } : r.estado)
 
   if (r.escalarHumano) {
     marcarEscalada(from)
@@ -1014,7 +1081,23 @@ async function aplicarResultado(from, r, text) {
   }
 
   if (r.acao?.tipo === 'criar_candidatura') {
-    const env = await enviarCandidatura(r.acao.dados)
+    const dados = { ...r.acao.dados, lid: lidDe(from) }
+    /*
+      O RH já disse que o CPF ou o nome é de ficha de outro WhatsApp, e nada
+      mudou desde então: não manda de novo a cada mensagem. Informou algo
+      novo, ou passou um dia (o RH pode ter resolvido): vale outra tentativa.
+    */
+    const assinatura = assinaturaDaFicha(dados)
+    if (conflitoRH?.assinatura === assinatura && Date.now() - conflitoRH.em < CONFLITO_MS) return r.resposta
+
+    const env = await enviarCandidatura(dados)
+    // O RH respondeu: o que estava guardado deste número é mais velho que isto,
+    // e reenviado depois escreveria por cima do que a pessoa corrigiu.
+    if (env.ok) fichasPendentes.remover(from)
+    if (env.conflito) {
+      anotarConflito(from, assinatura)
+      return r.resposta
+    }
     if (env.ok) {
       // A conversa NÃO é encerrada aqui.
       //
@@ -1035,7 +1118,7 @@ async function aplicarResultado(from, r, text) {
         É esta marca que faz o reenvio seguinte contar como atualização, e
         não como uma nova conclusão nas métricas.
       */
-      setEstado(from, { ...r.estado, registrado: true })
+      setEstado(from, { ...r.estado, registrado: true, conflitoRH: null })
       // O currículo que chegou antes da ficha agora tem onde ficar.
       mandarDocumentosGuardados(from).catch(e => console.error('[documento]', e.message))
       return r.resposta
@@ -1048,11 +1131,27 @@ async function aplicarResultado(from, r, text) {
       equipe avisada (o aviso vai para o MESMO servidor), nem nova tentativa.
       O relógio dos lembretes reenvia até dar certo.
     */
-    const guardou = fichasPendentes.guardar(from, r.acao.dados, { primeiraVez: r.acao.primeiraVez })
+    const guardou = fichasPendentes.guardar(from, dados, { primeiraVez: r.acao.primeiraVez })
     console.warn(`[processar] candidatura não registrada (${env.status ?? env.motivo}) — ${guardou ? 'guardada para reenviar' : 'NÃO guardada'}`)
     return r.respostaFalha || r.resposta
   }
   return r.resposta
+}
+
+/** De quanto em quanto tempo, no máximo, repetir um envio que deu conflito. */
+const CONFLITO_MS = 24 * 3600_000
+
+/**
+ * O RH recebeu, mas o CPF ou o nome é de ficha de OUTRO WhatsApp.
+ *
+ * O RH não trocou nada e já avisou a equipe dele. Aqui não é erro (nada a
+ * guardar para reenviar) nem conclusão: a conversa segue, e nenhum documento
+ * vai para a ficha da outra pessoa.
+ */
+function anotarConflito(de, assinatura) {
+  const estado = getEstado(de)
+  setEstado(de, { ...(estado ?? {}), conflitoRH: { ...(estado?.conflitoRH ?? {}), assinatura, em: Date.now() } })
+  console.warn(`[candidatura] ${discreto(de)}: CPF ou nome de ficha de outro WhatsApp — nada foi trocado, o RH foi avisado.`)
 }
 
 /** Conduz a conversa de um número e devolve o texto de resposta. */
@@ -1212,20 +1311,30 @@ const documentosLembradosEm = new Map()
  * realmente passou a existir.
  */
 async function reenviarCandidaturasPendentes() {
-  const fila = fichasPendentes.pendentes()
-  if (!fila.length) return
-  for (const p of fila) {
-    const env = await enviarCandidatura(p.dados)
-    if (!env.ok) {
-      console.warn(`[candidatura-pendente] ${discreto(p.whatsapp)}: RH ainda não recebeu (${env.status ?? env.motivo})`)
-      continue
-    }
-    fichasPendentes.remover(p.whatsapp)
-    if (p.primeiraVez) marcarConcluida(p.whatsapp)
-    const estado = getEstado(p.whatsapp)
-    if (estado) setEstado(p.whatsapp, { ...estado, registrado: true })
-    console.log(`[candidatura-pendente] ${discreto(p.whatsapp)}: ficha finalmente registrada no RH`)
+  for (const { whatsapp } of fichasPendentes.pendentes()) {
+    // Na mesma fila da conversa, e relida na vez dela: a pessoa pode ter
+    // escrito nesse meio tempo, e a ficha velha apagaria a correção.
+    await naFila(whatsapp, () => reenviarUma(whatsapp))
+      .catch(e => console.error('[candidatura-pendente]', e.message))
   }
+}
+
+async function reenviarUma(whatsapp) {
+  const p = fichasPendentes.guardada(whatsapp)
+  if (!p) return
+  const dados = { ...p.dados, lid: p.dados?.lid ?? lidDe(whatsapp) }
+  const env = await enviarCandidatura(dados)
+  if (!env.ok) {
+    console.warn(`[candidatura-pendente] ${discreto(whatsapp)}: RH ainda não recebeu (${env.status ?? env.motivo})`)
+    return
+  }
+  fichasPendentes.remover(whatsapp)
+  if (env.conflito) return anotarConflito(whatsapp, assinaturaDaFicha(dados))
+  if (p.primeiraVez) marcarConcluida(whatsapp)
+  const estado = getEstado(whatsapp)
+  if (estado) setEstado(whatsapp, { ...estado, registrado: true, conflitoRH: null })
+  console.log(`[candidatura-pendente] ${discreto(whatsapp)}: ficha finalmente registrada no RH`)
+  await mandarDocumentosGuardados(whatsapp)
 }
 
 async function rodarResumoRecrutamento() {
@@ -1244,9 +1353,25 @@ relogioResumo.unref?.()
 
 const relogioLembretes = setInterval(() => {
   rodarLembretes().catch(e => console.error('[lembrete]', e.message))
-  reenviarCandidaturasPendentes().catch(e => console.error('[candidatura-pendente]', e.message))
 }, 15 * 60 * 1000)
 relogioLembretes.unref?.()
+
+// O que o RH não recebeu: a ficha primeiro, e só depois os documentos dela.
+// Uma volta por vez: com o RH lento, a seguinte começaria por cima desta.
+let reenviando = false
+const relogioReenvio = setInterval(async () => {
+  if (reenviando) return
+  reenviando = true
+  try {
+    await reenviarCandidaturasPendentes()
+    await reenviarDocumentosQueFalharam()
+  } catch (e) {
+    console.error('[reenvio]', e.message)
+  } finally {
+    reenviando = false
+  }
+}, Number(process.env.REENVIO_RH_MS || 15 * 60 * 1000))
+relogioReenvio.unref?.()
 
 /*
   Cobrança de documento de FUNCIONÁRIO.

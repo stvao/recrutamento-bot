@@ -27,7 +27,7 @@ export const JANELA_FORA_DO_AR_MS = Number(process.env.JANELA_FORA_DO_AR_H || 24
 const MAX_VISTAS = 5000
 
 /**
- * Cria o filtro. Um por conexão: guarda os ids já vistos, para a mesma
+ * Cria o filtro. Um por processo (baileys.js): guarda os ids já vistos, para a mesma
  * mensagem não ser atendida duas vezes — uma entregue como 'append' e de novo
  * como 'notify' numa nova tentativa, por exemplo.
  */
@@ -58,6 +58,14 @@ export function criarFiltro() {
       const quando = Number(msg.messageTimestamp ?? 0) * 1000
       if (!quando || agora - quando > JANELA_FORA_DO_AR_MS) return { atender: false, foraDoAr: false }
     }
+
+    /*
+      Mensagem que chegou sem dar para abrir (falha de criptografia): o
+      WhatsApp entrega um aviso vazio e, segundos depois, a mensagem de verdade
+      com o MESMO id. Anotando o id do aviso, a de verdade era descartada como
+      repetida — e a pessoa ficava sem resposta.
+    */
+    if (!msg?.message) return { atender: !vistas.has(msg?.key?.id), foraDoAr: false }
 
     if (!primeiraVez(msg?.key?.id)) return { atender: false, foraDoAr: false }
     return { atender: true, foraDoAr: type === 'append' }

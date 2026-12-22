@@ -102,13 +102,13 @@ ok('resposta quando está tudo', /já tá tudo aqui/.test(respostaDaPendencia({}
   const sv = readFileSync(join(aqui, '..', 'src', 'server.js'), 'utf8')
   const st = readFileSync(join(aqui, '..', 'src', 'store.js'), 'utf8')
   ok('o RH pede documentos pelo robô', /app\.post\('\/enviar-pedido'/.test(sv))
-  ok('  e o pedido exige autorização', /'\/enviar-pedido', async \(req, res\) => \{\s+if \(!simuladorAutorizado\(req\)\)/.test(sv))
+  ok('  e o pedido exige autorização', /'\/enviar-pedido', rota\(async \(req, res\) => \{\s+if \(!simuladorAutorizado\(req\)\)/.test(sv))
   ok('aprovado com pedido tem atendimento próprio', /atenderAprovado\(msg, ficha\)/.test(sv))
   ok('lembrete de cadastro agendado', /lembrete\.decidir\(/.test(sv))
   ok('resumo do recrutamento agendado', /rodarResumoRecrutamento/.test(sv))
   ok('lembrete de documentos agendado', /quemLembrarDocumentos\(\)/.test(sv))
   ok('o lembrete não reinicia o relógio da conversa', /export function marcarLembrado/.test(st) && !/marcarLembrado[\s\S]{0,400}atualizadoEm: Date\.now\(\)/.test(st))
-  ok('a marca de registrado vem do servidor, depois do ok do RH', /setEstado\(from, \{ \.\.\.r\.estado, registrado: true \}\)/.test(sv))
+  ok('a marca de registrado vem do servidor, depois do ok do RH', /setEstado\(from, \{ \.\.\.r\.estado, registrado: true, conflitoRH: null \}\)/.test(sv))
   ok('documento guardado agora é em disco', /guardados\.guardar\(/.test(sv) && !/const documentosGuardados = new Map/.test(sv))
 }
 

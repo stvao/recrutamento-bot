@@ -264,11 +264,42 @@ function citada(msg) {
 
 
 /**
- * Abre a conexão.
+ * Um filtro por PROCESSO, e não por conexão: o que já foi atendido continua
+ * atendido depois de uma queda. Criado a cada conexão, ele esquecia tudo — e
+ * a mensagem reentregue ao reconectar era respondida, ou lançada, de novo.
+ */
+const deveAtender = criarFiltro()
+
+/** A espera antes de reconectar, crescendo a cada falha seguida (até 1 min). */
+const RECONECTAR_MS = Number(process.env.BAILEYS_RECONECTAR_MS || 5000)
+let falhasAoAbrir = 0
+
+function reconectar(aoReceber) {
+  setTimeout(() => conectar(aoReceber), Math.min(60_000, RECONECTAR_MS * (falhasAoAbrir + 1)))
+}
+
+/**
+ * Abre a conexão, e insiste.
  *
- * `aoReceber(numero, texto)` deve devolver o texto da resposta (ou nada).
+ * Falhando ao abrir (disco, rede), tenta de novo. Antes a falha na primeira
+ * vez deixava o robô de pé e mudo até alguém reiniciar, e numa reconexão era
+ * rejeição solta — que derruba o processo.
  */
 export async function conectar(aoReceber) {
+  try {
+    const aberta = await abrir(aoReceber)
+    falhasAoAbrir = 0
+    return aberta
+  } catch (e) {
+    falhasAoAbrir++
+    console.error(`[whatsapp] não consegui abrir a conexão (${e.message}) — tentando de novo.`)
+    reconectar(aoReceber)
+    return null
+  }
+}
+
+/** `aoReceber(mensagem)` deve devolver o texto da resposta (ou nada). */
+async function abrir(aoReceber) {
   const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } =
     await import('@whiskeysockets/baileys')
 
@@ -360,18 +391,15 @@ export async function conectar(aoReceber) {
           console.error('[whatsapp] não consegui mover a sessão antiga:', e.message)
           return
         }
-        setTimeout(() => conectar(aoReceber), 5000)
+        reconectar(aoReceber)
         return
       }
 
       whatsappCaiu({ motivo })
       console.warn(`[whatsapp] conexão caiu (${motivo ?? 'motivo desconhecido'}) — reconectando em 5s…`)
-      setTimeout(() => conectar(aoReceber), 5000)
+      reconectar(aoReceber)
     }
   })
-
-  // Um filtro por conexão: lembra o que já foi atendido (ver recebimento.js).
-  const deveAtender = criarFiltro()
 
   // Espera a pessoa terminar de escrever antes de responder (ver rajada.js).
   const agrupar = criarAgrupador()
@@ -450,7 +478,7 @@ export async function conectar(aoReceber) {
       // verdade vem do campo alternativo ou do mapa da sessão. É ele que acha
       // a pessoa no RH. A resposta continua indo para `jid`, o endereço
       // original — responder para um @lid funciona.
-      const { numero: de, telefoneConhecido } = await telefoneDe(msg, {
+      const { numero: de, telefoneConhecido, lid } = await telefoneDe(msg, {
         grupo,
         lidMapping: sock.signalRepository?.lidMapping,
       })
@@ -515,7 +543,7 @@ export async function conectar(aoReceber) {
         if (audio) {
           const resposta = await aoReceber({
             canal: 'whatsapp', de, chat: de, ehGrupo: false, texto: null,
-            jidOriginal: jid, audioIlegivel: true,
+            jidOriginal: jid, lid, audioIlegivel: true,
             idMensagem: msg.key.id,
             enviadoEm: msg.messageTimestamp ? Number(msg.messageTimestamp) * 1000 : Date.now(),
           }).catch(e => {
@@ -562,6 +590,9 @@ export async function conectar(aoReceber) {
           // `de` são os dígitos do LID — um número que não existe. É por este
           // jid que o lembrete de 24h e o pedido de documentos chegam.
           jidOriginal: pessoal ? jid : null,
+          // Os dígitos do @lid, quando a mensagem trouxe — inclusive com o
+          // telefone conhecido: o RH reconhece a pessoa por um ou pelo outro.
+          lid: pessoal ? lid : null,
           chatNome: grupo ? (nomeDoGrupo.get(jid) ?? null) : null,
           ehGrupo: grupo,
           texto: textoAtendido,
@@ -744,6 +775,11 @@ function jaFalouIgual(jid, texto, agora = Date.now()) {
   return false
 }
 
+/** Não saiu: a mesma frase pode ser tentada de novo sem parecer repetição. */
+function naoFalou(jid, texto) {
+  if (ultimaFalada.get(jid)?.texto === texto) ultimaFalada.delete(jid)
+}
+
 async function responder(jid, texto, { citar = null, rapido = false, forcar = false } = {}) {
   if (!sock) return { ok: false }
   if (jaFalouIgual(jid, texto)) {
@@ -758,6 +794,7 @@ async function responder(jid, texto, { citar = null, rapido = false, forcar = fa
     const r = ritmo.podeEnviar(jid, { forcar })
     if (!r.pode) {
       if (r.avisarLog) console.log(`[ritmo] calado nesta conversa: ${r.motivo}. Fica para a equipe na central.`)
+      naoFalou(jid, texto)
       return { ok: false, calado: true, motivo: r.motivo }
     }
     await ritmo.esperarAVez()
@@ -788,6 +825,7 @@ async function responder(jid, texto, { citar = null, rapido = false, forcar = fa
 
     return { ok: true, id: enviada?.key?.id ?? null }
   } catch (e) {
+    naoFalou(jid, texto)
     console.error('[whatsapp] não consegui enviar:', e.message)
     return { ok: false, erro: e.message }
   }
