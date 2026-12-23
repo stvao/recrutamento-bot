@@ -20,7 +20,7 @@ import {
 import { conversar, montarFatos, iaDisponivel } from './ia.js'
 import {
   vagasAtuais, cidadesAtuais, perguntaExperiencia, alojamentoVale,
-  tetoDe, alojamentoParaDe, AUXILIO_TRANSPORTE_ESTAGIO,
+  tetoDe, soComGestor, alojamentoParaDe, AUXILIO_TRANSPORTE_ESTAGIO,
 } from './catalogo.js'
 import { proibidoNaConversa, foraDosFatos, FRASE_SEGURA } from './resposta-segura.js'
 import { fraseDeRegistro, PREFIXO_RESUMO } from './ficha-rh.js'
@@ -644,7 +644,11 @@ export async function atender(estado, mensagem, { paradoHa = null } = {}) {
     ...proibidoNaConversa(saida.resposta),
     ...foraDosFatos(saida.resposta, {
       vagas: vagas.map(v => ({
-        nome: v.nome, sinonimos: v.sinonimos, salario: v.salario, teto: tetoDe(v.nome),
+        // Com a cidade dita, vale o teto DELA; e onde o valor é com o gestor,
+        // nenhum número da função pode sair (dono, 23/12/2026).
+        nome: v.nome, sinonimos: v.sinonimos,
+        salario: soComGestor(estado.cidade, v.nome) ? null : v.salario,
+        teto: tetoDe(v.nome, estado.cidade),
         auxilio: /^estagi/i.test(v.nome) ? AUXILIO_TRANSPORTE_ESTAGIO : null,
       })),
       cidades: cidades.map(c => ({ nome: c.nome, alojamentoPara: alojamentoParaDe(c) })),

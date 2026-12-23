@@ -25,7 +25,7 @@
  * do dono, 13/09/2026): o CPF é o cadastro único no RH. O valor nunca volta
  * para o modelo — ele só sabe que "já foi informado".
  */
-import { tetoDe, AUXILIO_TRANSPORTE_ESTAGIO, vagaAbertaEm, alojamentoParaDe, exigeCarteira, exigeComprovacao } from './catalogo.js'
+import { tetoDe, AUXILIO_TRANSPORTE_ESTAGIO, vagaAnunciadaEm, soComGestor, alojamentoParaDe, exigeCarteira, exigeComprovacao } from './catalogo.js'
 
 const CHAVE = process.env.GEMINI_API_KEY || ''
 
@@ -346,8 +346,13 @@ export function montarFatos({ vagas, cidades, jornada }) {
       como combinado. A regra do dono é "até R$ 3.500", e o próprio
       catalogo.js diz que o teto é possibilidade, nunca promessa.
     */
+    // Praia Grande e Peruíbe não têm faixa (dono, 23/12/2026).
+    const fixo = teto
+      ? cidades.filter(c => vagaAnunciadaEm(c, v.nome) && !tetoDe(v.nome, c) && (!Array.isArray(c.vagas) || c.vagas.length)).map(c => c.nome)
+      : []
     const faixa = teto
       ? `; pode chegar até ${reais(teto)} com experiência COMPROVADA EM CARTEIRA — quem define é o responsável na entrevista`
+        + (fixo.length ? `. ATENÇÃO: em ${fixo.join(' e ')} NÃO existe essa faixa, lá é ${salario} e ponto — nunca cite ${reais(teto)} para quem vai trabalhar nessas cidades` : '')
       : ''
     /*
       Com faixa, nada de "(exige experiência na função)".
@@ -374,7 +379,7 @@ export function montarFatos({ vagas, cidades, jornada }) {
   const juntar = (l) => l.length <= 1 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} e ${l.at(-1)}`
   const linhasCidades = cidades
     .map(c => {
-      const abertas = vagas.filter(v => vagaAbertaEm(c, v.nome)).map(v => v.nome)
+      const abertas = vagas.filter(v => vagaAnunciadaEm(c, v.nome)).map(v => v.nome)
       if (!abertas.length) return null
       const aloja = alojamentoParaDe(c)
       const semAloja = abertas.filter(n => !aloja.some(a => a.toLowerCase() === n.toLowerCase()))
@@ -386,6 +391,8 @@ export function montarFatos({ vagas, cidades, jornada }) {
     .filter(Boolean)
     .join('\n')
   const temMeioOficial = vagas.some(v => /meio oficial/i.test(v.nome))
+  // Onde meio oficial não se anuncia e o valor é com o gestor (dono, 23/12/2026).
+  const comGestor = cidades.filter(c => (!Array.isArray(c.vagas) || c.vagas.length) && soComGestor(c, 'Meio Oficial')).map(c => c.nome)
 
   // Informado pelo dono em 10/09/2026. O que muda com frequência (vagas,
   // salários, cidades, alojamento) vem do RH; isto aqui é política da empresa.
@@ -412,11 +419,22 @@ PREFERÊNCIA: hoje a empresa prefere MEIO OFICIAL a ajudante (mas também
 contrata ajudante). Quem pede ajudante/servente numa cidade que contrata meio
 oficial: pergunte se já tem prática de meio oficial e como comprova
 (carteira ou outro comprovante); se tiver, registre a vaga como Meio Oficial.
+` : ''}${comGestor.length ? `
+MEIO OFICIAL EM ${comGestor.join(' E ').toUpperCase()}: NÃO é vaga anunciada
+nessas cidades. Nunca ofereça, nunca cite e nunca sugira meio oficial para
+quem vai trabalhar lá — a PREFERÊNCIA acima não vale nelas. Lá o que se
+oferece a quem não é pedreiro é ajudante de obras (servente). Só se a PRÓPRIA
+pessoa disser que é meio oficial: registre a vaga como Meio Oficial e diga que
+o valor é combinado direto com o gestor. Não diga salário nenhum para meio
+oficial nessas cidades.
 ` : ''}
 JORNADA: ${jornada}
 
-FORMAS DE CONTRATAÇÃO: carteira assinada (CLT), diária ou empreita. O formato
-é combinado com o responsável na entrevista.
+FORMA DE CONTRATAÇÃO (dono, 23/12/2026): NUNCA diga que a contratação é CLT ou
+com carteira assinada, nem que é diária ou empreita. Se perguntarem como é a
+contratação ou se registra, responda só que isso se combina direto com o
+gestor. (Perguntar se a PESSOA já teve registro em carteira na função continua
+valendo: é a experiência dela, não a nossa forma de contratar.)
 VALE-TRANSPORTE: a partir do primeiro dia de trabalho. Não é adiantado: a
 pessoa começa e, chegando na obra, o RH envia o vale.
 PASSAGEM PARA CHEGAR NA OBRA (quem mora longe): a empresa NÃO faz

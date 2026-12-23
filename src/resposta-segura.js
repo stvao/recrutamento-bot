@@ -160,6 +160,24 @@ export const FRASE_SEGURA =
  * proibidoEm(), o TEXTO nunca entra no retorno: ele está sendo descartado
  * justamente por conter isso.
  */
+/**
+ * A resposta diz como a empresa contrata (CLT, carteira assinada)?
+ *
+ * O dono (23/12/2026): nunca dizer; quem fala disso é o gestor. Perguntar se
+ * a PESSOA já teve registro em carteira continua valendo, por isso a pergunta
+ * e o "vc tem/teve" ficam de fora.
+ */
+function afirmaFormaDeContratacao(texto) {
+  return String(texto ?? '').split(/(?<=[.!?\n])/).some(frase => {
+    const f = frase.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    if (/\bclt\b/.test(f)) return !/\?\s*$/.test(f.trim())
+    if (!/carteira assinada|registr\w+ em carteira|assin\w+ (a |sua )?carteira/.test(f)) return false
+    if (/\?\s*$/.test(f.trim())) return false
+    if (/\b(vc|voce|ja) (ja )?(tem|teve|trabalhou|possui)\b|obrigatorio|comprov|precisa|exig|na funcao|sem (o )?registro/.test(f)) return false
+    return /\b(trabalhamos|contratamos|contrata\w*|registramos|somos|a gente registra|e com|e de|sera|vai ser|regime)\b/.test(f)
+  })
+}
+
 export function proibidoNaConversa(texto) {
   const t = String(texto ?? '')
   const achados = []
@@ -167,6 +185,7 @@ export function proibidoNaConversa(texto) {
   if (DADO_BANCARIO.test(t)) achados.push('dado_bancario')
   if (REGRAS.link.test(t)) achados.push('link')
   if (prometePassagem(t)) achados.push('passagem_adiantada')
+  if (afirmaFormaDeContratacao(t)) achados.push('forma_contratacao')
   return achados
 }
 

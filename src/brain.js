@@ -13,7 +13,7 @@ import { fraseDeRegistro } from './ficha-rh.js'
 import {
   vagasAtuais, cidadesAtuais, termosDasVagas, tetoDe, alojamentoVale,
   perguntaExperiencia, AUXILIO_TRANSPORTE_ESTAGIO,
-  vagaAbertaEm, vagasDaCidade, cidadesComVaga, alojamentoParaDe,
+  vagaAbertaEm, vagasDaCidade, cidadesComVaga, alojamentoParaDe, soComGestor, cidadesSemTeto,
   exigeCarteira, exigeComprovacao,
 } from './catalogo.js'
 
@@ -195,13 +195,21 @@ function juntar(nomes) {
  * nunca como promessa", e o prompt diz que salário acima do inicial nunca é
  * promessa; só o código dizia o contrário.
  */
-function faixaSalarial(v) {
+function faixaSalarial(v, cidade = null) {
   if (!v.salario) return 'a combinar'
-  const teto = tetoDe(v.nome)
-  return teto
-    ? `a partir de ${fmtMoeda(v.salario)}; pode chegar até ${fmtMoeda(teto)} com experiência comprovada em carteira — quem define é o responsável na entrevista`
-    : fmtMoeda(v.salario)
+  // Praia Grande e Peruíbe não têm faixa (dono, 23/12/2026): com a cidade
+  // dita, vale o teto DELA; sem cidade, a faixa sai com a ressalva.
+  const teto = tetoDe(v.nome, cidade)
+  if (!teto) return fmtMoeda(v.salario)
+  const fixo = cidade ? [] : cidadesSemTeto(v.nome).map(c => c.nome)
+  return `a partir de ${fmtMoeda(v.salario)}; pode chegar até ${fmtMoeda(teto)} com experiência comprovada em carteira — quem define é o responsável na entrevista`
+    + (fixo.length ? ` (em ${juntar(fixo)} é ${fmtMoeda(v.salario)})` : '')
 }
+
+/** Meio oficial em Praia Grande e Peruíbe: valor só com o gestor. */
+const VALOR_COM_GESTOR = (c, vaga) =>
+  `Para ${vaga.toLowerCase()} em ${c.nome}, o valor é combinado direto com o gestor.`
+const avisoGestor = (c, vaga) => (c && vaga && soComGestor(c, vaga) ? ` ${VALOR_COM_GESTOR(c, vaga)}` : '')
 
 /**
  * Funções que existem na obra, mas NÃO estão abertas.
@@ -321,7 +329,9 @@ export function responderFAQ(msg, estado = {}) {
       // dizer QUANDO registra.
       return { texto: 'Isso você combina direto com o responsável quando ele te ligar.' }
     }
-    return { texto: 'Trabalhamos com carteira assinada (CLT), diária ou empreita — o formato é combinado com o responsável na entrevista.' }
+    // O dono (23/12/2026): nunca dizer que a contratação é CLT, nem outra
+    // forma. Quem fala disso é o gestor.
+    return { texto: 'A forma de contratação você combina direto com o gestor, quando ele te ligar.' }
   }
   // O DIA do pagamento antes do salário: "quando cai o pagamento" não é
   // "quanto paga".
@@ -375,8 +385,11 @@ export function responderFAQ(msg, estado = {}) {
     if (v && ehVagaDeEstagio(v)) {
       return { texto: `A bolsa de estágio é de ${faixaSalarial(v)}, mais ${fmtMoeda(AUXILIO_TRANSPORTE_ESTAGIO)} de auxílio-transporte. ${REQUISITO_ESTAGIO}` }
     }
-    if (v) return { texto: v.salario ? `O salário de ${v.nome} é ${faixaSalarial(v)}.` : `Para ${v.nome} o salário é a combinar, conforme a sua experiência.` }
-    return { texto: `Os salários:\n${vagasAtuais().map(v => `• ${v.nome}: ${faixaSalarial(v)}`).join('\n')}` }
+    // A cidade dita na pergunta, ou a já escolhida: o valor é o DELA.
+    const c = matchCidade(msg) || cidadeDoEstado(estado)
+    if (v && soComGestor(c, v.nome)) return { texto: VALOR_COM_GESTOR(c, v.nome) }
+    if (v) return { texto: v.salario ? `O salário de ${v.nome} é ${faixaSalarial(v, c)}.` : `Para ${v.nome} o salário é a combinar, conforme a sua experiência.` }
+    return { texto: `Os salários${c ? ` em ${c.nome}` : ''}:\n${vagasDaCidade(c).map(v => `• ${v.nome}: ${faixaSalarial(v, c)}`).join('\n')}` }
   }
   if (temAlguma(msg, ['horario', 'que horas', 'dias', 'jornada', 'expediente', 'turno'])) {
     return { texto: `A jornada é: ${JORNADA}` }
@@ -442,7 +455,7 @@ export function responderFAQ(msg, estado = {}) {
       12/09/2026, em que dava para começar sem experiência.
     */
     if (v) {
-      if (exigeCarteira(v.nome)) return { texto: `${REQUISITO_CARTEIRA(v.nome)}${tetoDe(v.nome) && v.salario ? ` O salário é ${faixaSalarial(v)}.` : ''}` }
+      if (exigeCarteira(v.nome)) return { texto: `${REQUISITO_CARTEIRA(v.nome)}${tetoDe(v.nome) && v.salario ? ` O salário é ${faixaSalarial(v, cidadeDoEstado(estado))}.` : ''}` }
       if (exigeComprovacao(v.nome)) return { texto: REQUISITO_COMPROVACAO(v.nome) }
       if (ehVagaDeEstagio(v)) return { texto: REQUISITO_ESTAGIO }
       if (!v.profissional) return { texto: `Para ${v.nome} não é preciso experiência.` }
@@ -550,7 +563,10 @@ function avancar(estado, mensagem) {
         return { estado: { ...estado, etapa: 'vagaOutros' }, resposta: 'Sem problema! Qual é a função que você procura? Pode escrever.' }
       }
       const daCidade = cidadeDoEstado(estado)
-      const v = matchVaga(mensagem, vagasDaCidade(daCidade))
+      // Meio oficial em Praia Grande/Peruíbe não está na lista, mas quem diz
+      // que é tem a ficha feita — e o valor fica com o gestor.
+      const dita = vagaCitadaExata(mensagem)
+      const v = (dita && soComGestor(daCidade, dita.nome)) ? dita : matchVaga(mensagem, vagasDaCidade(daCidade))
       if (!v) {
         const tent = (estado.tentativasVaga || 0) + 1
         const dica = ''
@@ -573,7 +589,9 @@ function avancar(estado, mensagem) {
         e o "pronto para ligar" marcava "experiência" como faltando.
       */
       const base = { ...estado, vaga: v.nome, vagaProfissional: perguntaExperiencia(v.nome), tentativasVaga: 0 }
-      const escolha = `Boa escolha! Vaga de *${v.nome}*${v.salario ? ` (${fmtMoeda(v.salario)})` : ' (salário a combinar)'}.`
+      const escolha = soComGestor(daCidade, v.nome)
+        ? `Certo, *${v.nome}*. ${VALOR_COM_GESTOR(daCidade, v.nome)}`
+        : `Boa escolha! Vaga de *${v.nome}*${v.salario ? ` (${fmtMoeda(v.salario)})` : ' (salário a combinar)'}.`
       if (base.vagaProfissional) {
         return { estado: { ...base, etapa: 'experiencia' }, resposta: `${escolha}\n\nVocê tem experiência na função de ${v.nome}? (sim ou não)` }
       }
@@ -656,15 +674,15 @@ function avancar(estado, mensagem) {
         const pede = perguntaExperiencia(jaDisse.nome)
         const base = { ...comCidade, vaga: jaDisse.nome, vagaProfissional: pede, tentativasVaga: 0 }
         return pede
-          ? { estado: { ...base, etapa: 'experiencia' }, resposta: `${ondeEh}\n\nVocê tem experiência na função de ${jaDisse.nome}? (sim ou não)` }
-          : { estado: { ...base, etapa: 'nome' }, resposta: `${ondeEh}\n\nPara finalizar, qual é o seu nome completo?` }
+          ? { estado: { ...base, etapa: 'experiencia' }, resposta: `${ondeEh}${avisoGestor(c, jaDisse.nome)}\n\nVocê tem experiência na função de ${jaDisse.nome}? (sim ou não)` }
+          : { estado: { ...base, etapa: 'nome' }, resposta: `${ondeEh}${avisoGestor(c, jaDisse.nome)}\n\nPara finalizar, qual é o seu nome completo?` }
       }
 
       // Já tinha dito a vaga antes da cidade: segue sem perguntar de novo.
       if (estado.vaga) {
         return perguntaExperiencia(estado.vaga)
-          ? { estado: { ...comCidade, etapa: 'experiencia' }, resposta: `${ondeEh}\n\nVocê tem experiência na função de ${estado.vaga}? (sim ou não)` }
-          : { estado: { ...comCidade, etapa: 'nome' }, resposta: `${ondeEh}\n\nPara finalizar, qual é o seu nome completo?` }
+          ? { estado: { ...comCidade, etapa: 'experiencia' }, resposta: `${ondeEh}${avisoGestor(c, estado.vaga)}\n\nVocê tem experiência na função de ${estado.vaga}? (sim ou não)` }
+          : { estado: { ...comCidade, etapa: 'nome' }, resposta: `${ondeEh}${avisoGestor(c, estado.vaga)}\n\nPara finalizar, qual é o seu nome completo?` }
       }
 
       return {

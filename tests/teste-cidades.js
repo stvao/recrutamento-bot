@@ -106,8 +106,8 @@ ok('vaga em Bastos: diz as funções', /em Bastos estamos contratando meio ofici
 // ── O que a IA recebe ──────────────────────────────────────────────────
 {
   const f = montarFatos({ vagas: catalogo.vagasAtuais(), cidades: catalogo.cidadesAtuais(), jornada: JORNADA })
-  ok('fatos: Peruíbe com o que contrata', /Peruíbe: contrata meio oficial, servente, pedreiro, carpinteiro e estagiário/.test(f))
-  ok('fatos: alojamento de Peruíbe por função', /alojamento SÓ para pedreiro e carpinteiro \(meio oficial, servente e estagiário NÃO fica alojado\)/.test(f))
+  ok('fatos: Peruíbe com o que contrata', /Peruíbe: contrata servente, pedreiro, carpinteiro e estagiário/.test(f))
+  ok('fatos: alojamento de Peruíbe por função', /alojamento SÓ para pedreiro e carpinteiro \(servente e estagiário NÃO fica alojado\)/.test(f))
   ok('fatos: Itapevi fora', !/Itapevi/.test(f))
   ok('fatos: preferência por meio oficial', /prefere MEIO OFICIAL/.test(f))
 }

@@ -204,8 +204,30 @@ export function cidadesAtuais() {
  */
 const TETO_SALARIAL = { pedreiro: 3500, carpinteiro: 3500 }
 
-export function tetoDe(nomeVaga) {
+/**
+ * Praia Grande e Peruíbe (dono, 23/12/2026).
+ *
+ * Nas duas o pedreiro ganha o salário do quadro, sem faixa: o "até R$ 3.500"
+ * vale só para as outras cidades. E meio oficial não é vaga anunciada lá —
+ * o que se oferece é ajudante de obras (servente). Se a pessoa disser que é
+ * meio oficial, a ficha segue, e o valor é combinado com o gestor: o robô
+ * não diz salário.
+ */
+const CIDADES_SEM_TETO = ['praia grande', 'peruibe']
+const SO_COM_GESTOR = { 'praia grande': ['meio oficial'], 'peruibe': ['meio oficial'] }
+const nomeDaCidade = (c) => norm((typeof c === 'string' ? c : c?.nome) ?? '')
+
+/** Com a cidade, o teto DELA (nenhum em Praia Grande e Peruíbe). */
+export function tetoDe(nomeVaga, cidade = null) {
+  if (cidade && CIDADES_SEM_TETO.includes(nomeDaCidade(cidade))) return null
   return TETO_SALARIAL[norm(nomeVaga ?? '')] ?? null
+}
+
+/** Nesta cidade, esta função não se anuncia e o valor é com o gestor? */
+export function soComGestor(cidade, nomeVaga) {
+  const funcoes = SO_COM_GESTOR[nomeDaCidade(cidade)]
+  const v = norm(nomeVaga ?? '')
+  return Boolean(funcoes && v) && funcoes.some(f => v.includes(f))
 }
 
 /**
@@ -250,20 +272,38 @@ const mesmoNome = (a, b) => norm(a ?? '') === norm(b ?? '')
  */
 export function vagaAbertaEm(cidade, nomeVaga) {
   if (!cidade || !nomeVaga) return true
+  // Não se anuncia, mas quem aparece dizendo que é tem a ficha feita.
+  if (soComGestor(cidade, nomeVaga)) return true
   if (!Array.isArray(cidade.vagas)) return true
   return cidade.vagas.some(v => mesmoNome(v, nomeVaga))
 }
 
-/** As vagas abertas nesta cidade (todas, sem cidade). */
+/**
+ * Esta vaga é ANUNCIADA nesta cidade? É o que vale para listar e oferecer.
+ * Difere de vagaAbertaEm() só no que é combinado com o gestor.
+ */
+export function vagaAnunciadaEm(cidade, nomeVaga) {
+  if (cidade && soComGestor(cidade, nomeVaga)) return false
+  return vagaAbertaEm(cidade, nomeVaga)
+}
+
+/** As cidades onde esta vaga é anunciada e NÃO tem faixa até o teto. */
+export function cidadesSemTeto(nomeVaga) {
+  if (!tetoDe(nomeVaga)) return []
+  return cidadesAtuais().filter(c => vagaAnunciadaEm(c, nomeVaga) && !tetoDe(nomeVaga, c)
+    && (!Array.isArray(c.vagas) || c.vagas.length))
+}
+
+/** As vagas anunciadas nesta cidade (todas, sem cidade). */
 export function vagasDaCidade(cidade) {
-  return vagasAtuais().filter(v => vagaAbertaEm(cidade, v.nome))
+  return vagasAtuais().filter(v => vagaAnunciadaEm(cidade, v.nome))
 }
 
 /** As cidades que estão contratando — e, com vaga, as que contratam ELA. */
 export function cidadesComVaga(nomeVaga = null) {
   return cidadesAtuais().filter(c =>
     (!Array.isArray(c.vagas) || c.vagas.some(v => vagasAtuais().some(x => mesmoNome(x.nome, v))))
-    && (!nomeVaga || vagaAbertaEm(c, nomeVaga)))
+    && (!nomeVaga || vagaAnunciadaEm(c, nomeVaga)))
 }
 
 /** Quem pode ficar no alojamento desta cidade (vazio se ela não tem). */

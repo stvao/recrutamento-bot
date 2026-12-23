@@ -115,9 +115,10 @@ ok('sem vaga escolhida: explica as duas funções',
 // ── Registro: formas de contratação, e NUNCA quando ────────────────────
 {
   const r = texto('é registrado?')
-  ok('registro: diz CLT', /CLT/.test(r))
-  ok('registro: diz diária e empreita', /di[aá]ria/.test(r) && /empreita/.test(r))
-  ok('registro: combinado na entrevista', /entrevista/.test(r))
+  // O dono (23/12/2026): nunca dizer a forma de contratação; é com o gestor.
+  ok('registro: não diz CLT', !/CLT|carteira assinada/i.test(r))
+  ok('registro: não diz diária nem empreita', !/di[aá]ria|empreita/.test(r))
+  ok('registro: combinado com o gestor', /gestor/.test(r))
   ok('registro: não diz quando registra', !/primeiro dia|sem registro|semanas|depois/i.test(r))
   ok('registro: não é mais "Sim, é CLT 👍"', !/^Sim/.test(r))
 }
@@ -209,7 +210,7 @@ ok('jornada continua', /segunda a quinta/i.test(texto('qual o horario?')) && JOR
   ok('fatos: teto só na linha do pedreiro',
     /Pedreiro:.*até R\$\s?3\.500,00/.test(f) && !/Servente:.*3500/.test(f) && !/Estagi.rio:.*3500/.test(f))
   ok('fatos: alojamento como está no RH', /Bastos: contrata .*; alojamento/.test(f) && /Buritama: contrata .*; NÃO tem alojamento/.test(f))
-  ok('fatos: formas de contratação', /CLT/.test(f) && /diária/.test(f) && /empreita/.test(f))
+  ok('fatos: forma de contratação é com o gestor', /NUNCA diga que a contratação é CLT/.test(f) && /direto com o\s+gestor/.test(f))
   ok('fatos: pagamento e vale', /5º dia útil/.test(f) && /dia 20/.test(f))
   ok('fatos: alimentação', /almoço/.test(f) && /café/.test(f))
   ok('fatos: idade', /18 anos/.test(f))
