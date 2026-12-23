@@ -105,5 +105,31 @@ ok('texto comum fica igual', semDocumento('sou pedreiro há 8 anos, salário 350
   ok('nenhum \\b virou backspace', ![sv, bl, ia, at].some(t => t.includes(String.fromCharCode(8))))
 }
 
+// ── Carteira de trabalho: os registros, um a um ────────────────────────
+{
+  const { conferirVinculos } = await import('../src/ia-documento.js')
+  const hoje = new Date(2026, 11, 23)
+  const l = conferirLeitura({ tipo: 'ctps', nome: 'Fulano de Tal', cpf: '', rg: '', resumo: 'pedreiro', confianca: 'alta', vinculos: [
+    { empresa: '  CONSTRUTORA   A LTDA ', funcao: 'Pedreiro', admissao: '2024-03-01', saida: '2026-09-15' },
+    { empresa: 'Obra B', funcao: 'Servente', admissao: '2026-10', saida: '' },
+  ] })
+  ok('ctps: leva os registros', l.vinculos.length === 2 && l.vinculos[0].empresa === 'CONSTRUTORA A LTDA')
+  ok('ctps: registro em aberto fica sem saída', l.vinculos[1].saida === null && l.vinculos[1].admissao === '2026-10')
+  const c = conferirLeitura({ tipo: 'curriculo', nome: '', cpf: '', rg: '', resumo: 'x', confianca: 'alta', vinculos: [{ empresa: 'A', funcao: 'Pedreiro', admissao: '2020-01', saida: '' }] })
+  ok('currículo: não vira registro em carteira', c.vinculos === undefined)
+  const v = conferirVinculos([
+    { empresa: 'A', funcao: 'x', admissao: '03/2024', saida: 'atual' },
+    { empresa: 'B', funcao: 'x', admissao: '2031-01', saida: '' },
+    { empresa: 'C', funcao: 'x', admissao: '2025-06', saida: '2024-01' },
+    { empresa: '', funcao: '', admissao: '2020-01', saida: '' },
+    'lixo',
+  ], hoje)
+  ok('ctps: data fora do formato vira null', v[0].admissao === null && v[0].saida === null)
+  ok('ctps: data no futuro vira null', v[1].admissao === null)
+  ok('ctps: saída antes da entrada não entra na conta', v[2].admissao === null && v[2].saida === null)
+  ok('ctps: registro sem empresa nem função sai', v.length === 3)
+  ok('ctps: no máximo 40 registros', conferirVinculos(Array.from({ length: 60 }, () => ({ empresa: 'A', funcao: 'B', admissao: '2020-01', saida: '2020-02' })), hoje).length === 40)
+}
+
 console.log(falhas ? `\n${falhas} falharam.` : '\nTodos passaram.')
 process.exit(falhas ? 1 : 0)
