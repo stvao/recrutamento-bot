@@ -74,6 +74,20 @@ const naoSei = responder(emPeruibe, 'qualquer coisa')
 ok('roteiro: lista oferecida em Peruíbe sem meio oficial', !/meio oficial/i.test(naoSei.resposta))
 const moSal = responderFAQ('quanto paga meio oficial?', emPeruibe)?.texto ?? ''
 ok('roteiro: salário de meio oficial em Peruíbe é com o gestor', /gestor/.test(moSal) && !/R\$/.test(moSal))
+
+// A IA caiu e o roteiro entrou pela VAGA, sem cidade: pergunta a cidade, e
+// o nome dado depois vira nome (não "cidade não encontrada").
+{
+  const semCidade = { etapa: 'vaga', whatsapp: '5511999999999' }
+  const a = responder(semCidade, 'ajudante de obra')
+  ok('queda da IA: depois da vaga pede a cidade', a.estado.etapa === 'cidade' && /cidade/i.test(a.resposta) && !/nome completo/i.test(a.resposta))
+  const b = responder(a.estado, 'peruibe')
+  ok('queda da IA: depois da cidade pede o nome', b.estado.etapa === 'nome' && b.estado.cidade === 'Peruíbe')
+  const c = responder(b.estado, 'Fulano de Tal Souza')
+  ok('queda da IA: o nome fecha a ficha', c.acao?.tipo === 'criar_candidatura' && c.acao.dados.nomeCompleto === 'Fulano de Tal Souza' && c.acao.dados.cidadePreferencia === 'Peruíbe')
+  const d = responder({ etapa: 'vaga', cidade: 'Bastos' }, 'servente')
+  ok('com cidade, a vaga segue para o nome como antes', d.estado.etapa === 'nome')
+}
 console.log(falhas ? `\n${falhas} falha(s)` : '\ntudo certo')
 srv.close()
 process.exit(falhas ? 1 : 0)

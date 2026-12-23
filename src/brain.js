@@ -592,6 +592,18 @@ function avancar(estado, mensagem) {
       const escolha = soComGestor(daCidade, v.nome)
         ? `Certo, *${v.nome}*. ${VALOR_COM_GESTOR(daCidade, v.nome)}`
         : `Boa escolha! Vaga de *${v.nome}*${v.salario ? ` (${fmtMoeda(v.salario)})` : ' (salário a combinar)'}.`
+      /*
+        Sem cidade ainda, a próxima pergunta é a CIDADE.
+
+        Quando a IA cai, o roteiro entra pela vaga (atendimento.js,
+        estadoDeRoteiro) sem a cidade. Aqui ele pedia o nome; a mensagem
+        seguinte voltava a entrar pela primeira coisa que falta — a cidade —
+        e o nome da pessoa recebia "Não encontrei essa cidade". Ela desistia,
+        e a ficha nunca era criada (186 conversas em 30 dias, 23/12/2026).
+      */
+      if (!base.cidade) {
+        return { estado: { ...base, etapa: 'cidade' }, resposta: `${escolha}\n\nEm qual cidade você quer trabalhar? (número ou nome)\n\n${listaCidadesTexto(v.nome)}` }
+      }
       if (base.vagaProfissional) {
         return { estado: { ...base, etapa: 'experiencia' }, resposta: `${escolha}\n\nVocê tem experiência na função de ${v.nome}? (sim ou não)` }
       }
@@ -605,6 +617,13 @@ function avancar(estado, mensagem) {
       const aberta = vagaCitadaExata(funcao) ?? matchVaga(funcao)
       if (aberta) {
         const pede = perguntaExperiencia(aberta.nome)
+        // Sem cidade ainda, pergunta a cidade (ver o passo 'vaga').
+        if (!estado.cidade) {
+          return {
+            estado: { ...estado, etapa: 'cidade', vaga: aberta.nome, vagaProfissional: pede, tentativasVaga: 0 },
+            resposta: `certo, ${aberta.nome.toLowerCase()}. em qual cidade vc quer trabalhar?\n\n${listaCidadesTexto(aberta.nome)}`,
+          }
+        }
         const proxima = pede ? 'experiencia' : 'nome'
         return {
           estado: { ...estado, etapa: proxima, vaga: aberta.nome, vagaProfissional: pede, tentativasVaga: 0 },
@@ -645,7 +664,7 @@ function avancar(estado, mensagem) {
             resposta: `certo, ${vagaDita.nome.toLowerCase()}. e em qual cidade vc quer trabalhar?\n\n${listaCidadesTexto(vagaDita.nome)}`,
           }
         }
-        return { estado, resposta: `Não encontrei essa cidade. Nossas obras são no interior e no litoral de São Paulo:\n\n${listaCidadesTexto(estado.vaga)}` }
+        return { estado, resposta: `Hoje só temos obra nestas cidades, no interior e no litoral de São Paulo. Em qual delas você consegue trabalhar? (número ou nome)\n\n${listaCidadesTexto(estado.vaga)}` }
       }
       /*
         Cidade que existe, mas sem a vaga (ou sem vaga nenhuma agora): diz o
