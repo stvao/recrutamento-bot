@@ -266,13 +266,11 @@ const COMANDA_OBRA = /gestor|gerente|encarregad|mestre|engenheir|supervis|coorde
  * retorno nem prazo, e não toca no assunto que a pessoa trouxe.
  */
 export function textoDoRecado(ficha) {
-  const cru = (ficha?.primeiroNome ?? '').trim()
-  const nome = cru ? cru[0].toUpperCase() + cru.slice(1).toLowerCase() : ''
-  const inicio = `oi${nome ? `, ${nome}` : ''}. essa é uma mensagem automática, não tem ninguém respondendo por aqui agora. `
-    + 'me fala qual é o seu problema que eu passo pra alguém ver depois'
+  const inicio = 'oi. essa é uma mensagem automática, não tem ninguém respondendo por aqui agora. '
+    + 'me fala qual é o seu problema que eu passo pra alguém ver depois.'
   return COMANDA_OBRA.test(ficha?.funcao ?? '')
-    ? `${inicio}.`
-    : `${inicio}. e fala também com o gestor da obra onde você está, que ele resolve mais rápido.`
+    ? inicio
+    : `${inicio} e fala também com o gestor da obra onde você está durante o expediente de trabalho, que ele resolve mais rápido.`
 }
 
 /** Só para teste: a lista de assuntos que nunca passam. */

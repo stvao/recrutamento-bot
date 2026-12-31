@@ -41,6 +41,7 @@ globalThis.__baileysFalso = {
 
 process.on('message', (m) => {
   if (m.tipo === 'chegou') sock.ev.emit('messages.upsert', { messages: [m.msg], type: m.como ?? 'notify' })
+  if (m.tipo === 'ligacao') sock.ev.emit('call', [m.call])
   if (m.tipo === 'caiu') sock.ev.emit('connection.update', { connection: 'close', lastDisconnect: { error: { output: { statusCode: 428 } } } })
   if (m.tipo === 'falharEnvio') falharEnvio = m.valor
   if (m.tipo === 'falharAbertura') falharAbertura = m.vezes

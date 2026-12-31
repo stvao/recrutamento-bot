@@ -142,6 +142,21 @@ if (r.saiu === null) {
   ok('quem não é do cadastro e cobra: continua sem resposta', para(H).length === 0)
 }
 
+// ── Candidato insistindo, e ligando ───────────────────────────────────────
+if (r.saiu === null) {
+  const I = '5511900000031', J = '5511900000032', K = '5511900000033'
+  const alertas = (n) => r.na('/api/integracao/alerta').filter(a => a.whatsapp === n)
+  const liga = (de, id, status) => r.manda({ tipo: 'ligacao', call: { id, chatId: `${de}@s.whatsapp.net`, from: `${de}@s.whatsapp.net`, status } })
+  r.chega(I, { texto: 'cadê a ligação' })
+  liga(J, 'l1', 'timeout')
+  liga(K, 'l2', 'accept'); liga(K, 'l2', 'terminate')
+  await ate(() => para(I).length === 1 && para(J).length === 1, 40000)
+  ok('insistindo na ligação: explica que é eletrônico e durante a semana', /eletrônico/.test(para(I)[0] ?? '') && /durante a semana/.test(para(I)[0] ?? ''))
+  ok('  e o RH fica sabendo', await ate(() => alertas(I).length === 1))
+  ok('ligou e ninguém atendeu: explica por escrito', /eletrônico/.test(para(J)[0] ?? ''))
+  ok('ligação atendida por alguém: não manda nada', para(K).length === 0)
+}
+
 // ── Pedido malformado numa rota ───────────────────────────────────────────
 if (r.saiu === null) {
   const posta = (corpo) => fetch(`${r.url}/simular`, {

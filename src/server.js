@@ -43,6 +43,7 @@ import * as triagem from './triagem.js'
 import * as gastos from './comprovantes/index.js'
 import * as limite from './limite.js'
 import { decidir as quemAtender, ehCobranca, atendeFuncionario } from './quem-atender.js'
+import * as insistencia from './insistencia.js'
 import * as maoHumana from './mao-humana.js'
 import { discreto } from './texto.js'
 import { webhookAceito, desafioDaVerificacao } from './porta-webhook.js'
@@ -392,6 +393,7 @@ async function rotear(msg) {
   }
 
   if (msg.ehGrupo) return null
+  if (msg.ligacao) return naFila(msg.de, () => atenderLigacao(msg))
 
   /*
     UMA mensagem por vez, por número.
@@ -492,6 +494,39 @@ async function recadoDeFuncionario(msg, ficha) {
   setEstado(msg.de, { ...getEstado(msg.de), recadoAvisadoEm: Date.now(), recadoPassado: false })
   console.log(`[atendimento] ${discreto(msg.de)}: funcionário sem ninguém atendendo — aviso de recado.`)
   return funcionario.textoDoRecado(ficha)
+}
+
+/** A explicação saiu: entra na conversa guardada e o RH fica sabendo. */
+function explicarHorario(msg, motivo) {
+  const e = getEstado(msg.de)
+  if (e?.modo === 'ia') {
+    setEstado(msg.de, {
+      ...e,
+      historico: [...(e.historico ?? []),
+        { de: 'candidato', texto: msg.texto ?? '(ligou para este número)' },
+        { de: 'maria', texto: insistencia.TEXTO_INSISTENCIA }],
+    })
+  }
+  console.log(`[atendimento] ${discreto(msg.de)}: ${motivo} — expliquei o horário.`)
+  avisarRH({ whatsapp: msg.de, motivo, trecho: (msg.texto ?? '').slice(0, 300) }).catch(() => {})
+  return insistencia.TEXTO_INSISTENCIA
+}
+
+/**
+ * Alguém ligou para o número e ninguém atendeu.
+ *
+ * Valem as mesmas portas das mensagens: calado onde há gente atendendo, com
+ * quem cobra pagamento, com fornecedor; funcionário ouve o aviso de recado.
+ */
+async function atenderLigacao(msg) {
+  if (!RECRUTAMENTO_LIGADO || maoHumana.atendidaPorGente(msg.de).atendida) return null
+  if (conferencia.foiCobradoRecentemente(msg.de)) return null
+  if (!insistencia.ligou(msg.de, { tocouAteOFim: msg.tocouAteOFim })) return null
+
+  const ficha = await quemE({ whatsapp: msg.de }).catch(() => null)
+  if (ficha?.tipo === 'funcionario') return recadoDeFuncionario({ ...msg, texto: '(ligou para este número)' }, ficha)
+  if (getEstado(msg.de)?.modo === 'calado' || !quemAtender({ texto: '', ficha }).atender) return null
+  return explicarHorario(msg, 'Ligou para o número do robô e ninguém atendeu')
 }
 
 async function atenderRecrutamento(msg) {
@@ -680,6 +715,9 @@ async function atenderRecrutamento(msg) {
   }
 
   if (ficha?.tipo === 'funcionario') return atenderFuncionario(msg, ficha)
+  if (insistencia.insistiu(msg.de, msg.texto)) {
+    return explicarHorario(msg, 'Está insistindo por ligação ou resposta')
+  }
   if (ficha?.tipo === 'candidato' && ficha.situacao === 'avancou') {
     const r = await atenderAprovado(msg, ficha)
     if (r !== undefined) return r
@@ -900,10 +938,10 @@ async function atenderAprovado(msg, ficha) {
     setEstado(msg.de, { ...(anterior ?? {}), modo: 'aprovado', whatsapp: msg.de, avisadoEm: Date.now() })
   }
   if (pend.faltam.length || pend.pixFalta) {
-    return respostaDaPendencia(pend, jaAvisou ? 'sobre isso o rh te responde' : 'vou pedir pra alguém do rh te responder')
+    return respostaDaPendencia(pend, jaAvisou ? 'sobre isso o rh te responde' : 'vou pedir pra alguém do rh te responder durante a semana, em horário comercial')
   }
   if (jaAvisou) return null
-  return `oi ${ficha.primeiroNome}, vou pedir pra alguém do rh te responder`
+  return `oi ${ficha.primeiroNome}, vou pedir pra alguém do rh te responder durante a semana, em horário comercial`
 }
 
 /**
@@ -946,7 +984,7 @@ async function atenderCandidatoConhecido(msg, ficha) {
       trecho: msg.texto,
     })
     setEstado(msg.de, { modo: 'candidato-conhecido', whatsapp: msg.de })
-    return `oi ${ficha.primeiroNome}, vou pedir pra alguém da equipe falar com você`
+    return `oi ${ficha.primeiroNome}, vou pedir pra alguém da equipe falar com você durante a semana, em horário comercial`
   }
 
   /*
@@ -1018,7 +1056,7 @@ async function primeiroContato(msg) {
       motivo: `disse que trabalha na empresa mas não achei no cadastro: "${r.nomeInformado}"`,
       trecho: msg.texto,
     })
-    return 'não achei seu cadastro com esse nome. já avisei a equipe, alguém vai falar com você'
+    return 'não achei seu cadastro com esse nome. já avisei a equipe, alguém fala com você durante a semana, em horário comercial'
   }
 
   /*

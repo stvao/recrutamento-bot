@@ -404,6 +404,32 @@ async function abrir(aoReceber) {
   // Espera a pessoa terminar de escrever antes de responder (ver rajada.js).
   const agrupar = criarAgrupador()
 
+  /*
+    Ligação para o número do robô. Não se recusa a chamada: ela toca também no
+    celular, e alguém pode querer atender. Só depois que ela ACABA sem ter sido
+    aceita é que o robô explica por escrito (quem decide é o server.js).
+  */
+  const ligacoesAceitas = new Set()
+  sock.ev.on('call', async (ligacoes) => {
+    for (const c of ligacoes ?? []) {
+      if (c.status === 'accept') { ligacoesAceitas.add(c.id); continue }
+      if (c.status !== 'timeout' && c.status !== 'terminate') continue
+      if (ligacoesAceitas.delete(c.id) || c.isGroup || c.offline) continue
+      try {
+        const jid = [c.from, c.chatId, c.callerPn].find(ehPrivado)
+        if (!jid || numeroDoJid(jid) === numeroConectado) continue
+        const de = ehPrivado(c.callerPn) ? numeroDoJid(c.callerPn) : await numeroDaConversa(jid)
+        const resposta = await aoReceber({
+          canal: 'whatsapp', de, chat: de, ehGrupo: false, texto: null, jidOriginal: jid,
+          ligacao: true, tocouAteOFim: c.status === 'timeout', idMensagem: c.id, enviadoEm: Date.now(),
+        })
+        if (resposta) await responder(jid, resposta)
+      } catch (e) {
+        console.error('[whatsapp] erro ao tratar ligação:', e.message)
+      }
+    }
+  })
+
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     // 'notify' é o que chega agora; 'append' inclui o que chegou com o robô
     // FORA DO AR. Antes o 'append' era descartado inteiro, e o comprovante

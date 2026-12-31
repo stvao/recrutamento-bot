@@ -315,7 +315,7 @@ export function responderFAQ(msg, estado = {}) {
   // Sem "auxilio": com tolerância ou sem, fica perto demais de "auxiliar",
   // que é como muita gente chama a vaga de servente.
   if (/\b(beneficio|bolsa familia|bpc|seguro desemprego)\b|nao (posso )?registrar|(perco|perder) o beneficio/.test(t)) {
-    return { texto: 'Essa parte eu prefiro que o responsável converse direto com você, tá? Vou pedir pra ele te chamar.', escalar: true }
+    return { texto: 'Essa parte eu prefiro que o responsável converse direto com você, tá? Vou pedir pra ele te chamar durante a semana, em horário comercial.', escalar: true }
   }
   /*
     Registro: diz as formas de contratação, e NUNCA quando o registro é
@@ -444,7 +444,7 @@ export function responderFAQ(msg, estado = {}) {
     return { texto: 'É preciso ter 18 anos ou mais.' }
   }
   if (/como funciona|proximo passo|como e o processo|tem entrevista|quando (me )?chamam/.test(t)) {
-    return { texto: 'Funciona assim: a gente conversa aqui e eu já preencho a sua ficha. Depois o responsável te liga, e aí marcamos a entrevista.' }
+    return { texto: 'Funciona assim: a gente conversa aqui e eu já preencho a sua ficha. Depois o responsável te liga, durante a semana e em horário comercial, e aí marcamos a entrevista.' }
   }
   if (temAlguma(msg, ['experiencia', 'precisa saber', 'sou iniciante', 'nunca trabalhei'])) {
     const v = matchVaga(msg) || (estado.vaga ? vagasAtuais().find(x => x.nome === estado.vaga) : null)
@@ -813,7 +813,7 @@ function avancar(estado, mensagem) {
       if (!estado.avisouPosFicha) {
         return {
           estado: { ...estado, avisouPosFicha: true },
-          resposta: 'sua ficha já está com o rh. vou pedir pra alguém te responder por aqui',
+          resposta: 'sua ficha já está com o rh. vou pedir pra alguém te responder durante a semana, em horário comercial',
           escalarHumano: true,
         }
       }

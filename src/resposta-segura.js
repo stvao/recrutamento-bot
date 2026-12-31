@@ -151,7 +151,7 @@ function prometePassagem(t) {
 
 /** O que a Maria Vitória diz quando a resposta dela foi barrada. */
 export const FRASE_SEGURA =
-  'deixa eu chamar aqui uma pessoa da equipe pra falar com você sobre isso, só um minutinho'
+  'isso é com uma pessoa da equipe. já deixei avisado, e alguém fala com vc durante a semana, em horário comercial'
 
 /**
  * O que há de proibido nesta resposta da conversa de recrutamento.

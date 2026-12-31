@@ -82,7 +82,9 @@ function ok(nome, condicao) {
 {
   const madrugada = oQueJaSabe({ vaga: 'Pedreiro' }, { agora: new Date('2026-09-17T05:00:00Z') })
   ok('de madrugada, avisa a hora', /AGORA SÃO 02h/.test(madrugada.texto))
-  ok('  e manda não prometer ligação hoje', /Não prometa ligação para hoje/.test(madrugada.texto))
+  ok('  e avisa que ninguém liga agora', /Ninguém liga agora/.test(madrugada.texto))
+  ok('domingo de tarde também', /HOJE É domingo.*Ninguém liga agora/.test(oQueJaSabe({ vaga: "Pedreiro" }, { agora: new Date("2026-12-27T17:00:00Z") }).texto))
+  ok('terça de manhã, não precisa', !/Ninguém liga agora/.test(oQueJaSabe({ vaga: "Pedreiro" }, { agora: new Date("2026-12-29T13:00:00Z") }).texto))
   const tarde = oQueJaSabe({ vaga: 'Pedreiro' }, { agora: new Date('2026-09-17T18:00:00Z') })
   ok('à tarde, sem esse aviso', /AGORA SÃO 15h/.test(tarde.texto) && !/Não prometa ligação/.test(tarde.texto))
 }
@@ -104,7 +106,7 @@ function ok(nome, condicao) {
   ok('a IA pergunta a cidade primeiro', /1\. EM QUAL CIDADE A PESSOA MORA/.test(ia))
   ok('a IA recusa "qualquer uma"', /"Qualquer uma", "tanto faz" ou "onde tiver" NÃO serve/.test(ia))
   ok('camisa e bota ficam para a contratação', /NÃO se pergunta agora: fica para a contratação/.test(ia))
-  ok('a IA confirma o interesse no fim', /posso passar sua ficha pro responsável te ligar/.test(ia))
+  ok('a IA confirma o interesse no fim', /posso passar sua ficha pro responsável\? ele liga durante/.test(ia))
   ok('o áudio tenta de novo antes de desistir', /Segunda rodada no primeiro modelo/.test(audio))
   ok('a confirmação vai para a ficha do RH', /'confirmouInteresse'/.test(rc))
   ok('nenhum caractere invisível entrou', ![ia, audio, rc].some(t => t.includes(String.fromCharCode(8))))

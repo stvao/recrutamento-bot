@@ -162,7 +162,7 @@ for (const pessoal of ['vale transporte tem?', 'e o meu vale?', 'quantos dias de
 {
   ok('o aviso manda procurar o gestor da obra', /gestor da obra/.test(textoDoRecado(JOSE)))
   ok('quem comanda a obra não ouve isso', !/gestor da obra/.test(textoDoRecado({ primeiroNome: 'Ana', funcao: 'Mestre de Obras' })))
-  ok('sem ficha não quebra', /^oi\. /.test(textoDoRecado(null)))
+  ok('sem ficha não quebra', /^oi\. /.test(textoDoRecado(null)) && !/undefined|null/.test(textoDoRecado(null)))
 }
 
 console.log(falhas ? `\n${falhas} falharam.` : '\nTodos passaram.')
