@@ -15,7 +15,7 @@
  */
 process.env.GEMINI_API_KEY = ''
 
-const { atender, conferir, ehAssuntoPessoal } = await import('../src/funcionario.js')
+const { atender, conferir, ehAssuntoPessoal, textoDoRecado } = await import('../src/funcionario.js')
 
 let falhas = 0
 function ok(desc, cond) {
@@ -156,6 +156,13 @@ for (const pessoal of ['vale transporte tem?', 'e o meu vale?', 'quantos dias de
 
   const r2 = await atender({ ficha: null, texto: 'oi' })
   ok('ficha nula não quebra', r2.resposta.length > 0)
+}
+
+// ── 6. O aviso de recado ──────────────────────────────────────────────────
+{
+  ok('o aviso manda procurar o gestor da obra', /gestor da obra/.test(textoDoRecado(JOSE)))
+  ok('quem comanda a obra não ouve isso', !/gestor da obra/.test(textoDoRecado({ primeiroNome: 'Ana', funcao: 'Mestre de Obras' })))
+  ok('sem ficha não quebra', /^oi\. /.test(textoDoRecado(null)))
 }
 
 console.log(falhas ? `\n${falhas} falharam.` : '\nTodos passaram.')

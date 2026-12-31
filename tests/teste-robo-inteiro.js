@@ -114,6 +114,34 @@ ok('falhou ao abrir: tenta de novo até conectar', r.abriu === 1 && r.saiu === n
   }
 }
 
+// ── Funcionário escreve e não tem ninguém atendendo ───────────────────────
+if (r.saiu === null) {
+  const F = '5511900000021', G = '5511900000022', H = '5511900000023'
+  const alertas = (n) => r.na('/api/integracao/alerta').filter(a => a.whatsapp === n)
+  r.rh.quem = () => ({ tipo: 'funcionario', primeiroNome: 'FULANO', funcao: 'Pedreiro', obra: 'Obra Teste' })
+  r.chega(F, { texto: 'oi, queria falar com o dono' })
+  await ate(() => para(F).length === 1, 20000) // frase longa: a pausa de "digitando" é maior
+  ok('funcionário ouve o aviso de recado', /mensagem automática/.test(para(F)[0] ?? '') && /gestor da obra/.test(para(F)[0] ?? ''))
+  ok('  e o RH é avisado', await ate(() => alertas(F).length === 1))
+  r.chega(F, { texto: 'a betoneira da obra quebrou' })
+  ok('  o recado que vem depois também vai ao RH', await ate(() => alertas(F).some(a => /betoneira/.test(a.trecho))))
+  r.chega(F, { texto: 'alguém responde?' })
+  await espera(600)
+  const avisos = r.log.split('aviso de recado').length - 1
+  ok('  o aviso não se repete, nem o alerta', para(F).length === 1 && avisos === 1 && alertas(F).length === 2)
+
+  r.chega(G, { texto: 'não recebi meu pagamento' })
+  await ate(() => para(G).length === 1, 20000)
+  ok('funcionário cobrando: ouve o mesmo aviso, sem falar de dinheiro', para(G).length === 1 && !/pagamento|dinheiro|receb/i.test(para(G)[0]))
+  ok('  e o alerta diz que é cobrança', await ate(() => alertas(G).some(a => /cobrança/.test(a.motivo))))
+
+  r.rh.quem = () => ({ tipo: 'desconhecido' })
+  r.chega(H, { texto: 'não recebi meu pagamento' })
+  await ate(() => alertas(H).length === 1)
+  await espera(300)
+  ok('quem não é do cadastro e cobra: continua sem resposta', para(H).length === 0)
+}
+
 // ── Pedido malformado numa rota ───────────────────────────────────────────
 if (r.saiu === null) {
   const posta = (corpo) => fetch(`${r.url}/simular`, {

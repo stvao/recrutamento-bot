@@ -252,6 +252,29 @@ export async function atender({ ficha, texto, historico = [] }) {
   }
 }
 
+/** De quanto em quanto tempo, no máximo, o aviso se repete na mesma conversa. */
+export const AVISO_RECADO_MS = 12 * 3600_000
+
+/** Quem já É o gestor da obra não ouve "fala com o gestor da obra". */
+const COMANDA_OBRA = /gestor|gerente|encarregad|mestre|engenheir|supervis|coordenad/i
+
+/**
+ * O que o funcionário ouve quando escreve e não há ninguém atendendo.
+ *
+ * Pedido do dono (30/12/2026): o silêncio fazia o pessoal da obra ficar
+ * esperando resposta neste número. O texto é fixo, sem modelo: não promete
+ * retorno nem prazo, e não toca no assunto que a pessoa trouxe.
+ */
+export function textoDoRecado(ficha) {
+  const cru = (ficha?.primeiroNome ?? '').trim()
+  const nome = cru ? cru[0].toUpperCase() + cru.slice(1).toLowerCase() : ''
+  const inicio = `oi${nome ? `, ${nome}` : ''}. essa é uma mensagem automática, não tem ninguém respondendo por aqui agora. `
+    + 'me fala qual é o seu problema que eu passo pra alguém ver depois'
+  return COMANDA_OBRA.test(ficha?.funcao ?? '')
+    ? `${inicio}.`
+    : `${inicio}. e fala também com o gestor da obra onde você está, que ele resolve mais rápido.`
+}
+
 /** Só para teste: a lista de assuntos que nunca passam. */
 export function ehAssuntoPessoal(texto) {
   return ASSUNTO_PESSOAL.test(texto || '')

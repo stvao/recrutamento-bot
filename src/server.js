@@ -42,7 +42,7 @@ import * as funcionario from './funcionario.js'
 import * as triagem from './triagem.js'
 import * as gastos from './comprovantes/index.js'
 import * as limite from './limite.js'
-import { decidir as quemAtender, ehCobranca } from './quem-atender.js'
+import { decidir as quemAtender, ehCobranca, atendeFuncionario } from './quem-atender.js'
 import * as maoHumana from './mao-humana.js'
 import { discreto } from './texto.js'
 import { webhookAceito, desafioDaVerificacao } from './porta-webhook.js'
@@ -455,6 +455,45 @@ function calar(msg, motivo) {
   return null
 }
 
+/**
+ * Funcionário escreveu e ninguém está atendendo: ouve o aviso e deixa recado.
+ *
+ * O robô continua sem CONVERSAR com funcionário. Ele diz, no máximo uma vez a
+ * cada 12 horas, que é automático, que passa o recado e que o gestor da obra
+ * resolve antes. Vale também para quem cobra pagamento: o texto não fala de
+ * dinheiro, e o RH é avisado como sempre.
+ */
+async function recadoDeFuncionario(msg, ficha) {
+  if (msg.arquivo) {
+    const recebido = await receberDocumentoDeFuncionario(msg)
+    if (recebido || !msg.texto) return recebido
+  }
+  const quem = `Funcionário ${ficha.primeiroNome ?? ''}${ficha.obra ? ` (${ficha.obra})` : ''}`
+  const motivo = ehCobranca(msg.texto)
+    ? `${quem}: cobrança de pagamento`
+    : `${quem} mandou mensagem — conferir na conversa`
+  const antes = getEstado(msg.de)
+  const avisado = Date.now() - (antes?.recadoAvisadoEm ?? 0) < funcionario.AVISO_RECADO_MS
+  const rhJaSabia = antes?.modo === 'calado' && Date.now() - (antes.avisadoEm ?? 0) < AVISO_MS
+  calar(msg, motivo)
+
+  /*
+    O recado em si costuma vir DEPOIS do "oi", e o alerta de 12 em 12 horas já
+    foi gasto no "oi". A primeira mensagem depois do aviso vai ao RH também:
+    foi o que o robô acabou de prometer.
+  */
+  if (avisado) {
+    if (rhJaSabia && !antes.recadoPassado) {
+      avisarRH({ whatsapp: msg.de, motivo: `Recado: ${motivo}`, trecho: (msg.texto ?? '').slice(0, 300) }).catch(() => {})
+      setEstado(msg.de, { ...getEstado(msg.de), recadoPassado: true })
+    }
+    return null
+  }
+  setEstado(msg.de, { ...getEstado(msg.de), recadoAvisadoEm: Date.now(), recadoPassado: false })
+  console.log(`[atendimento] ${discreto(msg.de)}: funcionário sem ninguém atendendo — aviso de recado.`)
+  return funcionario.textoDoRecado(ficha)
+}
+
 async function atenderRecrutamento(msg) {
   // Recrutamento desligado: fica calado em vez de atender e perder a ficha.
   //
@@ -493,6 +532,18 @@ async function atenderRecrutamento(msg) {
   // O @lid também, mesmo sabendo o telefone: o RH reconhece a pessoa por um
   // ou pelo outro, e mandando os dois a ficha é uma só.
   if (msg.lid) anotarLid(msg.de, msg.lid)
+
+  /*
+    Quem trabalha na empresa, sem ninguém atendendo: aviso e recado.
+
+    Antes da conversa calada, porque é nela que o funcionário fica desde a
+    primeira mensagem. Quem responde à cobrança do diário já fala com gente.
+  */
+  if (!atendeFuncionario() && !maoHumana.atendidaPorGente(msg.de).atendida
+    && !conferencia.foiCobradoRecentemente(msg.de)) {
+    const quem = await quemE({ whatsapp: msg.de }).catch(() => null)
+    if (quem?.tipo === 'funcionario') return recadoDeFuncionario(msg, quem)
+  }
 
   /*
     Conversa calada por cobrança de pagamento: segue calada.
