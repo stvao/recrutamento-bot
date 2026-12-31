@@ -312,7 +312,7 @@ export function oQueJaSabe(estado = {}, { paradoHa = null, agora = new Date() } 
     const dia = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long' }).format(agora)
     const fimDeSemana = /s[áa]bado|domingo/.test(dia)
     partes.push(`HOJE É ${dia}. AGORA SÃO ${String(hora).padStart(2, '0')}h em Brasília (${periodo}).`
-      + (fimDeSemana || hora < 7 || hora >= 17 ? ' Ninguém liga agora: o responsável liga durante a semana, em horário comercial.' : ''))
+      + (fimDeSemana || hora < 7 || hora >= 17 ? ' Ninguém liga agora: a análise da ficha é feita durante a semana, em horário comercial.' : ''))
   }
 
   if (paradoHa && paradoHa > 6 * 3600_000) {
@@ -356,7 +356,7 @@ export function oQueJaSabe(estado = {}, { paradoHa = null, agora = new Date() } 
     ? `AINDA FALTA SABER (pergunte só a próxima, uma coisa por vez):\n${falta.map(x => `- ${x}`).join('\n')}`
     : faltaConfirmarALigacao
       ? 'A FICHA ESTÁ COMPLETA. Falta só UMA coisa: pergunte uma vez "posso passar sua ficha\n'
-        + 'pro responsável? ele liga durante a semana, em horário comercial" e registre a resposta em confirmouInteresse. Depois disso\n'
+        + 'pro responsável analisar? se der tudo certo ele te liga" e registre a resposta em confirmouInteresse. Depois disso\n'
         + 'não faça mais nenhuma pergunta de ficha.'
       : 'A FICHA ESTÁ COMPLETA. Não faça mais nenhuma pergunta de ficha. Responda só o que\n'
         + 'a pessoa perguntar; se ela só agradecer ou se despedir, responda curto e encerre.')

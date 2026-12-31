@@ -4,16 +4,17 @@
  * O robô responde a qualquer hora, e "o responsável te liga" era lido como
  * "vai ligar agora": domingo à noite chegavam "cadê a ligação" e "que horas
  * vai ligar". Pedido do dono (31/12/2026): a conversa segue normal, mas quem
- * insistir, ligar ou forçar a barra ouve que o atendimento é eletrônico e que
- * alguém fala com ela durante a semana, em horário comercial.
+ * insistir, ligar ou forçar a barra ouve que o atendimento é eletrônico, que a
+ * ficha é analisada em horário comercial e que o contato vem SE der certo:
+ * ligar é uma possibilidade, nunca uma promessa.
  *
  * As frases vêm das conversas de dezembro/2026.
  */
 import { norm } from './texto.js'
 
 export const TEXTO_INSISTENCIA = 'esse atendimento aqui é eletrônico, então ninguém consegue te ligar nem atender ligação na hora. '
-  + 'o pessoal trabalha de segunda a sexta, em horário comercial, e alguém fala com vc durante a semana. '
-  + 'o que precisar pode deixar escrito aqui que fica anotado'
+  + 'o pessoal trabalha de segunda a sexta, em horário comercial. eles analisam sua ficha e sua carteira de trabalho, '
+  + 'e se der tudo certo entram em contato com vc. o que precisar pode deixar escrito aqui que fica anotado'
 
 /** Cobrança clara, que já merece a explicação na primeira vez. */
 const FORTE = [

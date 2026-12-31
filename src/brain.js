@@ -327,11 +327,11 @@ export function responderFAQ(msg, estado = {}) {
       // O dono decidiu (11/09/2026): isto se combina com o responsável, e o
       // robô pode dizer exatamente isso — sem chamar ninguém. Continua sem
       // dizer QUANDO registra.
-      return { texto: 'Isso você combina direto com o responsável quando ele te ligar.' }
+      return { texto: 'Isso você combina direto com o responsável, na entrevista.' }
     }
     // O dono (23/12/2026): nunca dizer que a contratação é CLT, nem outra
     // forma. Quem fala disso é o gestor.
-    return { texto: 'A forma de contratação você combina direto com o gestor, quando ele te ligar.' }
+    return { texto: 'A forma de contratação você combina direto com o gestor, na entrevista.' }
   }
   // O DIA do pagamento antes do salário: "quando cai o pagamento" não é
   // "quanto paga".
@@ -444,7 +444,7 @@ export function responderFAQ(msg, estado = {}) {
     return { texto: 'É preciso ter 18 anos ou mais.' }
   }
   if (/como funciona|proximo passo|como e o processo|tem entrevista|quando (me )?chamam/.test(t)) {
-    return { texto: 'Funciona assim: a gente conversa aqui e eu já preencho a sua ficha. Depois o responsável te liga, durante a semana e em horário comercial, e aí marcamos a entrevista.' }
+    return { texto: 'Funciona assim: a gente conversa aqui e eu já preencho a sua ficha. Depois o pessoal analisa a ficha e a carteira de trabalho e, se der tudo certo, o responsável te liga pra marcar a entrevista.' }
   }
   if (temAlguma(msg, ['experiencia', 'precisa saber', 'sou iniciante', 'nunca trabalhei'])) {
     const v = matchVaga(msg) || (estado.vaga ? vagasAtuais().find(x => x.nome === estado.vaga) : null)
@@ -797,8 +797,8 @@ function avancar(estado, mensagem) {
       return {
         estado: estadoFinal,
         acao: { tipo: 'criar_candidatura', dados },
-        resposta: `Prontinho, ${nome.split(' ')[0]}!  Sua candidatura para *${estado.vaga}* em *${estado.cidade}* foi registrada.\n\nO nosso RH vai analisar e entrar em contato por aqui. Qualquer dúvida (salário, horário, alojamento), pode perguntar!`,
-        respostaFalha: `${nome.split(' ')[0]}, recebi todos os seus dados! Tive um probleminha técnico para registrar agora, mas já anotei tudo e o RH vai te procurar.`,
+        resposta: `Prontinho, ${nome.split(' ')[0]}!  Sua candidatura para *${estado.vaga}* em *${estado.cidade}* foi registrada.\n\nO nosso RH vai analisar sua ficha${/est[aá]gi/i.test(estado.vaga) ? '' : ' e sua carteira de trabalho'} e, se der tudo certo, entra em contato com você. Qualquer dúvida (salário, horário, alojamento), pode perguntar!`,
+        respostaFalha: `${nome.split(' ')[0]}, recebi todos os seus dados! Tive um probleminha técnico para registrar agora, mas já anotei tudo pro RH analisar.`,
       }
     }
     /*
@@ -817,6 +817,6 @@ function avancar(estado, mensagem) {
           escalarHumano: true,
         }
       }
-      return { estado, resposta: 'assim que tiver novidade te falam por aqui' }
+      return { estado, resposta: 'sua ficha está em análise. se der tudo certo, entram em contato com vc' }
   }
 }

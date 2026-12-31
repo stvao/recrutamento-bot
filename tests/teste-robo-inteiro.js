@@ -151,7 +151,7 @@ if (r.saiu === null) {
   liga(J, 'l1', 'timeout')
   liga(K, 'l2', 'accept'); liga(K, 'l2', 'terminate')
   await ate(() => para(I).length === 1 && para(J).length === 1, 40000)
-  ok('insistindo na ligação: explica que é eletrônico e durante a semana', /eletrônico/.test(para(I)[0] ?? '') && /durante a semana/.test(para(I)[0] ?? ''))
+  ok('insistindo na ligação: explica que é eletrônico e que depende da análise', /eletrônico/.test(para(I)[0] ?? '') && /se der tudo certo/.test(para(I)[0] ?? ''))
   ok('  e o RH fica sabendo', await ate(() => alertas(I).length === 1))
   ok('ligou e ninguém atendeu: explica por escrito', /eletrônico/.test(para(J)[0] ?? ''))
   ok('ligação atendida por alguém: não manda nada', para(K).length === 0)

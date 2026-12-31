@@ -106,7 +106,7 @@ function ok(nome, condicao) {
   ok('a IA pergunta a cidade primeiro', /1\. EM QUAL CIDADE A PESSOA MORA/.test(ia))
   ok('a IA recusa "qualquer uma"', /"Qualquer uma", "tanto faz" ou "onde tiver" NÃO serve/.test(ia))
   ok('camisa e bota ficam para a contratação', /NÃO se pergunta agora: fica para a contratação/.test(ia))
-  ok('a IA confirma o interesse no fim', /posso passar sua ficha pro responsável\? ele liga durante/.test(ia))
+  ok('a IA confirma o interesse no fim', /posso passar sua ficha pro responsável analisar\? se der tudo\s+certo ele te liga/.test(ia))
   ok('o áudio tenta de novo antes de desistir', /Segunda rodada no primeiro modelo/.test(audio))
   ok('a confirmação vai para a ficha do RH', /'confirmouInteresse'/.test(rc))
   ok('nenhum caractere invisível entrou', ![ia, audio, rc].some(t => t.includes(String.fromCharCode(8))))

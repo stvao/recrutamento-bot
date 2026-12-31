@@ -126,7 +126,7 @@ ok('sem vaga escolhida: explica as duas funções',
   // Decisão do dono (11/09/2026): responde que se combina com o responsável,
   // sem chamar ninguém — e continua sem dizer QUANDO registra.
   const r = diz('registra desde o primeiro dia?')
-  ok('"desde o primeiro dia?": combina com o responsável', /responsável/.test(r.texto) && /ligar/.test(r.texto))
+  ok('"desde o primeiro dia?": combina com o responsável', /responsável/.test(r.texto) && /entrevista/.test(r.texto))
   ok('  sem chamar uma pessoa', !r.escalar)
   ok('  e não responde sim nem não', !/(^|\s)(sim|não)(\s|[.,!?]|$)/i.test(r.texto))
 }
